@@ -1,66 +1,56 @@
 # React Frontend Code Quality & Architecture Rules
 
-All code written or modified in the `frontend/` directory MUST adhere to the following non-negotiable rules:
+All code written or modified in `frontend/` MUST adhere to the installed Vercel frontend skills (`vercel-react-best-practices`, `vercel-composition-patterns`, `web-design-guidelines`, `vercel-react-view-transitions`) and [frontend-project-conventions](../.agents/skills/frontend-project-conventions/SKILL.md).
 
 ---
 
-## 1. Type Safety & TypeScript Strictness
-- **Zero compiler errors**: `pnpm --filter language-learner-frontend exec tsc --noEmit` must pass with 0 errors at all times.
-- **No `any` types**: Always define explicit interfaces or types. Never use `any` as an escape hatch.
-- **Null Safety**: Always handle nullable properties with optional chaining (`?.`) or nullish coalescing (`??`). Never call array functions (`.map()`, `.filter()`, `.reduce()`) on potentially undefined/null collections without guarding.
-- **Props Typing**: Every React component must have a dedicated, exported TypeScript interface for its props (e.g. `interface RuleCardProps { ... }`). Avoid anonymous inline object types for props exceeding 2 properties.
+## 1. Stack Scope & Primary Skills
+
+- **Vite 8 + React 19.2.8 + React Router v7 SPA**: Ignore Next.js App Router, RSC, Server Actions, `next/dynamic`, and `next/link` sections in upstream Vercel skills.
+- **View Transitions Gate**: `<ViewTransition>` and `addTransitionType` require React `19.3+`; check `frontend/package.json` before using them.
 
 ---
 
-## 2. Component Architecture & File Size Limits
-- **Single Responsibility Principle**: Components should do one thing well (display UI, orchestrate domain flow, or manage layout).
-- **File Size Limit (Max 250 Lines)**: Page components or UI components MUST NOT become monolithic god files (e.g. 500+ lines). Break complex views into sub-components, container/presentational layers, and dedicated hooks.
-- **Component Decomposition**: Sibling UI sections (e.g., tabs, cards, modals, complex tables) must be extracted into dedicated sub-components in their own files.
-- **Custom Hook Extraction**: Extract complex stateful logic, side effects, form management, and data orchestration into dedicated custom hooks (`use*`).
+## 2. Type Safety & Component Contracts
+
+- **Zero Compiler Errors**: `pnpm --filter language-learner-frontend exec tsc --noEmit` must pass with 0 errors.
+- **No `any` Types**: Avoid `: any` or `as any` even though `frontend/tsconfig.json` currently has `"strict": false`.
+- **Null Safety**: Guard nullable values with `?.` and `??`, and guard empty arrays with explicit empty states.
+- **Props Contracts**: Export a named `<Component>Props` interface for component props; prefix boolean props with `is`/`has`/`can` when boolean flags are needed, preferring composition and explicit variants over boolean prop proliferation (`vercel-composition-patterns`).
+- **React 19 APIs**: Prefer native `ref` props and `use()` over `forwardRef` and `useContext()` in new or refactored code.
 
 ---
 
-## 3. Modularity & Directory Structure (Hybrid Feature-Colocated)
-- **Mandatory Dedicated Page Directories (No Standalone Page Files)**:
-  - Every page without exception MUST be housed in its own dedicated directory: `src/pages/<PageName>/index.tsx` (e.g., `src/pages/Login/index.tsx`, `src/pages/Dashboard/index.tsx`, `src/pages/Settings/index.tsx`).
-  - Standalone page files at the root of `src/pages/` (e.g., `src/pages/Login.tsx`, `src/pages/Dashboard.tsx`) are **strictly prohibited**, even if the page currently consists of only a single file.
-  - Feature-specific sub-components, local custom hooks, local types, and local styles MUST be colocated inside that page's directory (e.g., `src/pages/Settings/components/`, `src/pages/Settings/hooks/`, `src/pages/Settings/Settings.css`).
-- **Layered Architecture for Shared Entities**:
-  - Reusable UI primitives and widgets live in `src/components/<ComponentName>/`.
-  - Cross-page domain hooks live in `src/hooks/`.
-  - Shared models, DTOs, and domain interfaces live in `src/types/`.
-- **Threshold for Extraction**: Any component, hook, or type reused across 2 or more distinct pages/features must be promoted from local colocation to `src/components/`, `src/hooks/`, or `src/types/` in its own dedicated subfolder or file.
+## 3. Modularity & Directory Boundaries
+
+- **Dedicated Page Folders**: Every routable page MUST live at `src/pages/<PageName>/index.tsx` with colocated `components/`, `hooks/`, `types.ts`, and `<PageName>.css`. Standalone `src/pages/<PageName>.tsx` files are forbidden.
+- **Component Soft Cap**: Target ≤250 lines per `.tsx` component by extracting page hooks (`hooks/use<Feature>.ts`) and focused sub-components (`components/`).
+- **Rule of Two**: Promote any component, hook, or type used across 2+ pages into `src/components/<Widget>/`, `src/hooks/`, or `src/types/`.
+- **Boundary Hygiene**: Never import private files from another page (`../OtherPage/components/...`), and `src/components/` / `src/hooks/` must never import from `src/pages/`.
+- **Avoid New Barrel Re-Exports (`bundle-barrel-imports`)**: Prefer direct imports and route-level `React.lazy` over adding new `export * from ...` barrel files.
 
 ---
 
-## 4. State Management & Data Fetching (TanStack Query + Axios)
-- **Server State via TanStack Query**: Use React Query queries (`useQuery`) and mutations (`useMutation`) for all server interactions.
-- **Centralized API Client**: All HTTP requests must go through `src/services/api.ts` or domain API service modules. Never call raw `axios.get/post` directly inside UI components.
-- **Standardized Query Keys**: Group and standardize query keys in a structured constant (e.g. `['lessons', 'detail', id]`, `['words', { search }]`).
-- **Async Resilience**: Always provide graceful loading (`isPending`), error (`isError`), and empty states in the UI. Ensure mutations invalidate or optimistically update related queries.
-- **Context API Boundary**: Use React Context only for true global application state (e.g. `AuthContext`, `LanguageContext`, `ThemeContext`). Do not use Context as a caching layer for API entity data.
+## 4. State Management & Data Fetching (Axios + Hooks/Context)
+
+- **No TanStack Query / SWR**: Server requests use the centralized Axios client in `src/services/api.ts` (`withCredentials: true` for cookie sessions) and `src/services/lesson-adapter.ts`—never call raw `axios` directly inside UI components.
+- **Hook & Context Split**: Keep page async workflows in `pages/<Page>/hooks/use<Feature>.ts` and cross-cutting session/config state in `src/contexts/` (`AuthContext`, `LanguageContext`, `ExerciseReviewContext`, `TutorialContext`).
+- **Async Hygiene**: Explicitly render loading, error, and empty states; clean up timers, listeners, and in-flight requests (`AbortController` / unmount guards) in `useEffect`.
 
 ---
 
-## 5. UI Styling, Design Tokens & Zero Inline Styles
-- **No Inline Styles**: Avoid `style={{ ... }}` for layout, typography, or theming. All styling must use CSS classes. Inline styles are only permissible for dynamic runtime values (e.g. dynamic canvas coordinates or calculated progress percentages).
-- **Global Design Tokens**: Rely strictly on CSS custom properties defined in `src/styles/` (`--bg-dark`, `--bg-card`, `--accent-primary`, `--glass-blur`, `--border-card`, etc.).
-- **Modular Component CSS**: Colocate component/page-specific CSS files alongside their components (e.g. `src/pages/Settings/Settings.css`) and import them directly.
-- **Dark Glassmorphism Fidelity**: Maintain the dark glassmorphic visual standard (`backdrop-filter: blur`, subtle border highlights, glowing accents, polished hover transitions).
+## 5. Broadsheet Design System & Vanilla CSS
+
+- **No Tailwind / CSS Modules / CSS-in-JS**: Style with Vanilla CSS using global tokens in `src/styles/index.css` plus colocated `<Component>.css` files with component-scoped class names.
+- **Dual Editorial Themes**: Use `[data-theme="morning"]` and `[data-theme="evening"]` CSS custom properties (`--bg-dark`, `--bg-card`, `--bg-card-alt`, `--border-color`, `--text-primary`, `--stamp-*`, `--shadow-*`)—never hardcode hex colors.
+- **Broadsheet Geometry & Typography**: Sharp print corners (`--radius-*: 0px`), offset press shadows (`--shadow-card`), `--font-masthead` (`Newsreader`), `--font-body` (`Source Serif 4`), `--font-mono` (`JetBrains Mono`), and `--font-target` (multi-script Noto Serif).
+- **No Static Inline Styles**: Avoid `style={{ ... }}` for layout, colors, or typography; reserve inline styles for dynamic runtime measurements only.
 
 ---
 
-## 6. Performance & React Best Practices
-- **Stable References**: Wrap expensive callbacks in `useCallback` and memoize heavy transformations with `useMemo` when passed to memoized children.
-- **Key Props**: Never use array index as `key` for dynamically reordered, filtered, or mutated lists. Always use unique entity IDs (e.g. `key={word.id}`).
-- **Cleanup in Effects**: Any `useEffect` setting event listeners, timers, subscriptions, or AbortControllers MUST return a cleanup function to prevent memory leaks.
-- **No Direct State Mutation**: Always treat React state as immutable. Use updater functions (`setItems(prev => [...prev, newItem])`) when new state depends on previous state.
+## 6. Verification Checklist
 
----
-
-## 7. Verification Checklist (Definition of Done)
-Before finishing any frontend task:
-1. Run `pnpm --filter language-learner-frontend exec tsc --noEmit` (Must pass with 0 errors).
-2. Run `pnpm --filter language-learner-frontend build` (Vite production build must succeed).
-3. Verify no `console.log` or debug statements remain.
-4. Verify responsive design on mobile and desktop viewports.
+Before concluding frontend work:
+1. `pnpm --filter language-learner-frontend exec tsc --noEmit` (0 errors)
+2. `pnpm --filter language-learner-frontend build`
+3. `bash .agents/skills/frontend-project-conventions/scripts/quick-audit.sh`
