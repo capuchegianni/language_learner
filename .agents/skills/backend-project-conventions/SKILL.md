@@ -3,26 +3,25 @@ name: backend-project-conventions
 description: >-
   Project-specific architecture, official-skill overrides, multi-tenancy
   scoping, Prisma/SQLite concurrency & JSON patterns, Passport session auth,
-  and AI resilience rules for the Language Learner NestJS 11 backend. Read
-  alongside nestjs, nestjs-feature, nestjs-production, prisma-cli, and
-  prisma-client-api whenever building, refactoring, or auditing backend code.
+  and AI resilience rules for the Language Learner NestJS 11 backend. This skill MUST be followed in priority over any other skill whenever there is a conflict on these points
 ---
 
 # Language Learner — Backend Project Conventions
 
-Use the installed official skills (`nestjs`, `nestjs-feature`, `nestjs-production`, `nestjs-testing`, `prisma-cli`, `prisma-client-api`) as the **primary NestJS & Prisma engineering reference**. Apply this skill for project-specific stack overrides, multi-tenancy rules, and general database concurrency principles.
+Use the relevant installed backend skills as the **primary NestJS & Prisma engineering reference**. Apply this skill for project-specific stack overrides, multi-tenancy rules, and general database concurrency principles. **Whenever any rule in this skill conflicts with another skill, this skill takes strict priority.**
 
 ---
 
 ## 1. Stack Scope & Official-Skill Overrides
 
-- **NestJS 11 + Express 5 + CommonJS**: `backend/tsconfig.json` compiles CommonJS with `"strict": true` (`noImplicitAny`, `strictNullChecks`). Do **not** add `.js` extensions to relative imports, and ignore NestJS 12 ESM / `NodeAdapter` specifics in the official skills.
+- **NestJS 11 + Express 5 + CommonJS**: `backend/tsconfig.json` compiles CommonJS with `"strict": true` (`noImplicitAny`, `strictNullChecks`). Do **not** add `.js` extensions to relative imports, avoid `: any` / `as any` outside `.d.ts` files, and ignore NestJS 12 ESM / `NodeAdapter` specifics in generic skills.
+- **DI Import Trap**: Never use `import type` for an `@Injectable()` class injected into a constructor (erases runtime decorator metadata).
 - **Global `'api'` Route Prefix**: `backend/src/main.ts` calls `app.setGlobalPrefix('api')`. Controllers MUST use resource paths like `@Controller('lessons')` or `@Controller('vocabulary')` — **never** `@Controller('api/lessons')` (which double-prefixes to `/api/api/...`).
 - **HTTP Validation (`class-validator` + `ValidationPipe`)**: `main.ts` binds `new ValidationPipe({ whitelist: true, transform: true, forbidNonWhitelisted: false })`. Define DTO classes in `<feature>/dto/` using `class-validator` and `class-transformer` (not `StandardSchemaValidationPipe` / `@Body({ schema })`). Reserve `zod` for AI structured output validation (`src/ai/schemas/grading.schema.ts`).
-  - *Watch out for `@IsOptional()` + `null`*: As noted in `nestjs`, `@IsOptional()` allows `null` through; use `@ValidateIf((_, v) => v !== undefined)` on DTO fields that may be omitted but must never be `null`.
+  - *Watch out for `@IsOptional()` + `null`*: `@IsOptional()` allows `null` through; use `@ValidateIf((_, v) => v !== undefined)` on DTO fields that may be omitted but must never be `null`.
 - **Auth & Sessions (Passport + SQLite Sessions)**: Protected endpoints use `@UseGuards(AuthenticatedGuard)` (plus `AdminGuard` for `/admin` and `AiAccessGuard` for AI-backed routes), extracting `req.user.id` via `@Req() req: AuthenticatedRequest`. Sessions use `passport` + `express-session` + `SqliteSessionStore` (`sessions.db`) with `trust proxy` = `1`. Do not introduce `@nestjs/authentication` or `@nestjs/authorization`.
-- **Persistence (Prisma v7 + SQLite)**: Uses `@prisma/client` + `@prisma/adapter-better-sqlite3` (`prisma db push`, no migrations) via singleton `PrismaService`. Refer to `prisma-cli` and `prisma-client-api` for Prisma APIs.
-- **No Test Runner Yet**: `backend/package.json` has no Jest/Vitest/Supertest setup. Ignore `nestjs-testing` unless explicitly adding test infrastructure.
+- **Persistence (Prisma v7 + SQLite)**: Uses `@prisma/client` + `@prisma/adapter-better-sqlite3` (`prisma db push`, no migrations) via singleton `PrismaService`.
+- **No Test Runner Yet**: `backend/package.json` has no Jest/Vitest/Supertest setup. Ignore test-runner guidance unless explicitly adding test infrastructure.
 
 ---
 
@@ -44,7 +43,7 @@ See [Data Concurrency, SQLite JSON & AI Patterns](./references/data-and-ai-patte
 
 - **Service Size Guideline**: Aim to keep business-logic services under **300 lines** where practical by splitting cohesive sub-services (as in `lessons/services/`, `settings/services/`, `ai/services/`). Prompt-template or static-data services containing large LLM instruction blocks (such as `ai-prompt.service.ts`) are an expected exception when separated from orchestration.
 - **AI Client Pattern**: Build per-request OpenAI SDK clients via `AiLlmCallerService.getClient(userId)` (supporting user `baseURL` / model overrides or server plan defaults), apply exponential backoff on 429 rate limits, strip markdown code fences before JSON parsing, and validate grading payloads with Zod (`grading.schema.ts`).
-- **Logging & Errors**: Use `private readonly logger = new Logger(ClassName.name)` (never `console.*`) and throw NestJS built-in `HttpException`s (`NotFoundException`, `BadRequestException`, `ConflictException`, `ForbiddenException`, `UnauthorizedException`).
+- **Stateless Singletons, Logging & Errors**: Never store per-request user state on service instances. Use `private readonly logger = new Logger(ClassName.name)` (never `console.*`) and throw NestJS built-in `HttpException`s (`NotFoundException`, `BadRequestException`, `ConflictException`, `ForbiddenException`, `UnauthorizedException`).
 - **API Contract Continuity**: Before changing endpoint paths, DTO fields, or response shapes, cross-check `frontend/src/services/api.ts` and `frontend/src/types/index.ts`.
 
 ---

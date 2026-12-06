@@ -3,25 +3,23 @@ name: frontend-project-conventions
 description: >-
   Project-specific architecture, directory boundaries, Broadsheet design system
   tokens, API client rules, and Vercel-skill overrides for the Language Learner
-  React 19 + Vite frontend. Read alongside the Vercel frontend skills
-  (vercel-react-best-practices, vercel-composition-patterns, web-design-guidelines,
-  vercel-react-view-transitions) whenever building, refactoring, or auditing
-  frontend code.
+  React 19 + Vite frontend. This skill MUST be followed in priority over any
+  other skill whenever there is a conflict on these points.
 ---
 
 # Language Learner — Frontend Project Conventions
 
-Use the installed Vercel skills (`vercel-react-best-practices`, `vercel-composition-patterns`, `web-design-guidelines`, `vercel-react-view-transitions`) as the **primary engineering standard**. Apply this skill for project-specific boundaries, styling, and stack overrides that those generic skills cannot know.
+Use the relevant installed frontend skills as the **primary engineering standard**. Apply this skill for project-specific boundaries, styling, and stack overrides that generic skills cannot know. **Whenever any rule in this skill conflicts with another skill, this skill takes strict priority.**
 
 ---
 
-## 1. Stack Scope & Vercel Skill Overrides
+## 1. Stack Scope & Skill Overrides
 
-- **Vite 8 + React 19.2.8 + React Router v7 SPA**: Ignore Next.js App Router, RSC, Server Actions, `next/dynamic`, and `next/link` sections in the Vercel skills.
+- **Vite 8 + React 19.2.8 + React Router v7 SPA**: Ignore Next.js App Router, RSC, Server Actions, `next/dynamic`, and `next/link` sections in generic React/Next.js skills.
 - **No TanStack Query / SWR**: Data fetching uses the centralized Axios client in `frontend/src/services/api.ts` (`withCredentials: true` for session cookies) and domain adapters in `frontend/src/services/lesson-adapter.ts`, paired with page hooks and React Contexts (`AuthContext`, `LanguageContext`, `TutorialContext`, `ExerciseReviewContext`). Do not introduce `@tanstack/react-query` or `swr` unless explicitly requested.
 - **Vanilla CSS Only**: Do not introduce Tailwind, CSS Modules, or CSS-in-JS. Use global tokens from `frontend/src/styles/index.css` plus colocated `<Component>.css` files.
 - **React 19.3+ View Transitions Gate**: `frontend/package.json` currently uses `react` `19.2.8`, whereas React's `<ViewTransition>` and `addTransitionType` stabilized in React `19.3+`. Check `frontend/package.json` before using `<ViewTransition>` from `'react'`.
-- **Barrel Imports (`bundle-barrel-imports`)**: Avoid adding new `export * from ...` barrels (especially for routes or large icon sets). When touching `src/App.tsx` or heavy pages, prefer direct imports or `React.lazy` route splitting.
+- **Barrel Imports**: Avoid adding new `export * from ...` barrels (especially for routes or large icon sets). When touching `src/App.tsx` or heavy pages, prefer direct imports or `React.lazy` route splitting.
 
 ---
 
@@ -71,7 +69,9 @@ See [Broadsheet Design Tokens Reference](./references/broadsheet-design-tokens.m
 
 ## 4. TypeScript, Component & Verification Standards
 
-- **Props Contracts**: Export a named `<Component>Props` interface for component props; prefix boolean props with `is`/`has`/`can` when boolean flags are warranted (preferring composition/explicit variants per `vercel-composition-patterns`).
+- **Props Contracts**: Export a named `<Component>Props` interface for component props; prefix boolean props with `is`/`has`/`can` when boolean flags are warranted (preferring composition and explicit variants over boolean prop proliferation).
+- **React 19 APIs**: Prefer native `ref` props and `use()` over `forwardRef` and `useContext()` in new or refactored code.
+- **Async Hygiene**: Explicitly render loading, error, and empty states, and clean up timers, listeners, and in-flight requests (`AbortController` / unmount guards) in `useEffect`.
 - **Component Soft Cap**: Keep individual `.tsx` component files concise (target ≤250 lines) by extracting page hooks (`hooks/use<Feature>.ts`) and sub-components (`components/`).
 - **Type Safety**: Avoid introducing `: any` or `as any` (note `tsconfig.json` currently has `"strict": false`, so enforce type cleanliness manually).
 - **Required Verification**: Run before finishing frontend edits:

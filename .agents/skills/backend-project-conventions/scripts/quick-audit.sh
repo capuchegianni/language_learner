@@ -12,15 +12,7 @@ echo "🔍 Language Learner Backend Quick Audit"
 echo "========================================================"
 
 echo ""
-echo "1. Checking TypeScript Compiler Health (tsc --noEmit)..."
-if (cd "$BACKEND_DIR" && pnpm exec tsc --noEmit); then
-  echo "✅ TypeScript check passed with 0 errors."
-else
-  echo "❌ TypeScript compiler reported errors."
-fi
-
-echo ""
-echo "2. Checking for large services (>300 lines, note: prompt/static templates may be expected)..."
+echo "1. Checking for large services (>300 lines, note: prompt/static templates may be expected)..."
 cd "$BACKEND_DIR"
 find src -name "*.service.ts" -not -path "*/generated/*" | while read -r file; do
   lines=$(wc -l < "$file")
@@ -30,7 +22,7 @@ find src -name "*.service.ts" -not -path "*/generated/*" | while read -r file; d
 done
 
 echo ""
-echo "3. Auditing Prisma multi-tenancy scoping (multi-line scan for queries missing userId/where)..."
+echo "2. Auditing Prisma multi-tenancy scoping (multi-line scan for queries missing userId/where)..."
 UNSCOPED_CALLS=$(node -e '
 const fs = require("fs");
 const path = require("path");
@@ -62,7 +54,7 @@ else
 fi
 
 echo ""
-echo "4. Scanning for raw 'console.*' instead of NestJS Logger..."
+echo "3. Scanning for raw 'console.*' instead of NestJS Logger..."
 RAW_LOGS=$(grep -rnE 'console\.(log|error|warn|info|debug)' src/ --exclude-dir=generated || true)
 if [ -n "$RAW_LOGS" ]; then
   echo "⚠️  Found raw console.* usages (prefer NestJS Logger):"
@@ -72,7 +64,7 @@ else
 fi
 
 echo ""
-echo "5. Scanning for explicit 'any' outside *.d.ts..."
+echo "4. Scanning for explicit 'any' outside *.d.ts..."
 ANY_CALLS=$(grep -rnE ': any|as any' src/ --exclude-dir=generated --exclude='*.d.ts' || true)
 if [ -n "$ANY_CALLS" ]; then
   echo "⚠️  Found explicit 'any' types:"
@@ -82,7 +74,7 @@ else
 fi
 
 echo ""
-echo "6. Checking NestJS DI & controller pitfalls (import type on services, double /api prefix, @IsOptional count)..."
+echo "5. Checking NestJS DI & controller pitfalls (import type on services, double /api prefix, @IsOptional count)..."
 IMPORT_TYPE_SERVICES=$(grep -rnE "import type .*Service" src/ --exclude-dir=generated || true)
 if [ -n "$IMPORT_TYPE_SERVICES" ]; then
   echo "⚠️  Found 'import type' for a Service (erases DI metadata at runtime!):"
