@@ -1,6 +1,24 @@
 {
   "version": 1,
   "skills": {
+    "ci-secure": {
+      "source": "starslingdev/skills",
+      "sourceType": "github",
+      "skillPath": "skills/ci-secure/SKILL.md",
+      "computedHash": "e3290b8057fa9acea8029ed4517db3703153061dcb0710114ec5bcbc781d32ef"
+    },
+    "docker-build-strategies": {
+      "source": "docker/skills",
+      "sourceType": "github",
+      "skillPath": "skills/docker-build-strategies/SKILL.md",
+      "computedHash": "b9a85e9d4af09a0a29f12ca96337b65baa465b036ec18261a49bc2b99673a707"
+    },
+    "docker-compose-patterns": {
+      "source": "docker/skills",
+      "sourceType": "github",
+      "skillPath": "skills/docker-compose-patterns/SKILL.md",
+      "computedHash": "34e2be213a8b7b71f11d227d3cfb0c22450e696445ce0adf62e9a040c7582fdb"
+    },
     "prisma-cli": {
       "source": "prisma/skills",
       "sourceType": "github",
