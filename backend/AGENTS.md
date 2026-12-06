@@ -1,40 +1,47 @@
 # NestJS Backend Code Quality & Architecture Rules
 
-All code written or modified in the `backend/` directory MUST adhere to the following non-negotiable rules:
+All code written or modified in `backend/` MUST adhere to the installed official NestJS & Prisma skills (`nestjs`, `nestjs-feature`, `nestjs-production`, `prisma-cli`, `prisma-client-api`) and [backend-project-conventions](../.agents/skills/backend-project-conventions/SKILL.md).
 
 ---
 
-## 1. Type Safety & TypeScript Strictness
-- **Zero compiler errors**: `pnpm exec tsc --noEmit` must pass with 0 errors at all times.
-- **No `any` types**: Always define explicit interfaces, types, or DTO classes.
-- **Null Safety**: Always handle nullable properties with optional chaining (`?.`) or nullish coalescing (`??`). Never call array functions (`.reduce()`, `.map()`) on potentially null elements without guarding.
-- **External Type Declarations**: Ensure all third-party libraries have their `@types/*` package installed in `devDependencies`.
+## 1. Stack Scope & TypeScript Strictness
+
+- **NestJS 11 + Express 5 + CommonJS**: `backend/tsconfig.json` compiles CommonJS with `"strict": true` (`noImplicitAny`, `strictNullChecks`). Do **not** add `.js` extensions to relative imports.
+- **Zero Compiler Errors**: `pnpm --filter language-learner-backend exec tsc --noEmit` must pass with 0 errors.
+- **No `any` Types**: Avoid `: any` and `as any` outside `.d.ts` declaration files.
+- **DI Import Trap**: Never use `import type` for an `@Injectable()` class injected into a constructor (erases runtime decorator metadata).
 
 ---
 
-## 2. Input Validation via Class DTOs (No Inline Types)
-- **Mandatory DTOs**: Never use inline type literals in controller signatures (e.g. `@Body() body: { title: string }` is strictly forbidden).
-- **Validation Decorators**: All request DTOs must use `class-validator` annotations (`@IsString()`, `@IsNotEmpty()`, `@IsOptional()`, `@IsInt()`, etc.) and `class-transformer` (`@Type(...)`).
-- **Global Validation Pipe**: Rely on NestJS `ValidationPipe({ whitelist: true, transform: true })` for stripping unknown properties and coercing types.
+## 2. Routing, DTOs & Validation
+
+- **Global `'api'` Prefix**: `src/main.ts` sets `app.setGlobalPrefix('api')`. Controllers MUST use resource paths like `@Controller('lessons')`—never `@Controller('api/...')`.
+- **Class DTOs**: Define validated request/query DTO classes in `<feature>/dto/` using `class-validator` and `class-transformer` (`@Type(...)`), enforced by global `ValidationPipe({ whitelist: true, transform: true })`. Reserve `zod` for AI structured output schemas (`src/ai/schemas/`).
+- **`@IsOptional()` vs `null`**: Remember `@IsOptional()` lets `null` through; use `@ValidateIf((_, v) => v !== undefined)` on fields that may be omitted but must never be `null`.
 
 ---
 
-## 3. Multi-Tenancy & Data Isolation (Mandatory `userId`)
-- **Strict Scoping**: Every database query reading, updating, or deleting user-owned records MUST include `{ where: { userId } }` or compound uniqueness including `userId`.
-- **Atomic Transactions**: Multi-table or cascade modifications must use `this.prisma.$transaction(...)`.
-- **JSON Column Safety**: SQLite stringified JSON columns must use safe parsing with fallback objects to prevent 500 runtime crashes on malformed data.
+## 3. Multi-Tenancy, Data Concurrency & SQLite JSON
+
+- **Mandatory `userId` Scoping**: Every Prisma read, update, and delete on user-owned models MUST filter by `userId` (`req.user.id` from `AuthenticatedRequest`) inside the query's `where` clause.
+- **Atomic Writes & Unique Violations**: Prefer owner-scoped `updateMany`/`deleteMany` (checking `count === 0` → `NotFoundException`) over read-then-write, and catch Prisma `P2002` → `ConflictException` (409) instead of relying on racy pre-checks.
+- **Short Local Transactions**: Wrap multi-table mutations in `this.prisma.$transaction(...)`, and never `await` external HTTP/LLM calls inside a transaction (prevents holding SQLite write locks).
+- **Schema & JSON Safety**: Keep `onDelete: Cascade` on user-owned relations, store timestamps in UTC, and safely `JSON.parse`/`JSON.stringify` SQLite JSON `String` columns (`Rule.examples`, `Lesson.lessonData`, `Lesson.userSubmission`, `Lesson.aiFeedback`) with typed fallbacks.
 
 ---
 
-## 4. Architectural Boundaries & Clean Code
-- **Thin Controllers**: Controllers only handle HTTP routing, guard evaluation, DTO parameter parsing, and HTTP status codes. Business logic belongs in services.
-- **Service Size Limit**: Services should not exceed 300 lines. Monolithic services must be split into specialized sub-services or domain helpers.
-- **No Stateful Services**: Services are singletons by default; never store request-scoped user state on service class instances.
-- **No `console.log`**: Always use `private readonly logger = new Logger(ClassName.name)` for error and debug logging.
+## 4. Architecture, AI Resilience & Security
+
+- **Thin Controllers & Cohesive Services**: Controllers handle HTTP routing, guards, DTO binding, and status codes; business logic belongs in injectable services. Aim for business-logic services under **300 lines** where practical (prompt-template services such as `ai-prompt.service.ts` are an expected exception when separated from orchestration).
+- **Stateless Singletons & Logging**: Never store per-request user state on service instances. Use `private readonly logger = new Logger(ClassName.name)`—never `console.*`.
+- **AI Resilience**: Build per-request OpenAI SDK clients via `AiLlmCallerService`, apply exponential backoff on 429 rate limits, strip markdown fences before parsing JSON, and validate grading payloads with Zod.
+- **Auth, Guards & Secrets**: Protect routes with `AuthenticatedGuard` (plus `AdminGuard` / `AiAccessGuard`). Encrypt user `api_key` values with AES-256-GCM via `SettingsCryptoService` (`SESSION_SECRET`) and never expose raw keys in responses (`hasApiKey: boolean` only).
 
 ---
 
-## 5. Security & Sensitive Settings
-- **Secret Encryption**: Sensitive credentials (e.g. user LLM API keys) must be encrypted using AES-256-GCM before DB insertion.
-- **No Secret Leakage**: Stripped or masked credentials must be returned in GET settings responses (e.g. `hasApiKey: boolean`).
-- **Authentication Guards**: All private endpoints must be decorated with `@UseGuards(AuthenticatedGuard)`.
+## 5. Verification Checklist
+
+Before concluding backend work:
+1. `pnpm --filter language-learner-backend exec tsc --noEmit` (0 errors)
+2. `pnpm --filter language-learner-backend build`
+3. `bash .agents/skills/backend-project-conventions/scripts/quick-audit.sh`
