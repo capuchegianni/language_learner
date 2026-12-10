@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { IconLinotypeLayers } from '../../../../../../components/icons';
-import { GradedTextInput } from '../../../../../../components';
+import { GradedTextInput, GradedReviewBox, resolveGradedReviewStatus } from '../../../../../../components';
 import { useExerciseReview } from '../../../../../../contexts/ExerciseReviewContext';
 import { ExerciseOneComponentProps } from '../types';
 import './subjectConjugation.css';
@@ -246,37 +246,40 @@ export const SubjectConjugationExercise: React.FC<ExerciseOneComponentProps> = (
                   </td>
                   {targetWords.map((verb, vIdx) => {
                     const inputId = `${vIdx}_${pIdx}`;
-                    const isLegacy = hasLegacyCorrections(1);
-                    const corrections = isReviewMode ? getCorrectionsForInput(1, inputId) : [];
-                    const hasMistakes = isReviewMode && !isLegacy && corrections.length > 0;
+                    const cellValue = cellMatrix[vIdx]?.[pIdx] || '';
 
-                    if (hasMistakes) {
+                    if (isReviewMode) {
+                      const isLegacy = hasLegacyCorrections(1);
+                      const corrections = getCorrectionsForInput(1, inputId);
+                      const status = resolveGradedReviewStatus(isLegacy, corrections, cellValue);
+                      const hasMistakes = status === 'mistake';
+
                       return (
                         <td
                           key={vIdx}
-                          className="ex1-table-cell-wrapper ex1-table-cell-mistake"
-                          onClick={() => openCorrectionModal(corrections)}
-                          role="button"
-                          tabIndex={0}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter' || e.key === ' ') {
-                              e.preventDefault();
-                              openCorrectionModal(corrections);
-                            }
-                          }}
-                          title="Click to view correction details"
+                          className={`ex1-table-cell-wrapper ${hasMistakes ? 'ex1-table-cell-mistake' : ''}`.trim()}
+                          onClick={hasMistakes ? () => openCorrectionModal(corrections) : undefined}
+                          role={hasMistakes ? 'button' : undefined}
+                          tabIndex={hasMistakes ? 0 : undefined}
+                          onKeyDown={
+                            hasMistakes
+                              ? (e) => {
+                                  if (e.key === 'Enter' || e.key === ' ') {
+                                    e.preventDefault();
+                                    openCorrectionModal(corrections);
+                                  }
+                                }
+                              : undefined
+                          }
+                          title={hasMistakes ? 'Click to view correction details' : undefined}
                         >
-                          <div className="ex1-table-cell-diff">
-                            {corrections.map((c, cIdx) => (
-                              <span key={cIdx} className="ex1-table-diff-item">
-                                <span className="chip-mistake">
-                                  {c.original || cellMatrix[vIdx]?.[pIdx] || '(empty)'}
-                                </span>
-                                <span className="chip-arrow">→</span>
-                                <span className="chip-expected">{c.expected}</span>
-                              </span>
-                            ))}
-                          </div>
+                          <GradedReviewBox
+                            variant="table-cell"
+                            text={cellValue}
+                            corrections={corrections}
+                            status={status}
+                            onSelectCorrection={openCorrectionModal}
+                          />
                         </td>
                       );
                     }
@@ -288,7 +291,7 @@ export const SubjectConjugationExercise: React.FC<ExerciseOneComponentProps> = (
                           inputId={inputId}
                           type="text"
                           id={`ex1-conj-cell-${vIdx}-${pIdx}`}
-                          value={cellMatrix[vIdx]?.[pIdx] || ''}
+                          value={cellValue}
                           onChange={(e) =>
                             handleCellChange(vIdx, pIdx, e.target.value)
                           }
