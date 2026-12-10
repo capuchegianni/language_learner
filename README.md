@@ -9,7 +9,7 @@ Configured for **Korean from English** by default, it supports **26 selectable l
 ## Key Features
 
 - **Personalized Daily Lessons**: Get AI-proposed grammar rules tailored to what you already know, plus spaced-repetition reviews of past rules, with customizable new vocabulary counts.
-- **Interactive Practice & Prompt Export**: Learn new words, grammar explanations, and multi-step exercises directly in the app—or copy the compiled prompt to use with any external AI chat.
+- **Interactive Practice**: Learn new words, grammar explanations, and multi-step exercises directly in the app.
 - **Typed & Handwritten Grading**: Submit answers by typing or uploading photos of your handwritten notebook practice for AI-powered transcription, corrections, and scoring.
 - **Vocabulary & Rule Banks**: Automatically build a searchable personal dictionary and grammar reference as you complete lessons, with notes and audio pronunciation.
 - **Flexible AI Setup**: Use built-in managed AI plans or connect your own OpenAI-compatible provider (OpenAI, Gemini, Groq, Ollama, etc.) in Settings.

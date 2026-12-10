@@ -21,8 +21,6 @@ export interface UseNewLessonStateReturn {
   generatingLesson: boolean;
   currentLesson: Lesson | null;
   lessonContent: LessonContent | null;
-  activeTab: 'interactive' | 'raw_prompt';
-  setActiveTab: (tab: 'interactive' | 'raw_prompt') => void;
   ex1Answers: string[];
   setEx1Answers: React.Dispatch<React.SetStateAction<string[]>>;
   ex2Answers: string[];
@@ -65,7 +63,6 @@ export function useNewLessonState(resumeLessonId?: string): UseNewLessonStateRet
   const [generatingLesson, setGeneratingLesson] = useState<boolean>(false);
   const [currentLesson, setCurrentLesson] = useState<Lesson | null>(null);
   const [lessonContent, setLessonContent] = useState<LessonContent | null>(null);
-  const [activeTab, setActiveTab] = useState<'interactive' | 'raw_prompt'>('interactive');
 
   const [ex1Answers, setEx1Answers] = useState<string[]>([]);
   const [ex2Answers, setEx2Answers] = useState<string[]>([]);
@@ -380,8 +377,6 @@ export function useNewLessonState(resumeLessonId?: string): UseNewLessonStateRet
     generatingLesson,
     currentLesson,
     lessonContent,
-    activeTab,
-    setActiveTab,
     ex1Answers,
     setEx1Answers,
     ex2Answers,

@@ -12,7 +12,7 @@ import { Lesson, LessonContent, GradingResult } from '../../types';
 import { RuleExplanation } from '../NewLesson/components/RuleExplanation';
 import { WordsLearned } from '../NewLesson/components/WordsLearned';
 import { ExercisePhase } from '../NewLesson/components/ExercisePhase';
-import { LoadingSpinner, EmptyState, CodeBlock, Pill, Button, Card } from '../../components';
+import { LoadingSpinner, EmptyState, Pill, Button, Card } from '../../components';
 import './LessonDetail.css';
 
 export interface LessonDetailProps {
@@ -141,14 +141,6 @@ export const LessonDetail: React.FC<LessonDetailProps> = ({
           ex3Answer={userSubmission?.ex3Answer || userSubmission?.ex3 || ''}
           isReviewMode={true}
           gradingResult={aiFeedback}
-        />
-      )}
-
-      {/* Raw Prompt */}
-      {lesson.rawPrompt && (
-        <CodeBlock
-          title="Raw Generated Prompt"
-          code={lesson.rawPrompt}
         />
       )}
 

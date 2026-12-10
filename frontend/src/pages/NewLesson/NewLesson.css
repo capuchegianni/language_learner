@@ -43,24 +43,3 @@
   line-height: var(--line-height-snug);
 }
 
-/* Workspace Tab Buttons */
-.new-lesson-tab-buttons {
-  display: flex;
-  gap: var(--space-sm);
-  margin: 0;
-  flex-wrap: wrap;
-}
-
-/* Responsive Media Queries */
-@media (max-width: 650px) {
-  .new-lesson-tab-buttons {
-    flex-direction: column;
-    gap: var(--space-xs);
-  }
-
-  .new-lesson-tab-buttons .btn {
-    width: 100%;
-    justify-content: center;
-  }
-}
-
