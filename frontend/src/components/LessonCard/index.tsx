@@ -11,6 +11,7 @@ export interface LessonCardProps {
   lesson: Lesson;
   onDelete?: (e: React.MouseEvent, id: string) => void | Promise<void>;
   showStatusPill?: boolean;
+  isTitleTruncated?: boolean;
   onClick?: (lesson: Lesson) => void;
   className?: string;
 }
@@ -19,6 +20,7 @@ export const LessonCard: React.FC<LessonCardProps> = ({
   lesson,
   onDelete,
   showStatusPill = false,
+  isTitleTruncated = false,
   onClick,
   className = '',
 }) => {
@@ -55,7 +57,7 @@ export const LessonCard: React.FC<LessonCardProps> = ({
 
   return (
     <Card
-      className={`lesson-card ${className}`.trim()}
+      className={`lesson-card ${isTitleTruncated ? 'lesson-card--truncate-title' : ''} ${className}`.trim()}
       onClick={handleClick}
       role="button"
       isInteractive
@@ -70,14 +72,19 @@ export const LessonCard: React.FC<LessonCardProps> = ({
     >
       <div className="lesson-card-info">
         <div className="lesson-card-title-row">
-          <span className="target-text lesson-card-title">{title}</span>
-          <div className="lesson-card-pills">
-            {showStatusPill && (
+          <span
+            className="target-text lesson-card-title"
+            title={isTitleTruncated ? title : undefined}
+          >
+            {title}
+          </span>
+          {showStatusPill && (
+            <div className="lesson-card-pills">
               <Pill variant={getStatusPillVariant()} isStamp>
                 {lesson.status}
               </Pill>
-            )}
-          </div>
+            </div>
+          )}
         </div>
 
         <div className="lesson-card-meta">

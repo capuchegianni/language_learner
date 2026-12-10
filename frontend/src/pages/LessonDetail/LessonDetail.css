@@ -3,8 +3,6 @@
 /* ========================================================= */
 
 .lesson-detail-container {
-  max-width: 900px;
-  margin: 0 auto;
   display: flex;
   flex-direction: column;
   gap: var(--space-xl);
@@ -45,7 +43,7 @@
 
 .lesson-detail-title {
   font-family: var(--font-target);
-  font-size: clamp(var(--font-size-lg), 4vw, var(--font-size-xl));
+  font-size: var(--font-size-xl);
   font-weight: var(--font-weight-bold);
   color: var(--text-primary);
   line-height: var(--line-height-snug);

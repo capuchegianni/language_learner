@@ -24,7 +24,7 @@
 
 .app-page-title {
   font-family: var(--font-masthead);
-  font-size: clamp(var(--font-size-xl), 4vw, var(--font-size-2xl));
+  font-size: var(--font-size-2xl);
   font-weight: var(--font-weight-heavy);
   letter-spacing: var(--letter-spacing-tight);
   color: var(--text-primary);
@@ -79,10 +79,6 @@
     gap: var(--space-md);
     padding: var(--space-md) 0;
     margin-bottom: var(--space-xl);
-  }
-
-  .app-page-title {
-    font-size: var(--font-size-2xl);
   }
 
   .app-page-actions {

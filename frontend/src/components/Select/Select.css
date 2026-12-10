@@ -242,7 +242,7 @@
   margin: 0 !important;
   color: var(--text-primary) !important;
   font-family: var(--font-mono) !important;
-  font-size: var(--font-size-sm) !important;
+  font-size: var(--font-size-sm);
   font-weight: var(--font-weight-semibold) !important;
   text-transform: uppercase;
   line-height: var(--line-height-snug) !important;

@@ -15,17 +15,20 @@
   --font-target: 'Noto Serif KR', 'Noto Serif JP', 'Noto Serif SC', 'Noto Serif Devanagari', 'Noto Naskh Arabic', 'Nanum Myeongjo', serif;
 
   /* Modular Typography Scale */
-  --font-size-3xs: 0.6875rem; /* 11px — micro labels, timestamp details */
-  --font-size-2xs: 0.75rem;   /* 12px — stamp badges, keyboard shortcuts, uppercase pills */
-  --font-size-xs: 0.8125rem;  /* 13px — secondary metadata, helper descriptions */
-  --font-size-sm: 0.875rem;   /* 14px — button text, input labels, table cell text */
-  --font-size-base: 1rem;     /* 16px — standard body text, input fields */
-  --font-size-md: 1.125rem;   /* 18px — card section subheadings, lead notes */
-  --font-size-lg: 1.25rem;    /* 20px — sub-mastheads, modal titles */
-  --font-size-xl: 1.5rem;     /* 24px — primary section headlines */
+  --font-size-3xs: 0.75rem;   /* 12px — micro labels, timestamp details */
+  --font-size-2xs: 0.8125rem; /* 13px — stamp badges, keyboard shortcuts, uppercase pills */
+  --font-size-xs: 0.875rem;   /* 14px — secondary metadata, placeholders, helper descriptions */
+  --font-size-sm: 1rem;       /* 16px — form controls, button text, table cell text */
+  --font-size-base: 1.125rem; /* 18px — standard body text */
+  --font-size-md: 1.25rem;    /* 20px — card section subheadings, lead notes */
+  --font-size-lg: 1.375rem;   /* 22px — sub-mastheads, modal titles */
+  --font-size-xl: 1.75rem;    /* 28px — primary section headlines */
   --font-size-2xl: 2rem;      /* 32px — dashboard stats, page titles */
   --font-size-3xl: 2.5rem;    /* 40px — major editorial banners */
-  --font-size-display: 3.5rem;/* 56px — drop caps, hero mastheads */
+  --font-size-display: 3.5rem;/* 66px — drop caps, hero mastheads */
+
+  /* Layout Dimensions */
+  --page-max-width: 1280px;
 
   /* Font Weights */
   --font-weight-regular: 400;
@@ -267,6 +270,10 @@
   }
 }
 
+html {
+  font-size: 16px;
+}
+
 html,
 body {
   width: 100%;
@@ -275,11 +282,16 @@ body {
   background-color: var(--bg-dark);
   color: var(--text-primary);
   font-family: var(--font-body);
-  font-size: 16px;
   line-height: 1.6;
   letter-spacing: 0.01em;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-size: var(--font-size-base);
 }
 
 /* Subtle Newsprint Paper Fiber Texture */
@@ -297,13 +309,20 @@ body::before {
   background-size: 4px 4px;
 }
 
-/* Prevent auto-zooming on iOS devices by setting min 16px font & ensure black readable input text */
+/* Standardize form controls at >= 16px (--font-size-sm) & disable double-tap zoom on controls */
 input,
 select,
-textarea {
-  font-size: 16px;
+textarea,
+[contenteditable] {
+  font-size: var(--font-size-sm);
   color: var(--text-primary);
   -webkit-text-fill-color: var(--text-primary);
+  touch-action: manipulation;
+}
+
+button,
+label {
+  touch-action: manipulation;
 }
 
 input:disabled,

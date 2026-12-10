@@ -94,7 +94,6 @@
 
 @media (max-width: 650px) {
   .ex1-contrast-sentence {
-    font-size: var(--font-size-sm);
     line-height: 1.85;
   }
 
