@@ -147,7 +147,7 @@ td.ex1-table-cell-wrapper input.ex1-table-direct-input,
   min-height: 52px !important;
   margin: 0 !important;
   padding: var(--space-sm) var(--space-md) !important;
-  font-size: var(--font-size-sm) !important;
+  font-size: var(--font-size-sm);
   font-family: var(--font-target) !important;
   color: var(--text-primary) !important;
   -webkit-text-fill-color: var(--text-primary) !important;

@@ -278,6 +278,8 @@ body {
   font-size: 16px;
   line-height: 1.6;
   letter-spacing: 0.01em;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -297,13 +299,20 @@ body::before {
   background-size: 4px 4px;
 }
 
-/* Prevent auto-zooming on iOS devices by setting min 16px font & ensure black readable input text */
+/* Standardize form controls at >= 16px (--font-size-sm) & disable double-tap zoom on controls */
 input,
 select,
-textarea {
+textarea,
+[contenteditable] {
   font-size: 16px;
   color: var(--text-primary);
   -webkit-text-fill-color: var(--text-primary);
+  touch-action: manipulation;
+}
+
+button,
+label {
+  touch-action: manipulation;
 }
 
 input:disabled,
