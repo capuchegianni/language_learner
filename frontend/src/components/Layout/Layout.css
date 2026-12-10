@@ -23,6 +23,6 @@
 
 @media (max-width: 650px) {
   .main-content {
-    padding: var(--space-lg) var(--space-md) var(--space-2xl) var(--space-md);
+    padding: var(--space-sm);
   }
 }
