@@ -1,7 +1,13 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { StructuredCorrection } from '../../types';
-import { IconApprovalCheck, IconHazardAlert } from '../icons';
+import { IconApprovalCheck } from '../icons/IconApprovalCheck';
+import { IconHazardAlert } from '../icons/IconHazardAlert';
 import './GradedReviewBox.css';
+
+const REGEXP_ESCAPE_RE = /[.*+?^${}()|[\]\\]/g;
+const WORD_START_RE = /^[\p{L}\p{N}]/u;
+const WORD_END_RE = /[\p{L}\p{N}]$/u;
+const EMPTY_CORRECTIONS: StructuredCorrection[] = [];
 
 export type GradedReviewStatus = 'correct' | 'mistake' | 'legacy' | 'neutral';
 export type GradedReviewVariant = 'block' | 'multiline' | 'inline' | 'table-cell';
@@ -23,12 +29,12 @@ export interface TextSegment {
 }
 
 function escapeRegExp(str: string): string {
-  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return str.replace(REGEXP_ESCAPE_RE, '\\$&');
 }
 
 function findMatchIndex(text: string, orig: string, searchFrom: number): number {
-  const isWordStart = /^[\p{L}\p{N}]/u.test(orig);
-  const isWordEnd = /[\p{L}\p{N}]$/u.test(orig);
+  const isWordStart = WORD_START_RE.test(orig);
+  const isWordEnd = WORD_END_RE.test(orig);
   // Word boundary check supporting Unicode alphabets and ideographs
   const boundaryStart = isWordStart ? '(?:^|[^\\p{L}\\p{N}_])' : '';
   const boundaryEnd = isWordEnd ? '(?:$|[^\\p{L}\\p{N}_])' : '';
@@ -148,7 +154,11 @@ export const GradedReviewBox: React.FC<GradedReviewBoxProps> = ({
 }) => {
   const isInline = variant === 'inline';
   const hasMistakes = status === 'mistake' && corrections.length > 0;
-  const segments = splitTextByCorrections(text, hasMistakes ? corrections : []);
+  const activeCorrections = hasMistakes ? corrections : EMPTY_CORRECTIONS;
+  const segments = useMemo(
+    () => splitTextByCorrections(text, activeCorrections),
+    [text, activeCorrections],
+  );
   const iconSize = isInline ? 14 : 18;
   const ContainerTag = isInline ? 'span' : 'div';
   const ContentTag = isInline ? 'span' : 'div';
@@ -197,20 +207,18 @@ export const GradedReviewBox: React.FC<GradedReviewBoxProps> = ({
         )}
       </ContentTag>
 
-      {status === 'correct' && (
+      {status === 'correct' ? (
         <span className="graded-review-box-icon graded-review-box-icon--correct" title="Correct">
           <IconApprovalCheck size={iconSize} />
         </span>
-      )}
-
-      {hasMistakes && (
+      ) : hasMistakes ? (
         <span
           className="graded-review-box-icon graded-review-box-icon--mistake"
           title={`${corrections.length} correction(s)`}
         >
           <IconHazardAlert size={iconSize} />
         </span>
-      )}
+      ) : null}
     </ContainerTag>
   );
 };
