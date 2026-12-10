@@ -85,7 +85,6 @@ export interface ProposedRule {
 }
 
 export interface LessonContent {
-  rawPrompt?: string;
   rule: {
     title: string;
     explanation: string;
@@ -180,7 +179,6 @@ export interface Lesson {
   overallScore?: number;
   generalFeedback?: string;
   handwrittenOcrText?: string;
-  rawPrompt?: string;
   createdAt: string;
   words?: Array<{ word: Word }>;
 }

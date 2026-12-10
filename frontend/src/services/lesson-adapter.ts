@@ -65,7 +65,6 @@ export function parseLessonContent(lesson: Lesson): LessonContent | null {
         instruction: ex3?.instruction || 'Exercise 3',
         textToTranslate: ex3Content.textToTranslate || '',
       },
-      rawPrompt: lesson.rawPrompt || '',
     };
   }
 

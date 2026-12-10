@@ -9,7 +9,7 @@ import {
   WordsLearned,
   LessonDetail,
 } from './components';
-import { CodeBlock, Button, Modal } from '../../components';
+import { Button, Modal } from '../../components';
 import './NewLesson.css';
 
 export const NewLesson: React.FC = () => {
@@ -29,8 +29,6 @@ export const NewLesson: React.FC = () => {
     generatingLesson,
     currentLesson,
     lessonContent,
-    activeTab,
-    setActiveTab,
     ex1Answers,
     setEx1Answers,
     ex2Answers,
@@ -113,51 +111,23 @@ export const NewLesson: React.FC = () => {
           <WordsLearned lessonContent={lessonContent} />
           <RuleExplanation lessonContent={lessonContent} />
 
-          <div className="new-lesson-tab-buttons">
-            <Button
-              variant={activeTab === 'interactive' ? 'primary' : 'secondary'}
-              onClick={() => setActiveTab('interactive')}
-            >
-              Interactive Exercise
-            </Button>
-            <Button
-              variant={activeTab === 'raw_prompt' ? 'primary' : 'secondary'}
-              onClick={() => setActiveTab('raw_prompt')}
-            >
-              View Raw Compiled Prompt
-            </Button>
-          </div>
-
-          {activeTab === 'interactive' && (
-            <ExercisePhase
-              lessonContent={lessonContent}
-              ex1Answers={ex1Answers}
-              setEx1Answers={setEx1Answers}
-              ex2Answers={ex2Answers}
-              setEx2Answers={setEx2Answers}
-              ex3Answer={ex3Answer}
-              setEx3Answer={setEx3Answer}
-              imageFiles={imageFiles}
-              imagePreviews={imagePreviews}
-              handleImageChange={handleImageChange}
-              onRemoveImage={removeImage}
-              submitting={submitting}
-              onSubmit={handleSubmitExercises}
-              onBack={handleBackFromExercises}
-              usageInfo={usageInfo}
-            />
-          )}
-
-          {activeTab === 'raw_prompt' && (
-            <CodeBlock
-              title="Raw Compiled Lesson Prompt"
-              description="This is the exact prompt formatted with your known word bank, known rules, and today's rule. You can copy it to ChatGPT, Claude, or any external AI interface if desired."
-              code={currentLesson?.rawPrompt || ''}
-              buttonVariant="secondary"
-              copyButtonLabel="Copy Prompt"
-              copiedButtonLabel="Copied to Clipboard!"
-            />
-          )}
+          <ExercisePhase
+            lessonContent={lessonContent}
+            ex1Answers={ex1Answers}
+            setEx1Answers={setEx1Answers}
+            ex2Answers={ex2Answers}
+            setEx2Answers={setEx2Answers}
+            ex3Answer={ex3Answer}
+            setEx3Answer={setEx3Answer}
+            imageFiles={imageFiles}
+            imagePreviews={imagePreviews}
+            handleImageChange={handleImageChange}
+            onRemoveImage={removeImage}
+            submitting={submitting}
+            onSubmit={handleSubmitExercises}
+            onBack={handleBackFromExercises}
+            usageInfo={usageInfo}
+          />
         </div>
       )}
 
