@@ -1,7 +1,6 @@
 import React from 'react';
-import { IconApprovalCheck } from '../../../../../../components/icons';
-import { GradedSelect } from '../../../../../../components';
-import { useExerciseReview } from '../../../../../../contexts/ExerciseReviewContext';
+import { IconApprovalCheck } from '../../../../../../components/icons/IconApprovalCheck';
+import { GradedSelect } from '../../../../../../components/GradedPrimitives/GradedSelect';
 import { ExerciseOneComponentProps } from '../types';
 import './contrastPair.css';
 
@@ -40,15 +39,6 @@ export const ContrastPairExercise: React.FC<ExerciseOneComponentProps> = ({
   answers,
   onAnswerChange,
 }) => {
-  const {
-    isReviewMode,
-    getCorrectionsForInput,
-    hasLegacyCorrections,
-    openCorrectionModal,
-  } = useExerciseReview();
-
-  const isLegacy = hasLegacyCorrections(1);
-
   return (
     <div className="ex1-container">
       <div className="ex1-header-block">
@@ -66,9 +56,6 @@ export const ContrastPairExercise: React.FC<ExerciseOneComponentProps> = ({
           const { before, after } = formatFrameParts(sentenceFrame);
 
           const inputId = String(idx);
-          const corrections = isReviewMode ? getCorrectionsForInput(1, inputId) : [];
-          const hasMistakes = isReviewMode && !isLegacy && corrections.length > 0;
-
           const punctuationRegex = /^[,.;:!?)]/;
           const afterNeedsSpace = after && !punctuationRegex.test(after);
 
@@ -85,7 +72,6 @@ export const ContrastPairExercise: React.FC<ExerciseOneComponentProps> = ({
                   value={answers[idx] || ''}
                   onChange={(e) => onAnswerChange(idx, e.target.value)}
                   inline
-                  showCorrections={false}
                   aria-label={`Select option for question ${idx + 1}`}
                 >
                   <option value="" disabled>

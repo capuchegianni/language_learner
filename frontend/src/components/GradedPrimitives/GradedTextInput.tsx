@@ -1,6 +1,6 @@
 import React from 'react';
 import { useExerciseReview } from '../../contexts/ExerciseReviewContext';
-import { IconApprovalCheck, IconHazardAlert } from '../icons';
+import { GradedReviewBox, resolveGradedReviewStatus } from './GradedReviewBox';
 import './GradedPrimitives.css';
 
 export interface GradedTextInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
@@ -36,62 +36,21 @@ export const GradedTextInput: React.FC<GradedTextInputProps> = ({
     );
   }
 
+  const textValue = String(value || '');
   const isLegacy = hasLegacyCorrections(exerciseNumber);
   const corrections = getCorrectionsForInput(exerciseNumber, inputId);
-  const isCorrect = !isLegacy && corrections.length === 0 && Boolean(String(value).trim());
-  const hasMistakes = !isLegacy && corrections.length > 0;
-
-  const stateClass = isLegacy
-    ? 'graded-legacy'
-    : isCorrect
-    ? 'graded-correct'
-    : hasMistakes
-    ? 'graded-mistake'
-    : 'graded-neutral';
+  const status = resolveGradedReviewStatus(isLegacy, corrections, textValue);
 
   return (
-    <div className={`graded-input-container ${stateClass}`}>
+    <div className="graded-input-container">
       {label && <label {...labelProps} htmlFor={props.id}>{label}</label>}
-
-      <div className="graded-input-wrapper">
-        <input
-          {...props}
-          value={value}
-          disabled
-          readOnly
-          className={`input-field graded-field ${stateClass} ${className}`}
-        />
-
-        {isCorrect && (
-          <span className="graded-status-icon correct" title="Correct">
-            <IconApprovalCheck size={16} />
-          </span>
-        )}
-
-        {hasMistakes && (
-          <span className="graded-status-icon mistake" title={`${corrections.length} correction(s)`}>
-            <IconHazardAlert size={16} />
-          </span>
-        )}
-      </div>
-
-      {hasMistakes && (
-        <div className="graded-corrections-strip">
-          {corrections.map((c, idx) => (
-            <button
-              key={idx}
-              type="button"
-              className="graded-correction-btn"
-              onClick={() => openCorrectionModal(c)}
-              aria-label={`View correction: ${c.original || 'empty'} to ${c.expected}`}
-            >
-              <span className="chip-mistake">{c.original || '(empty)'}</span>
-              <span className="chip-arrow">→</span>
-              <span className="chip-expected">{c.expected}</span>
-            </button>
-          ))}
-        </div>
-      )}
+      <GradedReviewBox
+        variant="block"
+        text={textValue}
+        corrections={corrections}
+        status={status}
+        onSelectCorrection={openCorrectionModal}
+      />
     </div>
   );
 };

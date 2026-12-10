@@ -1,7 +1,6 @@
 import React from 'react';
 import { StructuredCorrection } from '../../types';
 import { Modal } from '../Modal';
-import { Button } from '../Button';
 import './GradedPrimitives.css';
 
 export interface CorrectionModalProps {
@@ -43,7 +42,6 @@ export const CorrectionModal: React.FC<CorrectionModalProps> = ({
       onClose={onClose}
       title={items.length > 1 ? 'Correction Details' : 'Correction Detail'}
       maxWidth="420px"
-      contentClassName="correction-modal-content"
     >
       <div className="correction-modal-body">
         {items.map((item, idx) => (
@@ -55,9 +53,8 @@ export const CorrectionModal: React.FC<CorrectionModalProps> = ({
               </span>
             </div>
 
-            <div className="popover-diff">
+            <div className="popover-diff correction-modal-diff">
               <span className="diff-original">{item.original || '(empty)'}</span>
-              <span className="diff-arrow">→</span>
               <span className="diff-expected">{item.expected}</span>
             </div>
 
@@ -66,12 +63,6 @@ export const CorrectionModal: React.FC<CorrectionModalProps> = ({
             )}
           </div>
         ))}
-
-        <div className="correction-modal-actions">
-          <Button variant="secondary" size="sm" onClick={onClose}>
-            Close
-          </Button>
-        </div>
       </div>
     </Modal>
   );

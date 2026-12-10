@@ -1,0 +1,176 @@
+/* ==========================================================================
+   GradedReviewBox — Unified Review & Inline Mistake Highlight Component
+   Single source of truth across Exercise 1 (all archetypes), Exercise 2, and Exercise 3
+   ========================================================================== */
+
+.graded-review-box {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  width: 100%;
+  min-height: var(--control-height-md);
+  padding: var(--space-sm) var(--space-md);
+  background-color: var(--bg-card);
+  border: var(--border-width-regular) solid var(--border-color);
+  box-shadow: inset 1px 1px 2px rgba(0, 0, 0, 0.05);
+  box-sizing: border-box;
+  font-family: var(--font-target);
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-normal);
+  color: var(--text-primary);
+}
+
+/* Variants */
+.graded-review-box--multiline {
+  min-height: 100px;
+  align-items: flex-start;
+}
+
+.graded-review-box--inline {
+  display: inline-flex;
+  width: auto;
+  max-width: 100%;
+  min-height: auto;
+  padding: var(--space-3xs) var(--space-xs);
+  gap: var(--space-xs);
+  vertical-align: middle;
+}
+
+.graded-review-box--table-cell {
+  border: none;
+  box-shadow: none;
+  background-color: transparent;
+  min-height: 52px;
+  height: 100%;
+  gap: var(--space-xs);
+}
+
+/* Status Tones */
+.graded-review-box--correct {
+  border-color: var(--accent-success);
+  background-color: var(--stamp-green-bg);
+}
+
+.graded-review-box--mistake {
+  border-color: var(--accent-danger);
+  background-color: var(--stamp-red-bg);
+}
+
+.graded-review-box--legacy {
+  border-color: var(--border-color-light);
+  background-color: var(--bg-card-alt);
+}
+
+.graded-review-box--table-cell.graded-review-box--correct,
+.graded-review-box--table-cell.graded-review-box--mistake,
+.graded-review-box--table-cell.graded-review-box--legacy {
+  border-color: transparent;
+}
+
+/* Content Area */
+.graded-review-box-content {
+  flex: 1;
+  min-width: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: var(--font-target);
+  font-size: var(--font-size-base);
+  line-height: 2;
+}
+
+.graded-review-box--inline .graded-review-box-content {
+  flex: 0 1 auto;
+}
+
+.graded-review-box-empty {
+  color: var(--text-muted);
+}
+
+/* Status Icon */
+.graded-review-box-icon {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.graded-review-box--multiline .graded-review-box-icon {
+  margin-top: 2px;
+}
+
+.graded-review-box-icon--correct {
+  color: var(--accent-success);
+}
+
+.graded-review-box-icon--mistake {
+  color: var(--accent-danger);
+}
+
+/* Half-Red / Half-Green Inline Mistake Highlight */
+.graded-mistake-highlight {
+  display: inline;
+  background: transparent;
+  padding: 0;
+  margin: 0 var(--space-3xs);
+  cursor: pointer;
+  position: relative;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.graded-mistake-highlight:focus-visible {
+  outline: var(--border-width-medium) solid var(--accent-danger);
+  outline-offset: 1px;
+}
+
+.graded-mistake-original,
+.graded-mistake-expected {
+  display: inline;
+  font-size: inherit;
+  line-height: inherit;
+  padding: 0.1rem 0.375rem;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition: background-color var(--transition-fast);
+}
+
+.graded-mistake-original {
+  color: var(--accent-danger);
+  text-decoration: line-through;
+  font-weight: var(--font-weight-medium);
+  background-color: color-mix(in srgb, var(--accent-danger) 16%, var(--bg-card));
+  border-bottom: var(--border-width-medium) dashed var(--accent-danger);
+}
+
+.graded-mistake-expected {
+  color: var(--accent-success);
+  font-weight: var(--font-weight-bold);
+  background-color: color-mix(in srgb, var(--accent-success) 16%, var(--bg-card));
+  border-bottom: var(--border-width-medium) dashed var(--accent-success);
+}
+
+.graded-mistake-highlight:hover .graded-mistake-original {
+  background-color: color-mix(in srgb, var(--accent-danger) 24%, var(--bg-card));
+}
+
+.graded-mistake-highlight:hover .graded-mistake-expected {
+  background-color: color-mix(in srgb, var(--accent-success) 24%, var(--bg-card));
+}
+
+[data-theme="evening"] .graded-mistake-original {
+  background-color: color-mix(in srgb, var(--accent-danger) 22%, var(--bg-card));
+}
+
+[data-theme="evening"] .graded-mistake-expected {
+  background-color: color-mix(in srgb, var(--accent-success) 22%, var(--bg-card));
+}
+
+[data-theme="evening"] .graded-mistake-highlight:hover .graded-mistake-original {
+  background-color: color-mix(in srgb, var(--accent-danger) 32%, var(--bg-card));
+}
+
+[data-theme="evening"] .graded-mistake-highlight:hover .graded-mistake-expected {
+  background-color: color-mix(in srgb, var(--accent-success) 32%, var(--bg-card));
+}
