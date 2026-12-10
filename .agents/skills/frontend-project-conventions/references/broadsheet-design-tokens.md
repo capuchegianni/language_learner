@@ -12,7 +12,8 @@ Source of truth: [frontend/src/styles/index.css](file:///home/capuchegianni/proj
   - `--font-mono`: `'JetBrains Mono', 'Courier New', monospace` (stamps, badges, code)
   - `--font-target`: `'Noto Serif KR', 'Noto Serif JP', 'Noto Serif SC', 'Noto Serif Devanagari', 'Noto Naskh Arabic', 'Nanum Myeongjo', serif` (`.target-text`, `[lang="ko"|"ja"|"zh"|"hi"|"ar"]`)
 - **Scale & Spacing**:
-  - Font sizes: `--font-size-3xs` (`0.6875rem`) through `--font-size-3xl` (`2.5rem`) and `--font-size-display` (`3.5rem`)
+  - Font sizes: `--font-size-3xs` (`0.75rem` / `12px`) through `--font-size-3xl` (`2.5rem` / `40px`) and `--font-size-display` (`3.5rem` / `56px`); `--font-size-sm` is `1rem` (`16px`, standardized for all form controls), `--font-size-base` is `1.125rem` (`18px`)
+  - Layout width: `--page-max-width` (`1280px`) applied via `.main-content` (Settings retains `750px` and Login card retains `440px`)
   - Spacing: `--space-3xs` (`2px`), `--space-2xs` (`4px`), `--space-xs` (`8px`), `--space-sm` (`12px`), `--space-md` (`1rem`), `--space-lg` (`1.25rem`), `--space-xl` (`1.5rem`), `--space-2xl` (`2rem`), `--space-3xl` (`3rem`)
   - Borders & corners: `--border-width-hairline` (`1px`), `--border-width-regular` (`1.5px`), `--border-width-medium` (`2px`), `--border-width-heavy` (`3px`); `--radius-lg/md/sm: 0px`, `--radius-full: 9999px`
   - Control heights: `--control-height-xs` (`24px`), `sm` (`32px`), `md` (`40px`), `lg` (`48px`)

@@ -24,7 +24,7 @@
 
 .welcome-title {
   font-family: var(--font-masthead);
-  font-size: clamp(var(--font-size-xl), 3.5vw, var(--font-size-2xl));
+  font-size: var(--font-size-2xl);
   font-weight: var(--font-weight-heavy);
   letter-spacing: var(--letter-spacing-tight);
   color: var(--text-primary);
@@ -83,7 +83,7 @@
 
 .stat-value {
   font-family: var(--font-masthead);
-  font-size: clamp(var(--font-size-xl), 3.5vw, var(--font-size-2xl));
+  font-size: var(--font-size-2xl);
   font-weight: var(--font-weight-heavy);
   line-height: var(--line-height-tight);
   color: var(--text-primary);
