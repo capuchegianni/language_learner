@@ -3,9 +3,10 @@ import {
   LessonContent,
   GradingResult,
   StructuredCorrection,
-  ExerciseGrading,
   CorrectionErrorType,
 } from '../types';
+
+const LINE_SPLIT_RE = /\r?\n/;
 
 export function parseLessonContent(lesson: Lesson): LessonContent | null {
   if (lesson.exercises && lesson.exercises.length > 0) {
@@ -307,16 +308,70 @@ export function parseUserSubmission(
       return c;
     };
     const ex1Content = safeParseContent(ex1?.content);
+    const ex2Content = safeParseContent(ex2?.content);
 
-    const extractAnswers = (rawSub: any, targetWords?: string[]): string[] => {
+    const parseLegacyTextAnswers = (
+      rawText: string,
+      prompts?: string[],
+    ): string[] => {
+      if (!rawText) return [];
+
+      const lines = rawText.split(LINE_SPLIT_RE);
+
+      if (Array.isArray(prompts) && prompts.length > 0) {
+        const answers: string[] = prompts.map(() => '');
+        const matched: boolean[] = prompts.map(() => false);
+        let currentIdx = -1;
+
+        for (const line of lines) {
+          let foundIdx = -1;
+          let valueAfterPrefix = '';
+
+          for (let i = 0; i < prompts.length; i++) {
+            if (matched[i]) continue;
+            const prompt = prompts[i];
+            const trimmedPrompt = prompt.trim();
+            if (line.startsWith(`${prompt}:`)) {
+              foundIdx = i;
+              valueAfterPrefix = line.slice(prompt.length + 1).trim();
+              break;
+            }
+            if (trimmedPrompt && line.trimStart().startsWith(`${trimmedPrompt}:`)) {
+              foundIdx = i;
+              const startIdx = line.indexOf(`${trimmedPrompt}:`);
+              valueAfterPrefix = line.slice(startIdx + trimmedPrompt.length + 1).trim();
+              break;
+            }
+          }
+
+          if (foundIdx !== -1) {
+            answers[foundIdx] = valueAfterPrefix;
+            matched[foundIdx] = true;
+            currentIdx = foundIdx;
+          } else if (currentIdx !== -1 && line.trim()) {
+            answers[currentIdx] = answers[currentIdx]
+              ? `${answers[currentIdx]}\n${line}`
+              : line;
+          }
+        }
+
+        if (matched.some(Boolean)) {
+          return answers;
+        }
+      }
+
+      return lines.length > 1 ? lines : [rawText];
+    };
+
+    const extractAnswers = (rawSub: any, prompts?: string[]): string[] => {
       const sub = parseSub(rawSub);
       if (!sub) return [];
       if (Array.isArray(sub.answers)) {
         return sub.answers.map((a: unknown) => String(a ?? ''));
       }
       if (sub.grid && typeof sub.grid === 'object') {
-        if (Array.isArray(targetWords) && targetWords.length > 0) {
-          return targetWords.map((word) => {
+        if (Array.isArray(prompts) && prompts.length > 0) {
+          return prompts.map((word) => {
             const v = sub.grid[word];
             return Array.isArray(v) ? JSON.stringify(v) : String(v ?? '');
           });
@@ -326,10 +381,10 @@ export function parseUserSubmission(
         );
       }
       if (typeof sub.text === 'string') {
-        return [sub.text];
+        return parseLegacyTextAnswers(sub.text, prompts);
       }
       if (typeof sub === 'string') {
-        return sub.split('\n');
+        return parseLegacyTextAnswers(sub, prompts);
       }
       return [];
     };
@@ -339,7 +394,7 @@ export function parseUserSubmission(
     const ex3Text = extractText(ex3?.userSubmission);
 
     const ex1Answers = extractAnswers(ex1?.userSubmission, ex1Content.targetWords);
-    const ex2Answers = extractAnswers(ex2?.userSubmission);
+    const ex2Answers = extractAnswers(ex2?.userSubmission, ex2Content.sentencesToTranslate);
 
     const parsedSub3 = parseSub(ex3?.userSubmission);
     const ex3Answer =
