@@ -128,6 +128,11 @@ export const api = {
     await axios.delete(`${API_BASE}/vocabulary/${id}`);
   },
 
+  getTtsAudioUrl(text: string, lang: string): string {
+    const params = new URLSearchParams({ text, lang });
+    return `${API_BASE}/tts?${params.toString()}`;
+  },
+
   // Rule Bank
   async getRules(query?: string): Promise<Rule[]> {
     const res = await axios.get(`${API_BASE}/rules`, {
