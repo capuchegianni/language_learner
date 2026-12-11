@@ -23,7 +23,8 @@ Use the relevant installed Docker and CI/CD skills as the **general reference**.
 ## 2. `pnpm` Monorepo & Docker Build Conventions
 
 - **Workspace & Node Baseline**: Root `package.json` specifies `node >= 22` and `packageManager: "pnpm@10.12.1"` with `pnpm-workspace.yaml` (`backend`, `frontend`).
-- **Pin `pnpm` in Docker**: Activate the exact workspace `pnpm` version from root `package.json` (via `corepack enable` / pinned version) rather than `pnpm@latest`, and always install with `pnpm install --frozen-lockfile`.
+- **Pin `pnpm` in Docker**: Activate the exact workspace `pnpm@10.12.1` version from root `package.json` via `corepack` with a shared `COREPACK_HOME=/usr/local/share/corepack` (readable by non-root `USER node`), use BuildKit cache mounts for `apk` and the `pnpm` store, and always install with `pnpm install --frozen-lockfile`.
+- **Non-Root Runtime (`USER node` + Group-Shared SQLite Mount)**: Run the `runner` stage as `USER node` (`UID 1000`, `GID 1000`) with `--chown=node:node` on copied artifacts and `/app/uploads` + `/app/data`, a TCP `HEALTHCHECK`, and `umask 0002` before `exec node dist/main` so SQLite `-wal`/`-shm` files remain `0664` (`rw-rw-r--`) when `./backend/data` is shared with the host deploy user's group (`1000:<deploy_group>`, mode `2775`).
 - **Native `better-sqlite3` Dependencies**: On `node:22-alpine` (including `linux/arm64`), the builder stage requires `python3`, `make`, and `g++` to compile `better-sqlite3`. Keep build toolchains strictly in the `builder` stage and out of the `runner` stage.
 - **Production Packaging (`pnpm deploy`)**: Package the backend production dependency tree with `pnpm deploy --filter language-learner-backend --prod --legacy /app/out`, and copy compiled output (`dist`), generated Prisma client (`src/generated` → `dist/generated`), `prisma/`, and `prisma.config.ts` into the runner stage.
 
@@ -32,9 +33,9 @@ Use the relevant installed Docker and CI/CD skills as the **general reference**.
 ## 3. Remote Deployment & SQLite Migration Safety (`backend/deploy.sh`)
 
 - **Fail-Fast Shell**: Keep `set -euo pipefail` at the top of `backend/deploy.sh`.
-- **Backup Before Mutation**: Always preserve the automatic host backup (`cp ./backend/data/dev.db ./backend/data/dev.db.bak-<timestamp>`) **before** pulling images, running data migration scripts, or pushing schema changes.
-- **Idempotent Data Migrations**: Any script in `backend/scripts/` (compiled via `tsconfig.scripts.json` and executed via `docker compose run --rm backend node dist/scripts/...`) MUST be idempotent so re-running a deploy after a partial failure never corrupts data.
-- **Schema Push Caution**: `backend/deploy.sh` runs `prisma db push --accept-data-loss` after the data migration script. Before introducing destructive schema changes (column drops/renames), ensure the corresponding data migration script copies data safely first and test locally against a copy of `dev.db`.
+- **WAL-Safe Backup & Rotation Before Mutation**: Always preserve the automatic host backup (`./backend/data/dev.db.bak-<timestamp>`) using `sqlite3 .backup` (or stopping `backend` briefly before `cp` if `sqlite3` is absent) **before** running database migrations, and rotate backups so the 7 most recent snapshots are retained.
+- **Prisma Migrate (`prisma migrate deploy`)**: Schema and data migrations live in versioned SQL files under `backend/prisma/migrations/` (generated locally via `pnpm prisma:migrate` / `prisma migrate dev --create-only` with any data-copy SQL placed before destructive drops) and are applied unattended in production via `docker compose run --rm --no-deps backend pnpm exec prisma migrate deploy`. Do **not** use `prisma db push --accept-data-loss` in deployment scripts.
+- **Post-Deploy Health Verification**: Wait for the `backend` container healthcheck to report `healthy` after `docker compose up -d backend` before marking a deployment successful.
 - **Zero-Volume-Loss Restarts**: Never use `docker compose down -v` or `docker volume rm/prune` in deployment or recovery scripts.
 
 ---
@@ -42,15 +43,15 @@ Use the relevant installed Docker and CI/CD skills as the **general reference**.
 ## 4. GitHub Actions & CI/CD Workflows (`.github/workflows/`)
 
 - **Backend Deploy Pipeline**: `.github/workflows/deploy-backend.yml` builds for ARM64 (`ubuntu-24.04-arm`) using Docker Buildx with GitHub Actions layer caching (`type=gha`), pushes to GHCR (`ghcr.io/<repo>_backend`), and deploys over SSH (`appleboy/ssh-action`).
-- **Least-Privilege Permissions**: Define explicit `permissions:` blocks on every job (never leave deploy jobs with implicit default token permissions).
-- **Concurrency & Path Filtering**: Keep `concurrency` groups on deploy workflows so overlapping pushes don't race on remote SSH execution, and keep `paths:` filters aligned with any root/backend files affecting the Docker build context.
+- **Least-Privilege Permissions & Action Pinning**: Define explicit `permissions:` blocks on workflow and job levels (`permissions: {}` on jobs needing no token scopes) and pin all third-party actions to full 40-character commit SHAs with `# vX.Y.Z` comments.
+- **Concurrency & Path Filtering**: Keep `concurrency` groups with `cancel-in-progress: false` on deploy workflows so an active SSH migration is never killed mid-flight while intermediate queued runs collapse to the latest run, and keep `paths:` filters aligned with any root/backend files affecting the Docker build context or Compose config (`Dockerfile.backend`, `.dockerignore`, `docker-compose.yml`, etc.).
 - **Security Audits**: Run a CI security audit after adding or modifying any workflow under `.github/workflows/`.
 
 ---
 
 ## 5. Cloudflare Infrastructure (`cloudflared` & `wrangler`)
 
-- **Backend Tunnel (`cloudflared`)**: Runs as a companion service in `docker-compose.yml` using `CLOUDFLARE_TUNNEL_TOKEN` from `.env` (`tunnel --no-autoupdate run --token ...`). Because traffic arrives through Cloudflare Tunnel, keep Express `trust proxy` = `1` in `backend/src/main.ts` so secure session cookies and client IPs work correctly.
+- **Backend Tunnel (`cloudflared`)**: Runs as a companion service in `docker-compose.yml` pinned to a specific version tag, waiting on `backend` (`condition: service_healthy`), and using `CLOUDFLARE_TUNNEL_TOKEN` from `.env` (`tunnel --no-autoupdate run --token ...`). Bind `backend` host port to `127.0.0.1:3000:3000` rather than `0.0.0.0`. Because traffic arrives through Cloudflare Tunnel, keep Express `trust proxy` = `1` in `backend/src/main.ts` so secure session cookies and client IPs work correctly.
 - **Frontend SPA Deployment (`frontend/wrangler.jsonc`)**: Deployed as Cloudflare Workers Static Assets serving `./dist` with `"not_found_handling": "single-page-application"` so React Router v7 client routes resolve without 404s. Always run `pnpm --filter language-learner-frontend build` before deploying with Wrangler.
 
 ---

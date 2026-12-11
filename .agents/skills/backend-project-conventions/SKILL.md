@@ -20,7 +20,7 @@ Use the relevant installed backend skills as the **primary NestJS & Prisma engin
 - **HTTP Validation (`class-validator` + `ValidationPipe`)**: `main.ts` binds `new ValidationPipe({ whitelist: true, transform: true, forbidNonWhitelisted: false })`. Define DTO classes in `<feature>/dto/` using `class-validator` and `class-transformer` (not `StandardSchemaValidationPipe` / `@Body({ schema })`). Reserve `zod` for AI structured output validation (`src/ai/schemas/grading.schema.ts`).
   - *Watch out for `@IsOptional()` + `null`*: `@IsOptional()` allows `null` through; use `@ValidateIf((_, v) => v !== undefined)` on DTO fields that may be omitted but must never be `null`.
 - **Auth & Sessions (Passport + SQLite Sessions)**: Protected endpoints use `@UseGuards(AuthenticatedGuard)` (plus `AdminGuard` for `/admin` and `AiAccessGuard` for AI-backed routes), extracting `req.user.id` via `@Req() req: AuthenticatedRequest`. Sessions use `passport` + `express-session` + `SqliteSessionStore` (`sessions.db`) with `trust proxy` = `1`. Do not introduce `@nestjs/authentication` or `@nestjs/authorization`.
-- **Persistence (Prisma v7 + SQLite)**: Uses `@prisma/client` + `@prisma/adapter-better-sqlite3` (`prisma db push`, no migrations) via singleton `PrismaService`.
+- **Persistence (Prisma v7 + SQLite)**: Uses `@prisma/client` + `@prisma/adapter-better-sqlite3` with Prisma Migrate (`prisma/migrations/`, `prisma migrate dev` locally and `prisma migrate deploy` in production) via singleton `PrismaService`.
 - **No Test Runner Yet**: `backend/package.json` has no Jest/Vitest/Supertest setup. Ignore test-runner guidance unless explicitly adding test infrastructure.
 
 ---

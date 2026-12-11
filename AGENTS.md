@@ -26,9 +26,10 @@ cd backend && pnpm start:dev
 # Frontend (Vite dev server)
 cd frontend && pnpm dev
 
-# Prisma client & SQLite schema sync
+# Prisma client & SQLite migrations
 cd backend && pnpm prisma:generate
 cd backend && pnpm prisma:migrate
+cd backend && pnpm prisma:migrate:deploy
 
 # Type checks & production builds
 pnpm --filter language-learner-backend exec tsc --noEmit
