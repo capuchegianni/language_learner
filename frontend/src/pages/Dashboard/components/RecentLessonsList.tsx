@@ -59,44 +59,47 @@ export const RecentLessonsList: React.FC<RecentLessonsListProps> = ({
     <div className="dashboard-recent-column">
       <h2 className="dashboard-section-title">Recent Lessons</h2>
 
-      {displayedLessons.map((lesson: Lesson) => (
-        <LessonCard
-          key={lesson.id}
-          lesson={lesson}
-          onDelete={() => setLessonToDelete(lesson)}
-        />
-      ))}
+      <div className="dashboard-cards-stack">
+        {displayedLessons.map((lesson: Lesson) => (
+          <LessonCard
+            key={lesson.id}
+            lesson={lesson}
+            isTitleTruncated
+            onDelete={() => setLessonToDelete(lesson)}
+          />
+        ))}
 
-      {recentLessons.length >= 3 && (
-        <Card
-          isInteractive
-          className="quick-hub-card"
-          onClick={() => navigate('/history')}
-          role="button"
-          tabIndex={0}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              navigate('/history');
-            }
-          }}
-        >
-          <div className="quick-hub-card-content">
-            <div className="quick-hub-icon">
-              <IconChronicle size={24} />
+        {recentLessons.length >= 3 && (
+          <Card
+            isInteractive
+            className="quick-hub-card"
+            onClick={() => navigate('/history')}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                navigate('/history');
+              }
+            }}
+          >
+            <div className="quick-hub-card-content">
+              <div className="quick-hub-icon">
+                <IconChronicle size={24} />
+              </div>
+              <div className="quick-hub-text">
+                <h3 className="quick-hub-title">View All Past Lessons</h3>
+                <p className="quick-hub-desc">
+                  Browse full history, scores, submissions, and detailed feedback.
+                </p>
+              </div>
+              <div className="quick-hub-arrow-wrapper">
+                <IconManiculeRight size={18} className="quick-hub-arrow" />
+              </div>
             </div>
-            <div className="quick-hub-text">
-              <h3 className="quick-hub-title">View All Past Lessons</h3>
-              <p className="quick-hub-desc">
-                Browse full history, scores, submissions, and detailed feedback.
-              </p>
-            </div>
-            <div className="quick-hub-arrow-wrapper">
-              <IconManiculeRight size={18} className="quick-hub-arrow" />
-            </div>
-          </div>
-        </Card>
-      )}
+          </Card>
+        )}
+      </div>
 
       {/* Delete Confirmation Modal */}
       <Modal

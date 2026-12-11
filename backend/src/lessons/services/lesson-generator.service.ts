@@ -147,6 +147,7 @@ export class LessonGeneratorService {
             ],
           },
         },
+        omit: { rawPrompt: true },
         include: {
           rule: true,
           words: { include: { word: true } },

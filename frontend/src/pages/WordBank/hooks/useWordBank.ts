@@ -26,6 +26,9 @@ export interface UseWordBankReturn {
   deleteWord: (id: string) => Promise<void>;
   playAudio: (word: Word) => void;
   playingWordId: string | null;
+  isAudioSupported: boolean;
+  audioError: string | null;
+  clearAudioError: () => void;
   expandedNotes: Set<string>;
   toggleNote: (id: string) => void;
 }
@@ -41,7 +44,13 @@ export function useWordBank(): UseWordBankReturn {
   const [formData, setFormData] = useState<WordFormData>(DEFAULT_WORD_FORM);
   const [expandedNotes, setExpandedNotes] = useState<Set<string>>(new Set());
 
-  const { speak, playingId } = useSpeechSynthesis({
+  const {
+    speak,
+    playingId,
+    isSupported: isAudioSupported,
+    error: audioError,
+    clearError: clearAudioError,
+  } = useSpeechSynthesis({
     defaultVoiceCode: targetVoiceCode || getVoiceCode(targetLanguage),
   });
 
@@ -186,6 +195,9 @@ export function useWordBank(): UseWordBankReturn {
     deleteWord,
     playAudio,
     playingWordId: playingId,
+    isAudioSupported,
+    audioError,
+    clearAudioError,
     expandedNotes,
     toggleNote,
   };

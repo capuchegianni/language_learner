@@ -23,7 +23,7 @@
 
 .rule-explanation-title {
   font-family: var(--font-target);
-  font-size: clamp(var(--font-size-lg), 3.5vw, var(--font-size-xl));
+  font-size: var(--font-size-xl);
   font-weight: var(--font-weight-bold);
   color: var(--text-primary);
   line-height: var(--line-height-snug);

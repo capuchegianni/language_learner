@@ -25,6 +25,7 @@ export class LessonQueriesService {
     return this.prisma.lesson.findMany({
       where,
       orderBy: { createdAt: 'desc' },
+      omit: { rawPrompt: true },
       include: {
         rule: true,
         words: { include: { word: true } },
@@ -36,6 +37,7 @@ export class LessonQueriesService {
   async getLessonById(userId: string, id: string) {
     const lesson = await this.prisma.lesson.findFirst({
       where: { id, userId },
+      omit: { rawPrompt: true },
       include: {
         rule: true,
         words: { include: { word: true } },
@@ -56,7 +58,10 @@ export class LessonQueriesService {
       throw new NotFoundException(`Lesson with ID '${id}' not found`);
     }
 
-    return this.prisma.lesson.delete({ where: { id } });
+    return this.prisma.lesson.delete({
+      where: { id },
+      omit: { rawPrompt: true },
+    });
   }
 
   async getDashboardStats(userId: string) {
@@ -67,6 +72,7 @@ export class LessonQueriesService {
       where: { userId },
       take: 3,
       orderBy: { createdAt: 'desc' },
+      omit: { rawPrompt: true },
       include: {
         rule: true,
         words: { include: { word: true } },

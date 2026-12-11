@@ -1,63 +1,69 @@
-# 🌍 Language Learner - AI Language Tutor & Progress Storage
+# 🌍 Language Learner - AI Language Tutor & Progress Tracker
 
-Language Learner is a personal daily language learning application built to automate and enhance daily structured prompts, vocabulary tracking, rule mastery, and exercise evaluations for **any language you want to learn**.
+Language Learner is a daily language learning application built around AI-driven grammar rule proposals, structured daily exercises, spaced repetition, vocabulary/rule tracking, and multimodal grading (typed answers and/or handwritten notebook photos).
 
-*(Note: Currently, the app is fully configured for learning **Korean from English**. Support for additional languages and custom language pairings is coming soon!)*
-
----
-
-## 🌟 Key Features
-
-1. **Pre-Lesson Rule Proposal Flow**:
-   - Every day, the AI proposes **3 new candidate rules/expressions** suited for your learning level, filtering out rules you have already mastered.
-   - Includes a **Spaced Repetition Review option** (Option 4) that randomly picks an already learned rule from your Rule Bank.
-   - Customizable target count for new daily vocabulary words (3, 5, 7, 10).
-
-2. **Dual-Mode Interactive Workspace & Raw Prompt Copier**:
-   - **Interactive Studio**: Displays 5 new words, rule explanations, examples, and 3 interactive exercise forms directly in the web app.
-   - **Raw Prompt Viewer**: Instant copy button for the exact compiled prompt template (`Lesson architecture... List of known words... Today's rule...`) if you prefer pasting into ChatGPT or Claude.
-
-3. **Multimodal AI Vision & OCR Grading Engine**:
-   - Complete exercises by typing in the app **or by snapping a photo of your handwritten notebook practice**!
-   - Uses Multimodal AI (Vision) to transcribe handwritten text, grade sentence translations, check grammar/particles, and provide an overall score (0-100%).
-
-4. **Automated Vocabulary & Rule Bank**:
-   - Every generated lesson automatically populates new daily words into your **Word Bank** and mastered rules into your **Rule Bank**.
-   - Full search, manual add/edit, and review capabilities.
-
-5. **Web UI Settings**:
-   - Dynamically select any OpenAI-compatible AI provider (OpenAI, Gemini, Groq, Mistral, Ollama, DeepSeek, xAI, etc.) and active model directly in the web interface. 
-   - API keys are stored encrypted in the database from the Settings page and are never returned to the browser.
+Configured for **Korean from English** by default, it supports **26 selectable languages** and any custom native/target language pairing via Settings.
 
 ---
 
-## 🏗️ Tech Stack
+## Key Features
 
-- **Frontend**: React (TypeScript), Vite, Vanilla CSS Design System (Glassmorphism theme, modern typography, responsive layout).
-- **Backend**: NestJS (TypeScript), Prisma ORM, SQLite Database.
-- **Multimodal AI**: `openai` SDK (Configured dynamically via `baseURL` to support any OpenAI-compatible provider).
-- **Containerization**: `Docker` & `Docker Compose` with persistent SQLite and Uploads volume storage.
+- **Personalized Daily Lessons**: Get AI-proposed grammar rules tailored to what you already know, plus spaced-repetition reviews of past rules, with customizable new vocabulary counts.
+- **Interactive Practice**: Learn new words, grammar explanations, and multi-step exercises directly in the app.
+- **Typed & Handwritten Grading**: Submit answers by typing or uploading photos of your handwritten notebook practice for AI-powered transcription, corrections, and scoring.
+- **Vocabulary & Rule Banks**: Automatically build a searchable personal dictionary and grammar reference as you complete lessons, with notes and cached neural audio pronunciation across all 26 languages.
+- **Flexible AI Setup**: Use built-in managed AI plans or connect your own OpenAI-compatible provider (OpenAI, Gemini, Groq, Ollama, etc.) in Settings.
+- **Themes & Data Portability**: Switch between light and dark editorial reading themes, and export, import, or reset your learning data anytime.
 
 ---
 
-## 🚀 Quick Start (Local Docker Compose)
+## Tech Stack
+
+- **Frontend**: React 19, TypeScript, Vite 8, React Router v7, Vanilla CSS (Broadsheet Design System), `lucide-react`, `canvas-confetti`.
+- **Backend**: NestJS 11 (CommonJS, TypeScript), Express 5, Prisma ORM v7 (`@prisma/adapter-better-sqlite3`), SQLite (`dev.db` + `sessions.db`), Passport Google OAuth 2.0, `class-validator` + `zod`.
+- **AI**: OpenAI SDK v6 with dynamic `baseURL` routing and multimodal Vision support.
+- **Deployment**: Docker Compose (`backend` + `cloudflared` tunnel) and Cloudflare Pages (`wrangler`) for the static frontend.
+
+---
+
+## Quick Start
+
+### Prerequisites
+
+- Node.js `>= 22` and `pnpm`
+- Google OAuth 2.0 credentials (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_CALLBACK_URL`)
+- At least one Gemini API key (`GEMINI_API_KEY`) for managed plans, or custom provider keys configured per user in Settings
+
+### 1. Configure Environment
 
 ```bash
-# 1. Clone or navigate to repository root
-cd /home/language_learner
-
-# 2. (Optional) Copy .env.example to .env
 cp .env.example .env
+```
 
-# 3. Install dependencies
-pnpm i
+Fill in `.env` (at minimum `DATABASE_URL`, `SESSION_SECRET`, `FRONTEND_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_CALLBACK_URL`, and `GEMINI_API_KEY` / `ADMIN_EMAILS`).
 
-# 4. Launch with Docker Compose
+### 2. Local Development
+
+```bash
+# Install workspace dependencies
+pnpm install
+
+# Push Prisma schema to SQLite (first run or after schema changes)
+cd backend && pnpm prisma:migrate && cd ..
+
+# Terminal 1 — Start NestJS backend (generates Prisma client + watch mode on :3000)
+cd backend && pnpm start:dev
+
+# Terminal 2 — Start Vite frontend (dev server on :5173, proxying /api -> :3000)
+cd frontend && pnpm dev
+```
+
+Open `http://localhost:5173` in your browser.
+
+### 3. Docker Compose (Backend + Cloudflare Tunnel)
+
+```bash
 docker compose up --build -d
 ```
 
-Open your browser and navigate to:
-- **Frontend App**: `http://localhost:80` (or `http://localhost:5173`)
-- **Backend API**: `http://localhost:3000/api`
-
----
+This runs the `backend` service on port `3000` (persisting `./backend/data` and `uploads_data`) alongside `cloudflared` using `CLOUDFLARE_TUNNEL_TOKEN` from `.env`.

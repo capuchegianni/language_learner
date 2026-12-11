@@ -66,16 +66,16 @@
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
 }
 
-.ex1-contrast-select:not(:disabled):not(.graded-correct):hover,
-.ex1-contrast-select:not(:disabled):not(.graded-correct):focus,
-.ex1-contrast-select:not(:disabled):not(.graded-correct):focus-visible {
+.ex1-contrast-select:not(:disabled):hover,
+.ex1-contrast-select:not(:disabled):focus,
+.ex1-contrast-select:not(:disabled):focus-visible {
   transform: var(--motion-lift);
   background-color: var(--bg-card-hover);
   box-shadow: var(--shadow-press);
   outline: none !important;
 }
 
-.ex1-contrast-select:not(:disabled):not(.graded-correct):active {
+.ex1-contrast-select:not(:disabled):active {
   transform: var(--motion-press);
   box-shadow: var(--shadow-subtle);
 }
@@ -87,41 +87,13 @@
   font-family: inherit;
 }
 
-/* Graded Review Mode Overrides for Contrast Pair Selects */
 .ex1-contrast-select:disabled {
   transform: none !important;
   box-shadow: none !important;
 }
 
-.ex1-contrast-select.graded-field.graded-correct,
-.ex1-contrast-select.graded-field.graded-correct:hover,
-.ex1-contrast-select.graded-field.graded-correct:focus,
-.ex1-contrast-select.graded-field.graded-correct:focus-visible,
-.ex1-contrast-select.graded-field.graded-correct:active {
-  cursor: default !important;
-  transform: none !important;
-  box-shadow: none !important;
-  background-color: var(--stamp-green-bg) !important;
-  outline: none !important;
-  padding-right: 1.85rem !important;
-  background-image: none !important;
-}
-
-.ex1-contrast-select.graded-field.graded-mistake {
-  padding-right: 1.85rem !important;
-  background-image: none !important;
-  cursor: pointer;
-}
-
-/* Review Mode Correction Strip in Contrast Pair Drill */
-.ex1-contrast-corrections {
-  margin-top: var(--space-3xs);
-  padding-left: var(--space-sm);
-}
-
 @media (max-width: 650px) {
   .ex1-contrast-sentence {
-    font-size: var(--font-size-sm);
     line-height: 1.85;
   }
 
@@ -131,5 +103,3 @@
     background-position: right 0.35rem center;
   }
 }
-
-

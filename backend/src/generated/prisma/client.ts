@@ -92,3 +92,8 @@ export type UserAiRestriction = Prisma.UserAiRestrictionModel
  * 
  */
 export type GuardErrorEvent = Prisma.GuardErrorEventModel
+/**
+ * Model TtsCacheEntry
+ * 
+ */
+export type TtsCacheEntry = Prisma.TtsCacheEntryModel

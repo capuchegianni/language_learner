@@ -27,6 +27,7 @@ export class LessonGradingService {
 
     const lesson = await this.prisma.lesson.findFirst({
       where: { id: lessonId, userId },
+      omit: { rawPrompt: true },
       include: {
         rule: true,
         words: { include: { word: true } },
@@ -180,6 +181,7 @@ export class LessonGradingService {
               ? imagePaths[0]
               : lesson.submissionImage || null,
         },
+        omit: { rawPrompt: true },
         include: {
           exercises: { orderBy: { exerciseNumber: 'asc' } },
         },

@@ -210,14 +210,14 @@ input.custom-rule-input,
   padding: 0 !important;
   min-height: 28px;
   color: var(--text-primary) !important;
-  font-size: var(--font-size-base);
+  font-size: var(--font-size-sm);
   font-family: var(--font-body);
   cursor: text;
 }
 
 input.custom-rule-input::placeholder {
   color: var(--text-muted);
-  font-size: var(--font-size-base);
+  font-size: var(--font-size-xs);
   opacity: 0.85;
 }
 
@@ -387,27 +387,8 @@ input.custom-rule-input::placeholder {
     margin: var(--space-md) auto 0 auto;
     padding: var(--space-sm) var(--space-md);
     text-align: center;
-    box-sizing: border-box;
-  }
-
-  .proposal-word-count-filter {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    font-size: var(--font-size-2xs);
-    font-weight: var(--font-weight-bold);
-    letter-spacing: var(--letter-spacing-wide);
-    color: var(--text-secondary);
-    text-align: center;
-  }
-
-  .proposal-word-count-filter {
-    font-size: var(--font-size-sm);
-    font-weight: var(--font-weight-bold);
-    width: 100%;
-    text-align: center;
     text-align-last: center;
+    box-sizing: border-box;
   }
 }
 

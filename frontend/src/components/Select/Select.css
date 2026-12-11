@@ -73,8 +73,8 @@
 }
 
 /* Unified Broadsheet Hover & Focus Motion (Lift & Shadow Press, No Outline) */
-.select-field:not(:disabled):not(.graded-correct):hover,
-.select-field:not(:disabled):not(.graded-correct):active {
+.select-field:not(:disabled):hover,
+.select-field:not(:disabled):active {
   transform: var(--motion-lift);
   box-shadow: var(--shadow-hover);
   background-color: var(--bg-card-hover);
@@ -82,7 +82,7 @@
 }
 
 /* Active / Onclick Press Motion */
-.select-field:not(:disabled):not(.graded-correct):active {
+.select-field:not(:disabled):active {
   transform: var(--motion-press);
   box-shadow: var(--shadow-press);
 }
@@ -242,7 +242,7 @@
   margin: 0 !important;
   color: var(--text-primary) !important;
   font-family: var(--font-mono) !important;
-  font-size: var(--font-size-sm) !important;
+  font-size: var(--font-size-sm);
   font-weight: var(--font-weight-semibold) !important;
   text-transform: uppercase;
   line-height: var(--line-height-snug) !important;

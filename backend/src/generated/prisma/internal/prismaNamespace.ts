@@ -394,7 +394,8 @@ export const ModelName = {
   LessonProposal: 'LessonProposal',
   UsageRecord: 'UsageRecord',
   UserAiRestriction: 'UserAiRestriction',
-  GuardErrorEvent: 'GuardErrorEvent'
+  GuardErrorEvent: 'GuardErrorEvent',
+  TtsCacheEntry: 'TtsCacheEntry'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -410,7 +411,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "word" | "rule" | "lesson" | "lessonExercise" | "lessonWord" | "setting" | "lessonProposal" | "usageRecord" | "userAiRestriction" | "guardErrorEvent"
+    modelProps: "user" | "word" | "rule" | "lesson" | "lessonExercise" | "lessonWord" | "setting" | "lessonProposal" | "usageRecord" | "userAiRestriction" | "guardErrorEvent" | "ttsCacheEntry"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1228,6 +1229,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    TtsCacheEntry: {
+      payload: Prisma.$TtsCacheEntryPayload<ExtArgs>
+      fields: Prisma.TtsCacheEntryFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.TtsCacheEntryFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TtsCacheEntryPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.TtsCacheEntryFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TtsCacheEntryPayload>
+        }
+        findFirst: {
+          args: Prisma.TtsCacheEntryFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TtsCacheEntryPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.TtsCacheEntryFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TtsCacheEntryPayload>
+        }
+        findMany: {
+          args: Prisma.TtsCacheEntryFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TtsCacheEntryPayload>[]
+        }
+        create: {
+          args: Prisma.TtsCacheEntryCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TtsCacheEntryPayload>
+        }
+        createMany: {
+          args: Prisma.TtsCacheEntryCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.TtsCacheEntryCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TtsCacheEntryPayload>[]
+        }
+        delete: {
+          args: Prisma.TtsCacheEntryDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TtsCacheEntryPayload>
+        }
+        update: {
+          args: Prisma.TtsCacheEntryUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TtsCacheEntryPayload>
+        }
+        deleteMany: {
+          args: Prisma.TtsCacheEntryDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.TtsCacheEntryUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.TtsCacheEntryUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TtsCacheEntryPayload>[]
+        }
+        upsert: {
+          args: Prisma.TtsCacheEntryUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TtsCacheEntryPayload>
+        }
+        aggregate: {
+          args: Prisma.TtsCacheEntryAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateTtsCacheEntry>
+        }
+        groupBy: {
+          args: Prisma.TtsCacheEntryGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TtsCacheEntryGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.TtsCacheEntryCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TtsCacheEntryCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1418,6 +1493,18 @@ export const GuardErrorEventScalarFieldEnum = {
 export type GuardErrorEventScalarFieldEnum = (typeof GuardErrorEventScalarFieldEnum)[keyof typeof GuardErrorEventScalarFieldEnum]
 
 
+export const TtsCacheEntryScalarFieldEnum = {
+  id: 'id',
+  text: 'text',
+  language: 'language',
+  voice: 'voice',
+  audioData: 'audioData',
+  createdAt: 'createdAt'
+} as const
+
+export type TtsCacheEntryScalarFieldEnum = (typeof TtsCacheEntryScalarFieldEnum)[keyof typeof TtsCacheEntryScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -1543,6 +1630,13 @@ export type EnumBanTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaMo
 
 
 /**
+ * Reference to a field of type 'Bytes'
+ */
+export type BytesFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Bytes'>
+    
+
+
+/**
  * Reference to a field of type 'Float'
  */
 export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
@@ -1654,6 +1748,7 @@ export type GlobalOmitConfig = {
   usageRecord?: Prisma.UsageRecordOmit
   userAiRestriction?: Prisma.UserAiRestrictionOmit
   guardErrorEvent?: Prisma.GuardErrorEventOmit
+  ttsCacheEntry?: Prisma.TtsCacheEntryOmit
 }
 
 /* Types for Logging */

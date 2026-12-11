@@ -214,3 +214,16 @@ model GuardErrorEvent {
   @@index([userHash, forgiven])
 }
 
+model TtsCacheEntry {
+  id        String   @id @default(uuid())
+  text      String
+  language  String
+  voice     String
+  audioData Bytes
+  createdAt DateTime @default(now())
+
+  @@unique([voice, text])
+  @@index([language])
+}
+
+

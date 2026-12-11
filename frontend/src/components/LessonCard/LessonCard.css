@@ -36,6 +36,21 @@
   word-break: break-word;
 }
 
+.lesson-card--truncate-title .lesson-card-title-row {
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+
+.lesson-card--truncate-title .lesson-card-title {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  word-break: normal;
+}
+
 .lesson-card-pills {
   display: flex;
   align-items: center;
@@ -66,6 +81,11 @@
     padding: var(--space-md);
     min-height: 80px;
     gap: var(--space-sm);
+  }
+
+  .lesson-card-info {
+    width: 100%;
+    max-width: 100%;
   }
 
   .lesson-card-title {

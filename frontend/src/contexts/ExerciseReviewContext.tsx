@@ -1,6 +1,9 @@
-import React, { createContext, useContext, useMemo, useState } from 'react';
+import React, { createContext, use, useCallback, useMemo, useState } from 'react';
 import { GradingResult, StructuredCorrection } from '../types';
 import { CorrectionModal } from '../components/GradedPrimitives/CorrectionModal';
+
+const EMPTY_CORRECTIONS: StructuredCorrection[] = [];
+const EMPTY_LEGACY_CORRECTIONS: string[] = [];
 
 export interface ExerciseReviewContextValue {
   isReviewMode: boolean;
@@ -10,18 +13,16 @@ export interface ExerciseReviewContextValue {
   getLegacyCorrections: (exerciseNumber: number) => string[];
   openCorrectionModal: (correction: StructuredCorrection | StructuredCorrection[]) => void;
   closeCorrectionModal: () => void;
-  activeCorrection: StructuredCorrection | StructuredCorrection[] | null;
 }
 
 const ExerciseReviewContext = createContext<ExerciseReviewContextValue>({
   isReviewMode: false,
   gradingResult: null,
-  getCorrectionsForInput: () => [],
+  getCorrectionsForInput: () => EMPTY_CORRECTIONS,
   hasLegacyCorrections: () => false,
-  getLegacyCorrections: () => [],
+  getLegacyCorrections: () => EMPTY_LEGACY_CORRECTIONS,
   openCorrectionModal: () => {},
   closeCorrectionModal: () => {},
-  activeCorrection: null,
 });
 
 export interface ExerciseReviewProviderProps {
@@ -37,13 +38,13 @@ export const ExerciseReviewProvider: React.FC<ExerciseReviewProviderProps> = ({
 }) => {
   const [activeCorrection, setActiveCorrection] = useState<StructuredCorrection | StructuredCorrection[] | null>(null);
 
-  const openCorrectionModal = (correction: StructuredCorrection | StructuredCorrection[]) => {
+  const openCorrectionModal = useCallback((correction: StructuredCorrection | StructuredCorrection[]) => {
     setActiveCorrection(correction);
-  };
+  }, []);
 
-  const closeCorrectionModal = () => {
+  const closeCorrectionModal = useCallback(() => {
     setActiveCorrection(null);
-  };
+  }, []);
 
   const value = useMemo<ExerciseReviewContextValue>(() => {
     const getExerciseFeedback = (exerciseNumber: number) => {
@@ -54,20 +55,41 @@ export const ExerciseReviewProvider: React.FC<ExerciseReviewProviderProps> = ({
       return null;
     };
 
+    const correctionsIndex = new Map<string, StructuredCorrection[]>();
+    if (gradingResult) {
+      const exercises = [
+        [1, gradingResult.exercise1],
+        [2, gradingResult.exercise2],
+        [3, gradingResult.exercise3],
+      ] as const;
+
+      for (const [exNum, ex] of exercises) {
+        if (!ex || !Array.isArray(ex.corrections) || ex.hasLegacyCorrections) continue;
+        for (const c of ex.corrections) {
+          if (!c || !c.inputId) continue;
+          const key = `${exNum}:${c.inputId}`;
+          const existing = correctionsIndex.get(key);
+          if (existing) {
+            existing.push(c);
+          } else {
+            correctionsIndex.set(key, [c]);
+          }
+        }
+      }
+    }
+
     const getCorrectionsForInput = (exerciseNumber: number, inputId: string): StructuredCorrection[] => {
-      const ex = getExerciseFeedback(exerciseNumber);
-      if (!ex || !Array.isArray(ex.corrections) || ex.hasLegacyCorrections) return [];
-      return ex.corrections.filter((c) => c && c.inputId === inputId);
+      return correctionsIndex.get(`${exerciseNumber}:${inputId}`) ?? EMPTY_CORRECTIONS;
     };
 
     const hasLegacyCorrections = (exerciseNumber: number): boolean => {
       const ex = getExerciseFeedback(exerciseNumber);
-      return !!ex?.hasLegacyCorrections;
+      return Boolean(ex?.hasLegacyCorrections);
     };
 
     const getLegacyCorrections = (exerciseNumber: number): string[] => {
       const ex = getExerciseFeedback(exerciseNumber);
-      return ex?.legacyCorrections || [];
+      return ex?.legacyCorrections || EMPTY_LEGACY_CORRECTIONS;
     };
 
     return {
@@ -78,23 +100,22 @@ export const ExerciseReviewProvider: React.FC<ExerciseReviewProviderProps> = ({
       getLegacyCorrections,
       openCorrectionModal,
       closeCorrectionModal,
-      activeCorrection,
     };
-  }, [isReviewMode, gradingResult, activeCorrection]);
+  }, [isReviewMode, gradingResult, openCorrectionModal, closeCorrectionModal]);
 
   return (
-    <ExerciseReviewContext.Provider value={value}>
+    <ExerciseReviewContext value={value}>
       {children}
       <CorrectionModal
         isOpen={Boolean(activeCorrection)}
         correction={activeCorrection}
         onClose={closeCorrectionModal}
       />
-    </ExerciseReviewContext.Provider>
+    </ExerciseReviewContext>
   );
 };
 
 export const useExerciseReview = (): ExerciseReviewContextValue => {
-  return useContext(ExerciseReviewContext);
+  return use(ExerciseReviewContext);
 };
 

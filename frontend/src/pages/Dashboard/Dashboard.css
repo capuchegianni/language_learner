@@ -24,7 +24,7 @@
 
 .welcome-title {
   font-family: var(--font-masthead);
-  font-size: clamp(var(--font-size-xl), 3.5vw, var(--font-size-2xl));
+  font-size: var(--font-size-2xl);
   font-weight: var(--font-weight-heavy);
   letter-spacing: var(--letter-spacing-tight);
   color: var(--text-primary);
@@ -83,7 +83,7 @@
 
 .stat-value {
   font-family: var(--font-masthead);
-  font-size: clamp(var(--font-size-xl), 3.5vw, var(--font-size-2xl));
+  font-size: var(--font-size-2xl);
   font-weight: var(--font-weight-heavy);
   line-height: var(--line-height-tight);
   color: var(--text-primary);
@@ -107,17 +107,29 @@
 .dashboard-recent-column {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2xs);
+  gap: var(--space-sm);
   height: 100%;
+  min-width: 0;
 }
 
-.dashboard-hub-column > * ~ *,
-.dashboard-recent-column > * ~ * {
-  margin-top: var(--space-sm);
+.dashboard-cards-stack {
+  flex: 1;
+  display: grid;
+  grid-template-rows: repeat(3, 1fr);
+  gap: var(--space-md);
+  min-width: 0;
 }
 
-.dashboard-section-title + * {
-  margin-top: 0;
+.dashboard-cards-stack > .quick-hub-card,
+.dashboard-cards-stack > .lesson-card {
+  height: 100%;
+  min-width: 0;
+}
+
+.dashboard-recent-column .empty-state,
+.dashboard-recent-column .loading-container.variant-card {
+  flex: 1;
+  margin: 0;
 }
 
 .dashboard-section-title {
@@ -135,7 +147,6 @@
   display: flex;
   align-items: center;
   user-select: none;
-  flex: 1 1 auto;
 }
 
 .quick-hub-card-content {
@@ -218,6 +229,16 @@
 
   .dashboard-hub-column,
   .dashboard-recent-column {
+    height: auto;
+  }
+
+  .dashboard-cards-stack {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .dashboard-cards-stack > .quick-hub-card,
+  .dashboard-cards-stack > .lesson-card {
     height: auto;
   }
 }
