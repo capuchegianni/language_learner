@@ -48,7 +48,7 @@ Fill in `.env` (at minimum `DATABASE_URL`, `SESSION_SECRET`, `FRONTEND_URL`, `GO
 # Install workspace dependencies
 pnpm install
 
-# Push Prisma schema to SQLite (first run or after schema changes)
+# Run Prisma SQLite migrations (first run or after schema changes)
 cd backend && pnpm prisma:migrate && cd ..
 
 # Terminal 1 — Start NestJS backend (generates Prisma client + watch mode on :3000)
@@ -66,4 +66,4 @@ Open `http://localhost:5173` in your browser.
 docker compose up --build -d
 ```
 
-This runs the `backend` service on port `3000` (persisting `./backend/data` and `uploads_data`) alongside `cloudflared` using `CLOUDFLARE_TUNNEL_TOKEN` from `.env`.
+This runs the `backend` service bound to `127.0.0.1:3000` (persisting `./backend/data` and `uploads_data`) alongside `cloudflared` using `CLOUDFLARE_TUNNEL_TOKEN` from `.env`.
