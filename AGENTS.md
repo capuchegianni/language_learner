@@ -9,8 +9,8 @@ A full-stack daily language learning app with AI-driven lesson generation, vocab
 ## Tech Stack & Workspace Layout
 
 - **Monorepo**: `pnpm` workspaces (`backend/` + `frontend/`), Node.js `>= 22`.
-- **Backend (`backend/`)**: NestJS 11 (CommonJS, TypeScript), Express 5, Prisma ORM v7 + `better-sqlite3` (`backend/data/dev.db`), Passport Google OAuth 2.0 + `SqliteSessionStore` (`sessions.db`), OpenAI SDK v6.
-  - Modules: `auth/`, `admin/`, `ai/`, `lessons/`, `moderation/`, `prisma/`, `rules/`, `settings/`, `usage/`, `vocabulary/`.
+- **Backend (`backend/`)**: NestJS 11 (CommonJS, TypeScript), Express 5, Prisma ORM v7 + `better-sqlite3` (`backend/data/dev.db`), Passport Google OAuth 2.0 + `SqliteSessionStore` (`sessions.db`), OpenAI SDK v6, `msedge-tts`.
+  - Modules: `auth/`, `admin/`, `ai/`, `lessons/`, `moderation/`, `prisma/`, `rules/`, `settings/`, `tts/`, `usage/`, `vocabulary/`.
 - **Frontend (`frontend/`)**: React 19 (`19.2.8`), TypeScript, Vite 8 (proxies `/api` → `localhost:3000`), React Router v7, Vanilla CSS (Broadsheet Design System), Axios.
 - **Deployment**: `docker-compose.yml` (`backend` + `cloudflared` tunnel) and Cloudflare Pages (`wrangler` for `frontend/`).
 

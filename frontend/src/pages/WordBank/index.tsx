@@ -5,6 +5,7 @@ import { useWordBank } from './hooks/useWordBank';
 import { WordCard } from './components/WordCard';
 import { WordModal } from './components/WordModal';
 import { WordFilterBar } from './components/WordFilterBar';
+import { AudioErrorToast } from './components/AudioErrorToast';
 import { PageHeader, LoadingSpinner, EmptyState, Button, Modal } from '../../components';
 import { Word } from '../../types';
 import './WordBank.css';
@@ -31,6 +32,9 @@ export const WordBank: React.FC = () => {
     deleteWord,
     playAudio,
     playingWordId,
+    isAudioSupported,
+    audioError,
+    clearAudioError,
     expandedNotes,
     toggleNote,
   } = useWordBank();
@@ -82,6 +86,7 @@ export const WordBank: React.FC = () => {
                 key={word.id}
                 word={word}
                 isPlaying={playingWordId === word.id}
+                isAudioSupported={isAudioSupported}
                 isNoteExpanded={expandedNotes.has(word.id)}
                 onPlayAudio={playAudio}
                 onToggleNote={toggleNote}
@@ -142,6 +147,8 @@ export const WordBank: React.FC = () => {
           </Button>
         </div>
       </Modal>
+
+      <AudioErrorToast message={audioError} onDismiss={clearAudioError} />
     </div>
   );
 };

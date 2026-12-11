@@ -61,7 +61,8 @@ export const ModelName = {
   LessonProposal: 'LessonProposal',
   UsageRecord: 'UsageRecord',
   UserAiRestriction: 'UserAiRestriction',
-  GuardErrorEvent: 'GuardErrorEvent'
+  GuardErrorEvent: 'GuardErrorEvent',
+  TtsCacheEntry: 'TtsCacheEntry'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -229,6 +230,18 @@ export const GuardErrorEventScalarFieldEnum = {
 } as const
 
 export type GuardErrorEventScalarFieldEnum = (typeof GuardErrorEventScalarFieldEnum)[keyof typeof GuardErrorEventScalarFieldEnum]
+
+
+export const TtsCacheEntryScalarFieldEnum = {
+  id: 'id',
+  text: 'text',
+  language: 'language',
+  voice: 'voice',
+  audioData: 'audioData',
+  createdAt: 'createdAt'
+} as const
+
+export type TtsCacheEntryScalarFieldEnum = (typeof TtsCacheEntryScalarFieldEnum)[keyof typeof TtsCacheEntryScalarFieldEnum]
 
 
 export const SortOrder = {
