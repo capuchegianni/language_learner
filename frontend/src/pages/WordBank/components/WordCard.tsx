@@ -11,6 +11,7 @@ import { Pill, IconButton, Card } from '../../../components';
 export interface WordCardProps {
   word: Word;
   isPlaying: boolean;
+  isAudioSupported: boolean;
   isNoteExpanded: boolean;
   onPlayAudio: (word: Word) => void;
   onToggleNote: (id: string) => void;
@@ -21,6 +22,7 @@ export interface WordCardProps {
 export const WordCard: React.FC<WordCardProps> = ({
   word,
   isPlaying,
+  isAudioSupported,
   isNoteExpanded,
   onPlayAudio,
   onToggleNote,
@@ -35,15 +37,17 @@ export const WordCard: React.FC<WordCardProps> = ({
             <span className="target-text word-target-text">
               {word.targetLanguage}
             </span>
-            <IconButton
-              size="sm"
-              variant="audio"
-              active={isPlaying}
-              onClick={() => onPlayAudio(word)}
-              title="Play pronunciation (Click again to play slower)"
-              aria-label={`Play pronunciation for ${word.targetLanguage}`}
-              icon={<IconPhonographAudio size={16} />}
-            />
+            {isAudioSupported && (
+              <IconButton
+                size="sm"
+                variant="audio"
+                active={isPlaying}
+                onClick={() => onPlayAudio(word)}
+                title="Play pronunciation (Click again to play slower)"
+                aria-label={`Play pronunciation for ${word.targetLanguage}`}
+                icon={<IconPhonographAudio size={16} />}
+              />
+            )}
             {word.notes && (
               <IconButton
                 size="sm"
