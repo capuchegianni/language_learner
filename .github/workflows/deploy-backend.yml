@@ -4,7 +4,6 @@ on:
   push:
     branches:
       - main
-      - fixture/deployment-security-improvement
     paths:
       - 'backend/**'
       - 'Dockerfile.backend'
