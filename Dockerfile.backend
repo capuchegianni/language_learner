@@ -51,4 +51,4 @@ EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
   CMD node -e "const net = require('net'); const port = process.env.PORT || 3000; const s = net.createConnection({ host: '127.0.0.1', port }, () => { s.end(); process.exit(0); }); s.on('error', () => process.exit(1)); s.setTimeout(4000, () => { s.destroy(); process.exit(1); });"
 
-CMD ["node", "dist/main"]
+CMD ["sh", "-c", "umask 0002 && chmod -f 664 /app/data/*.db 2>/dev/null || true; exec node dist/main"]
