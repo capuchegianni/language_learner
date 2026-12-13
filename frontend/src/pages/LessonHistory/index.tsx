@@ -5,7 +5,7 @@ import { useLanguages } from '../../contexts/LanguageContext';
 import { useLessonHistory } from './hooks/useLessonHistory';
 import { HistoryFilterBar } from './components/HistoryFilterBar';
 import { PageHeader, LessonCard, LoadingSpinner, EmptyState, Button, Modal } from '../../components';
-import { Lesson } from '../../types';
+import { Lesson, LessonAttempt } from '../../types';
 import './LessonHistory.css';
 
 export const LessonHistory: React.FC = () => {
@@ -20,9 +20,32 @@ export const LessonHistory: React.FC = () => {
     filterStatus,
     setFilterStatus,
     deleteLesson,
+    deleteAttempt,
   } = useLessonHistory();
   const [lessonToDelete, setLessonToDelete] = useState<Lesson | null>(null);
+  const [deleteAssociatedWords, setDeleteAssociatedWords] = useState(false);
+  const [attemptToDelete, setAttemptToDelete] = useState<{
+    lesson: Lesson;
+    attempt: LessonAttempt;
+  } | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+
+  const openDeleteLessonModal = (lesson: Lesson) => {
+    setDeleteAssociatedWords(false);
+    setLessonToDelete(lesson);
+  };
+
+  const closeDeleteLessonModal = () => {
+    setLessonToDelete(null);
+    setDeleteAssociatedWords(false);
+  };
+
+  const attemptLessonTitle =
+    attemptToDelete?.lesson.rule?.title ||
+    attemptToDelete?.lesson.title ||
+    'Untitled Lesson';
+  const isSoleAttempt =
+    (attemptToDelete?.lesson.attempts?.length ?? 0) <= 1;
 
   return (
     <div className="history-container">
@@ -73,30 +96,51 @@ export const LessonHistory: React.FC = () => {
               <LessonCard
                 key={lesson.id}
                 lesson={lesson}
-                onDelete={() => setLessonToDelete(lesson)}
-                showStatusPill={true}
+                onDelete={() => openDeleteLessonModal(lesson)}
+                onDeleteAttempt={(targetLesson, attempt) =>
+                  setAttemptToDelete({ lesson: targetLesson, attempt })
+                }
+                isExpandable={true}
               />
             ))}
           </div>
         )}
       </div>
 
-      {/* Delete Confirmation Modal */}
+      {/* Delete Lesson Confirmation Modal */}
       <Modal
         isOpen={lessonToDelete !== null}
-        onClose={() => !isDeleting && setLessonToDelete(null)}
+        onClose={() => !isDeleting && closeDeleteLessonModal()}
         icon={<IconHazardAlert size={20} />}
         title="Delete Lesson"
         maxWidth="440px"
         danger
       >
         <p className="modal-prompt-text">
-          Are you sure you want to delete this lesson? This action cannot be undone.
+          Are you sure you want to delete this lesson and all of its attempts? This action cannot be undone.
         </p>
+        {((lessonToDelete?.wordsCount ?? 0) > 0 ||
+          (lessonToDelete?.words?.length ?? 0) > 0) && (
+          <div className="modal-checkbox-row">
+            <input
+              type="checkbox"
+              id="historyDeleteAssociatedWords"
+              checked={deleteAssociatedWords}
+              onChange={(e) => setDeleteAssociatedWords(e.target.checked)}
+              disabled={isDeleting}
+            />
+            <label
+              htmlFor="historyDeleteAssociatedWords"
+              className="modal-checkbox-label"
+            >
+              Also delete associated words from my Word Bank
+            </label>
+          </div>
+        )}
         <div className="modal-actions">
           <Button
             variant="secondary"
-            onClick={() => setLessonToDelete(null)}
+            onClick={closeDeleteLessonModal}
             disabled={isDeleting}
           >
             Cancel
@@ -109,14 +153,62 @@ export const LessonHistory: React.FC = () => {
               if (!lessonToDelete) return;
               setIsDeleting(true);
               try {
-                await deleteLesson(lessonToDelete.id);
-                setLessonToDelete(null);
+                await deleteLesson(lessonToDelete.id, deleteAssociatedWords);
+                closeDeleteLessonModal();
               } finally {
                 setIsDeleting(false);
               }
             }}
           >
             {isDeleting ? 'Deleting...' : 'Delete'}
+          </Button>
+        </div>
+      </Modal>
+
+      {/* Delete Attempt Confirmation Modal */}
+      <Modal
+        isOpen={attemptToDelete !== null}
+        onClose={() => !isDeleting && setAttemptToDelete(null)}
+        icon={<IconHazardAlert size={20} />}
+        title="Delete Attempt"
+        maxWidth="440px"
+        danger
+      >
+        <p className="modal-prompt-text">
+          Are you sure you want to delete{' '}
+          <strong>Attempt #{attemptToDelete?.attempt.attemptNumber}</strong> of{' '}
+          <strong>{attemptLessonTitle}</strong>?
+          {isSoleAttempt
+            ? ' Since this is the only attempt, deleting it will also delete the lesson.'
+            : ' This action cannot be undone.'}
+        </p>
+        <div className="modal-actions">
+          <Button
+            variant="secondary"
+            onClick={() => setAttemptToDelete(null)}
+            disabled={isDeleting}
+          >
+            Cancel
+          </Button>
+          <Button
+            variant="danger"
+            disabled={isDeleting}
+            icon={isDeleting ? undefined : <IconTrashShears size={16} />}
+            onClick={async () => {
+              if (!attemptToDelete) return;
+              setIsDeleting(true);
+              try {
+                await deleteAttempt(
+                  attemptToDelete.lesson.id,
+                  attemptToDelete.attempt.attemptNumber,
+                );
+                setAttemptToDelete(null);
+              } finally {
+                setIsDeleting(false);
+              }
+            }}
+          >
+            {isDeleting ? 'Deleting...' : 'Delete Attempt'}
           </Button>
         </div>
       </Modal>

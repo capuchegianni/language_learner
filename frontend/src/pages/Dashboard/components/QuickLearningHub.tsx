@@ -38,7 +38,7 @@ export const QuickLearningHub: React.FC = () => {
             <div className="quick-hub-text">
               <h3 className="quick-hub-title">Generate Daily Lesson</h3>
               <p className="quick-hub-desc">
-                Get 3 AI rule proposals or start a spaced review session.
+                Get 3 AI rule proposals or create a custom grammar lesson.
               </p>
             </div>
             <div className="quick-hub-arrow-wrapper">

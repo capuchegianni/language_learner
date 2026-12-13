@@ -7,7 +7,7 @@ import { LoadingSpinner, EmptyState, LessonCard, Button, Card, Modal } from '../
 export interface RecentLessonsListProps {
   stats: DashboardStats | null;
   loading: boolean;
-  onDeleteLesson: (id: string) => Promise<void>;
+  onDeleteLesson: (id: string, deleteAssociatedWords?: boolean) => Promise<void>;
 }
 
 export const RecentLessonsList: React.FC<RecentLessonsListProps> = ({
@@ -17,7 +17,18 @@ export const RecentLessonsList: React.FC<RecentLessonsListProps> = ({
 }) => {
   const navigate = useNavigate();
   const [lessonToDelete, setLessonToDelete] = useState<Lesson | null>(null);
+  const [deleteAssociatedWords, setDeleteAssociatedWords] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+
+  const openDeleteLessonModal = (lesson: Lesson) => {
+    setDeleteAssociatedWords(false);
+    setLessonToDelete(lesson);
+  };
+
+  const closeDeleteLessonModal = () => {
+    setLessonToDelete(null);
+    setDeleteAssociatedWords(false);
+  };
 
   if (loading) {
     return (
@@ -65,7 +76,8 @@ export const RecentLessonsList: React.FC<RecentLessonsListProps> = ({
             key={lesson.id}
             lesson={lesson}
             isTitleTruncated
-            onDelete={() => setLessonToDelete(lesson)}
+            isExpandable={false}
+            onDelete={() => openDeleteLessonModal(lesson)}
           />
         ))}
 
@@ -104,19 +116,37 @@ export const RecentLessonsList: React.FC<RecentLessonsListProps> = ({
       {/* Delete Confirmation Modal */}
       <Modal
         isOpen={lessonToDelete !== null}
-        onClose={() => !isDeleting && setLessonToDelete(null)}
+        onClose={() => !isDeleting && closeDeleteLessonModal()}
         icon={<IconHazardAlert size={20} />}
         title="Delete Lesson"
         maxWidth="440px"
         danger
       >
         <p className="modal-prompt-text">
-          Are you sure you want to delete this lesson from history? This action cannot be undone.
+          Are you sure you want to delete this lesson and all of its attempts? This action cannot be undone.
         </p>
+        {((lessonToDelete?.wordsCount ?? 0) > 0 ||
+          (lessonToDelete?.words?.length ?? 0) > 0) && (
+          <div className="modal-checkbox-row">
+            <input
+              type="checkbox"
+              id="dashboardDeleteAssociatedWords"
+              checked={deleteAssociatedWords}
+              onChange={(e) => setDeleteAssociatedWords(e.target.checked)}
+              disabled={isDeleting}
+            />
+            <label
+              htmlFor="dashboardDeleteAssociatedWords"
+              className="modal-checkbox-label"
+            >
+              Also delete associated words from my Word Bank
+            </label>
+          </div>
+        )}
         <div className="modal-actions">
           <Button
             variant="secondary"
-            onClick={() => setLessonToDelete(null)}
+            onClick={closeDeleteLessonModal}
             disabled={isDeleting}
           >
             Cancel
@@ -129,8 +159,8 @@ export const RecentLessonsList: React.FC<RecentLessonsListProps> = ({
               if (!lessonToDelete) return;
               setIsDeleting(true);
               try {
-                await onDeleteLesson(lessonToDelete.id);
-                setLessonToDelete(null);
+                await onDeleteLesson(lessonToDelete.id, deleteAssociatedWords);
+                closeDeleteLessonModal();
               } finally {
                 setIsDeleting(false);
               }

@@ -6,7 +6,7 @@ export interface UseDashboardStatsReturn {
   stats: DashboardStats | null;
   loading: boolean;
   loadStats: () => Promise<void>;
-  deleteLesson: (id: string) => Promise<void>;
+  deleteLesson: (id: string, deleteAssociatedWords?: boolean) => Promise<void>;
 }
 
 export function useDashboardStats(): UseDashboardStatsReturn {
@@ -30,9 +30,9 @@ export function useDashboardStats(): UseDashboardStatsReturn {
   }, [loadStats]);
 
   const deleteLesson = useCallback(
-    async (id: string) => {
+    async (id: string, deleteAssociatedWords = false) => {
       try {
-        await api.deleteLesson(id);
+        await api.deleteLesson(id, deleteAssociatedWords);
         await loadStats();
       } catch (err) {
         console.error('Failed to delete lesson', err);
