@@ -4,7 +4,7 @@ import { useLanguages } from '../../contexts/LanguageContext';
 import { useRuleBank } from './hooks/useRuleBank';
 import { RuleCard } from './components/RuleCard';
 import { RuleModal } from './components/RuleModal';
-import { PageHeader, FilterBar, Input, LoadingSpinner, EmptyState, Button, Modal } from '../../components';
+import { PageHeader, FilterBar, Input, LoadingSpinner, EmptyState, Button, Modal, GenerateRuleLessonModal } from '../../components';
 import { Rule } from '../../types';
 import './RuleBank.css';
 
@@ -26,7 +26,22 @@ export const RuleBank: React.FC = () => {
     deleteRule,
   } = useRuleBank();
   const [ruleToDelete, setRuleToDelete] = useState<Rule | null>(null);
+  const [deleteAssociatedLessons, setDeleteAssociatedLessons] = useState(false);
+  const [deleteAssociatedWords, setDeleteAssociatedWords] = useState(false);
+  const [ruleForLessonModal, setRuleForLessonModal] = useState<Rule | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+
+  const openDeleteRuleModal = (rule: Rule) => {
+    setDeleteAssociatedLessons(false);
+    setDeleteAssociatedWords(false);
+    setRuleToDelete(rule);
+  };
+
+  const closeDeleteRuleModal = () => {
+    setRuleToDelete(null);
+    setDeleteAssociatedLessons(false);
+    setDeleteAssociatedWords(false);
+  };
 
   return (
     <div className="rulebank-container">
@@ -77,7 +92,8 @@ export const RuleBank: React.FC = () => {
                 key={rule.id}
                 rule={rule}
                 onEdit={openEditModal}
-                onDelete={() => setRuleToDelete(rule)}
+                onDelete={() => openDeleteRuleModal(rule)}
+                onGenerateLesson={(targetRule) => setRuleForLessonModal(targetRule)}
               />
             ))}
           </div>
@@ -93,10 +109,21 @@ export const RuleBank: React.FC = () => {
         onSubmit={saveRule}
       />
 
+      {/* Generate Practice Lesson Modal */}
+      <GenerateRuleLessonModal
+        isOpen={ruleForLessonModal !== null}
+        rule={
+          ruleForLessonModal
+            ? { id: ruleForLessonModal.id, title: ruleForLessonModal.title }
+            : null
+        }
+        onClose={() => setRuleForLessonModal(null)}
+      />
+
       {/* Delete Confirmation Modal */}
       <Modal
         isOpen={ruleToDelete !== null}
-        onClose={() => !isDeleting && setRuleToDelete(null)}
+        onClose={() => !isDeleting && closeDeleteRuleModal()}
         icon={<IconHazardAlert size={20} />}
         title="Delete Rule"
         maxWidth="440px"
@@ -105,10 +132,44 @@ export const RuleBank: React.FC = () => {
         <p className="modal-prompt-text">
           Are you sure you want to delete <strong>{ruleToDelete?.title}</strong> from your rule bank? This action cannot be undone.
         </p>
+        {(ruleToDelete?._count?.lessons ?? 0) > 0 && (
+          <div className="modal-checkbox-group">
+            <div className="modal-checkbox-row">
+              <input
+                type="checkbox"
+                id="ruleDeleteAssociatedLessons"
+                checked={deleteAssociatedLessons}
+                onChange={(e) => setDeleteAssociatedLessons(e.target.checked)}
+                disabled={isDeleting}
+              />
+              <label
+                htmlFor="ruleDeleteAssociatedLessons"
+                className="modal-checkbox-label"
+              >
+                Also delete associated lessons (and all their attempts)
+              </label>
+            </div>
+            <div className="modal-checkbox-row">
+              <input
+                type="checkbox"
+                id="ruleDeleteAssociatedWords"
+                checked={deleteAssociatedWords}
+                onChange={(e) => setDeleteAssociatedWords(e.target.checked)}
+                disabled={isDeleting}
+              />
+              <label
+                htmlFor="ruleDeleteAssociatedWords"
+                className="modal-checkbox-label"
+              >
+                Also delete associated words from my Word Bank
+              </label>
+            </div>
+          </div>
+        )}
         <div className="modal-actions">
           <Button
             variant="secondary"
-            onClick={() => setRuleToDelete(null)}
+            onClick={closeDeleteRuleModal}
             disabled={isDeleting}
           >
             Cancel
@@ -121,8 +182,11 @@ export const RuleBank: React.FC = () => {
               if (!ruleToDelete) return;
               setIsDeleting(true);
               try {
-                await deleteRule(ruleToDelete.id);
-                setRuleToDelete(null);
+                await deleteRule(ruleToDelete.id, {
+                  deleteAssociatedLessons,
+                  deleteAssociatedWords,
+                });
+                closeDeleteRuleModal();
               } finally {
                 setIsDeleting(false);
               }

@@ -19,6 +19,11 @@
   box-sizing: border-box;
 }
 
+.rule-card:focus-visible {
+  outline: var(--border-width-medium) solid var(--text-primary);
+  outline-offset: 2px;
+}
+
 .rule-card-header {
   display: flex;
   justify-content: space-between;
@@ -51,6 +56,7 @@
   align-items: center;
   gap: var(--space-xs);
   flex-shrink: 0;
+  flex-wrap: wrap;
 }
 
 .rule-explanation-body {
