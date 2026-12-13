@@ -2,8 +2,7 @@
 /* New Lesson Page Generic Styles                            */
 /* ========================================================= */
 
-.new-lesson-container,
-.new-lesson-workspace-container {
+.new-lesson-container {
   display: flex;
   flex-direction: column;
   gap: var(--space-xl);
@@ -40,4 +39,3 @@
   color: var(--text-secondary);
   line-height: var(--line-height-snug);
 }
-

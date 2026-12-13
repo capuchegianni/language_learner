@@ -3,7 +3,8 @@ import { Routes, Route } from 'react-router-dom';
 import { Layout } from './components/Layout';
 import {
   Dashboard,
-  LessonDetail,
+  AttemptWorkspace,
+  AttemptResult,
   LessonHistory,
   Login,
   NewLesson,
@@ -24,8 +25,8 @@ export const App: React.FC = () => {
         <Route path="/login" element={<Login />} />
         <Route path="/" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
         <Route path="/lessons/new" element={<ProtectedRoute><NewLesson /></ProtectedRoute>} />
-        <Route path="/lessons/:id/resume" element={<ProtectedRoute><NewLesson /></ProtectedRoute>} />
-        <Route path="/lessons/:id" element={<ProtectedRoute><LessonDetail /></ProtectedRoute>} />
+        <Route path="/lessons/:id/attempts/:attemptNumber" element={<ProtectedRoute><AttemptWorkspace /></ProtectedRoute>} />
+        <Route path="/lessons/:id/attempts/:attemptNumber/result" element={<ProtectedRoute><AttemptResult /></ProtectedRoute>} />
         <Route path="/history" element={<ProtectedRoute><LessonHistory /></ProtectedRoute>} />
         <Route path="/words" element={<ProtectedRoute><WordBank /></ProtectedRoute>} />
         <Route path="/rules" element={<ProtectedRoute><RuleBank /></ProtectedRoute>} />

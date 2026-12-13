@@ -1,0 +1,87 @@
+/* ========================================================= */
+/* Attempt Workspace Page Styles                             */
+/* ========================================================= */
+
+.attempt-workspace-container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+  width: 100%;
+}
+
+.attempt-workspace-back-btn {
+  align-self: flex-start;
+  width: fit-content;
+}
+
+.attempt-workspace-header-card {
+  padding: var(--space-xl);
+  margin: 0;
+  box-sizing: border-box;
+}
+
+.attempt-workspace-title-group {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+}
+
+.attempt-workspace-title-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+}
+
+.attempt-workspace-title {
+  font-family: var(--font-target);
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--text-primary);
+  line-height: var(--line-height-snug);
+  margin: 0;
+}
+
+.attempt-workspace-meta {
+  font-family: var(--font-body);
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+  margin: 0;
+}
+
+.attempt-workspace-error-box {
+  background: var(--stamp-red-bg);
+  border: var(--border-width-regular) solid var(--stamp-red);
+  border-left: var(--border-width-heavy) solid var(--stamp-red);
+  box-shadow: var(--shadow-subtle);
+  padding: var(--space-sm) var(--space-md);
+  color: var(--text-primary);
+  margin-bottom: 0;
+  box-sizing: border-box;
+}
+
+.attempt-workspace-error-title {
+  color: var(--stamp-red);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-2xs);
+  font-weight: var(--font-weight-bold);
+  text-transform: uppercase;
+  letter-spacing: var(--letter-spacing-wide);
+  display: block;
+  margin-bottom: var(--space-2xs);
+  line-height: var(--line-height-tight);
+}
+
+.attempt-workspace-error-desc {
+  font-family: var(--font-body);
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+  line-height: var(--line-height-snug);
+}
+
+@media (max-width: 650px) {
+  .attempt-workspace-header-card {
+    padding: var(--space-md) var(--space-sm);
+  }
+}
