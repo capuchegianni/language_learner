@@ -1,6 +1,6 @@
 import React from 'react';
-import { IconPaperclipLink, IconFleuronPlus } from '../../../../../../components/icons';
-import { GradedTextInput } from '../../../../../../components';
+import { IconPaperclipLink, IconFleuronPlus } from '../../../../icons';
+import { GradedTextInput } from '../../../../GradedPrimitives';
 import { ExerciseOneComponentProps } from '../types';
 import './clauseCombination.css';
 

@@ -7,11 +7,14 @@ import {
   IconCloseDismiss,
   IconHazardAlert,
   IconAwardLaurel,
-} from '../../../../components/icons';
-import { LessonContent, UsageInfo, GradingResult } from '../../../../types';
-import { LoadingSpinner, Card, Button, Pill } from '../../../../components';
-import { GradedTextInput, GradedTextArea } from '../../../../components/GradedPrimitives';
-import { ExerciseReviewProvider, useExerciseReview } from '../../../../contexts/ExerciseReviewContext';
+} from '../../icons';
+import { LessonContent, UsageInfo, GradingResult } from '../../../types';
+import { LoadingSpinner } from '../../LoadingSpinner';
+import { Card } from '../../Card';
+import { Button } from '../../Button';
+import { Pill } from '../../Pill';
+import { GradedTextInput, GradedTextArea } from '../../GradedPrimitives';
+import { ExerciseReviewProvider, useExerciseReview } from '../../../contexts/ExerciseReviewContext';
 import { ExerciseOneDispatcher } from './ExerciseOne/ExerciseOneDispatcher';
 import './ExercisePhase.css';
 
@@ -36,6 +39,7 @@ export interface ExercisePhaseProps {
   submitting?: boolean;
   onSubmit?: (e: React.FormEvent) => void;
   onBack?: () => void;
+  backLabel?: string;
   onFinish?: () => void;
   usageInfo?: UsageInfo | null;
   className?: string;
@@ -58,6 +62,7 @@ const ExercisePhaseContent: React.FC<ExercisePhaseProps> = ({
   submitting = false,
   onSubmit,
   onBack,
+  backLabel = 'Back to Selection',
   onFinish,
   usageInfo,
   className = '',
@@ -395,14 +400,16 @@ const ExercisePhaseContent: React.FC<ExercisePhaseProps> = ({
           ) : null
         ) : (
           <>
-            <Button
-              variant="secondary"
-              className="exercise-btn"
-              onClick={onBack}
-              disabled={submitting}
-            >
-              Back to Selection
-            </Button>
+            {onBack && (
+              <Button
+                variant="secondary"
+                className="exercise-btn"
+                onClick={onBack}
+                disabled={submitting}
+              >
+                {backLabel}
+              </Button>
+            )}
 
             <Button
               type="submit"

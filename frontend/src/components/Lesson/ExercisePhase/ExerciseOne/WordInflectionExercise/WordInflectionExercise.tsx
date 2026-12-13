@@ -4,8 +4,8 @@ import {
   IconNewDispatch,
   IconPressPin,
   IconBookmarkRibbon,
-} from '../../../../../../components/icons';
-import { GradedTextInput } from '../../../../../../components';
+} from '../../../../icons';
+import { GradedTextInput } from '../../../../GradedPrimitives';
 import { ExerciseOneComponentProps } from '../types';
 import './wordInflection.css';
 

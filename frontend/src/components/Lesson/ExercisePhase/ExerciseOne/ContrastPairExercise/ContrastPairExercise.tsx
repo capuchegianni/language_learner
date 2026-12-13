@@ -1,6 +1,6 @@
 import React from 'react';
-import { IconApprovalCheck } from '../../../../../../components/icons/IconApprovalCheck';
-import { GradedSelect } from '../../../../../../components/GradedPrimitives/GradedSelect';
+import { IconApprovalCheck } from '../../../../icons/IconApprovalCheck';
+import { GradedSelect } from '../../../../GradedPrimitives/GradedSelect';
 import { ExerciseOneComponentProps } from '../types';
 import './contrastPair.css';
 

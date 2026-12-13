@@ -1,6 +1,6 @@
 import React from 'react';
-import { IconTypesetSliders, IconManiculeRight } from '../../../../../../components/icons';
-import { GradedTextInput } from '../../../../../../components';
+import { IconTypesetSliders, IconManiculeRight } from '../../../../icons';
+import { GradedTextInput } from '../../../../GradedPrimitives';
 import { ExerciseOneComponentProps } from '../types';
 import './agreementExercise.css';
 

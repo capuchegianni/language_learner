@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { IconLinotypeLayers } from '../../../../../../components/icons/IconLinotypeLayers';
-import { GradedTextInput } from '../../../../../../components/GradedPrimitives/GradedTextInput';
-import { GradedReviewBox, resolveGradedReviewStatus } from '../../../../../../components/GradedPrimitives/GradedReviewBox';
-import { useExerciseReview } from '../../../../../../contexts/ExerciseReviewContext';
+import { IconLinotypeLayers } from '../../../../icons/IconLinotypeLayers';
+import { GradedTextInput } from '../../../../GradedPrimitives/GradedTextInput';
+import { GradedReviewBox, resolveGradedReviewStatus } from '../../../../GradedPrimitives/GradedReviewBox';
+import { useExerciseReview } from '../../../../../contexts/ExerciseReviewContext';
 import { ExerciseOneComponentProps } from '../types';
 import './subjectConjugation.css';
 

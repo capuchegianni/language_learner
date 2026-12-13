@@ -1,7 +1,7 @@
 import React from 'react';
-import { IconLexicon } from '../../../../components/icons';
-import { LessonContent } from '../../../../types';
-import { Card } from '../../../../components';
+import { IconLexicon } from '../../icons';
+import { LessonContent } from '../../../types';
+import { Card } from '../../Card';
 import './WordsLearned.css';
 
 export interface WordsLearnedProps {

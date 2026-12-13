@@ -1,6 +1,6 @@
 import React from 'react';
-import { IconQueryNotice } from '../../../../../../components/icons';
-import { GradedTextInput } from '../../../../../../components';
+import { IconQueryNotice } from '../../../../icons';
+import { GradedTextInput } from '../../../../GradedPrimitives';
 import { ExerciseOneComponentProps } from '../types';
 import './clozePattern.css';
 

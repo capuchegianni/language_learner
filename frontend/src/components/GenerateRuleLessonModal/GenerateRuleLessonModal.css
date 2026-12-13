@@ -1,0 +1,118 @@
+/* ==========================================================================
+   Generate Rule Lesson Modal (Rule Review Practice Confirmation)
+   ========================================================================== */
+
+.generate-rule-modal-content > .modal-footer {
+  flex-direction: column-reverse;
+  align-items: stretch;
+  gap: var(--space-sm);
+}
+
+.generate-rule-modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.generate-rule-target-box {
+  padding: var(--space-sm) var(--space-md);
+  background: var(--bg-card-alt);
+  border: var(--border-width-regular) solid var(--border-color);
+  box-shadow: var(--shadow-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+}
+
+.generate-rule-target-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
+  flex-wrap: wrap;
+}
+
+.generate-rule-target-label {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-3xs);
+  font-weight: var(--font-weight-bold);
+  text-transform: uppercase;
+  letter-spacing: var(--letter-spacing-wide);
+  color: var(--text-muted);
+}
+
+.generate-rule-target-title {
+  font-family: var(--font-target);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+  color: var(--text-primary);
+  line-height: var(--line-height-snug);
+  word-break: break-word;
+}
+
+.generate-rule-description {
+  font-family: var(--font-body);
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+  line-height: var(--line-height-normal);
+  margin: 0;
+}
+
+.generate-rule-credit-note {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-xs);
+  padding: var(--space-xs) var(--space-sm);
+  background: var(--stamp-blue-bg);
+  border: var(--border-width-regular) solid var(--stamp-blue);
+  color: var(--stamp-blue);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-normal);
+}
+
+.generate-rule-credit-note svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.generate-rule-quota-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
+  flex-wrap: wrap;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+}
+
+.generate-rule-alert-banner {
+  padding: var(--space-sm) var(--space-md);
+  background: var(--stamp-red-bg);
+  border: var(--border-width-regular) solid var(--stamp-red);
+  border-left: var(--border-width-heavy) solid var(--stamp-red);
+  color: var(--stamp-red);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-xs);
+  line-height: var(--line-height-normal);
+}
+
+.generate-rule-alert-banner svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.generate-rule-alert-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3xs);
+}
+
+.generate-rule-alert-sub {
+  font-size: var(--font-size-2xs);
+  opacity: 0.9;
+}

@@ -72,9 +72,9 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
     targetSelector: '#tutorial-custom-rule',
     route: '/lessons/new',
     badge: 'Custom Practice',
-    title: 'Custom Topics & Spaced Review',
+    title: 'Custom Rule Topics',
     description:
-      'Want to learn something specific? Type any custom topic (e.g. "Ordering coffee in a café"), or choose the Spaced Repetition card below to reinforce previously learned rules.',
+      'Want to learn something specific? Type any custom topic (e.g. "Ordering coffee in a café") right here, or visit the Rule Bank anytime to generate new practice lessons on mastered rules.',
     placement: 'bottom',
     iconName: 'BookOpen',
     highlightPadding: 12,
@@ -100,7 +100,7 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
     badge: 'Rule Bank',
     title: 'Grammar Rule Bank',
     description:
-      'Browse, search, and manage all your mastered grammar rules, example sentences, and exception notes whenever you need a quick grammar reference.',
+      'Browse, search, and manage all your mastered grammar rules, example sentences, and exception notes, or launch a targeted Rule Review lesson whenever you want extra practice.',
     placement: 'bottom',
     iconName: 'Scroll',
     highlightPadding: 12,
@@ -113,7 +113,7 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
     badge: 'History',
     title: 'Lesson History & AI Feedback',
     description:
-      'Access all past lessons, filter by grading status, review AI feedback breakdowns and score cards, or resume unfinished lessons. Complete exercises by typing or uploading handwritten notes for AI vision grading!',
+      'Access all past lessons, filter by grading status, expand multi-attempt lessons, review AI feedback breakdowns and score cards, or retry any lesson. Complete exercises by typing or uploading handwritten notes for AI vision grading!',
     placement: 'bottom',
     iconName: 'Clock',
     highlightPadding: 12,

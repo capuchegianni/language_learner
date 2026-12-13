@@ -1,7 +1,7 @@
 import React from 'react';
-import { IconGrammarGazette, IconHazardAlert } from '../../../../components/icons';
-import { LessonContent } from '../../../../types';
-import { Card } from '../../../../components';
+import { IconGrammarGazette, IconHazardAlert } from '../../icons';
+import { LessonContent } from '../../../types';
+import { Card } from '../../Card';
 import './RuleExplanation.css';
 
 export interface RuleExplanationProps {

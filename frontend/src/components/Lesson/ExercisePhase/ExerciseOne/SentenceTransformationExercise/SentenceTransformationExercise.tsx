@@ -1,6 +1,6 @@
 import React from 'react';
-import { IconRefreshCrank, IconManiculeRight } from '../../../../../../components/icons';
-import { GradedTextInput } from '../../../../../../components';
+import { IconRefreshCrank, IconManiculeRight } from '../../../../icons';
+import { GradedTextInput } from '../../../../GradedPrimitives';
 import { ExerciseOneComponentProps } from '../types';
 import './sentenceTransformation.css';
 
