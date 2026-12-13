@@ -28,12 +28,10 @@ export type AggregateLessonExercise = {
 
 export type LessonExerciseAvgAggregateOutputType = {
   exerciseNumber: number | null
-  score: number | null
 }
 
 export type LessonExerciseSumAggregateOutputType = {
   exerciseNumber: number | null
-  score: number | null
 }
 
 export type LessonExerciseMinAggregateOutputType = {
@@ -41,8 +39,6 @@ export type LessonExerciseMinAggregateOutputType = {
   lessonId: string | null
   exerciseNumber: number | null
   instruction: string | null
-  score: number | null
-  feedback: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -52,8 +48,6 @@ export type LessonExerciseMaxAggregateOutputType = {
   lessonId: string | null
   exerciseNumber: number | null
   instruction: string | null
-  score: number | null
-  feedback: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -64,10 +58,6 @@ export type LessonExerciseCountAggregateOutputType = {
   exerciseNumber: number
   instruction: number
   content: number
-  userSubmission: number
-  score: number
-  feedback: number
-  corrections: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -76,12 +66,10 @@ export type LessonExerciseCountAggregateOutputType = {
 
 export type LessonExerciseAvgAggregateInputType = {
   exerciseNumber?: true
-  score?: true
 }
 
 export type LessonExerciseSumAggregateInputType = {
   exerciseNumber?: true
-  score?: true
 }
 
 export type LessonExerciseMinAggregateInputType = {
@@ -89,8 +77,6 @@ export type LessonExerciseMinAggregateInputType = {
   lessonId?: true
   exerciseNumber?: true
   instruction?: true
-  score?: true
-  feedback?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -100,8 +86,6 @@ export type LessonExerciseMaxAggregateInputType = {
   lessonId?: true
   exerciseNumber?: true
   instruction?: true
-  score?: true
-  feedback?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -112,10 +96,6 @@ export type LessonExerciseCountAggregateInputType = {
   exerciseNumber?: true
   instruction?: true
   content?: true
-  userSubmission?: true
-  score?: true
-  feedback?: true
-  corrections?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -213,10 +193,6 @@ export type LessonExerciseGroupByOutputType = {
   exerciseNumber: number
   instruction: string
   content: runtime.JsonValue
-  userSubmission: runtime.JsonValue | null
-  score: number | null
-  feedback: string | null
-  corrections: runtime.JsonValue | null
   createdAt: Date
   updatedAt: Date
   _count: LessonExerciseCountAggregateOutputType | null
@@ -250,13 +226,10 @@ export type LessonExerciseWhereInput = {
   exerciseNumber?: Prisma.IntFilter<"LessonExercise"> | number
   instruction?: Prisma.StringFilter<"LessonExercise"> | string
   content?: Prisma.JsonFilter<"LessonExercise">
-  userSubmission?: Prisma.JsonNullableFilter<"LessonExercise">
-  score?: Prisma.IntNullableFilter<"LessonExercise"> | number | null
-  feedback?: Prisma.StringNullableFilter<"LessonExercise"> | string | null
-  corrections?: Prisma.JsonNullableFilter<"LessonExercise">
   createdAt?: Prisma.DateTimeFilter<"LessonExercise"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"LessonExercise"> | Date | string
   lesson?: Prisma.XOR<Prisma.LessonScalarRelationFilter, Prisma.LessonWhereInput>
+  exerciseAttempts?: Prisma.ExerciseAttemptListRelationFilter
 }
 
 export type LessonExerciseOrderByWithRelationInput = {
@@ -265,13 +238,10 @@ export type LessonExerciseOrderByWithRelationInput = {
   exerciseNumber?: Prisma.SortOrder
   instruction?: Prisma.SortOrder
   content?: Prisma.SortOrder
-  userSubmission?: Prisma.SortOrderInput | Prisma.SortOrder
-  score?: Prisma.SortOrderInput | Prisma.SortOrder
-  feedback?: Prisma.SortOrderInput | Prisma.SortOrder
-  corrections?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   lesson?: Prisma.LessonOrderByWithRelationInput
+  exerciseAttempts?: Prisma.ExerciseAttemptOrderByRelationAggregateInput
 }
 
 export type LessonExerciseWhereUniqueInput = Prisma.AtLeast<{
@@ -284,13 +254,10 @@ export type LessonExerciseWhereUniqueInput = Prisma.AtLeast<{
   exerciseNumber?: Prisma.IntFilter<"LessonExercise"> | number
   instruction?: Prisma.StringFilter<"LessonExercise"> | string
   content?: Prisma.JsonFilter<"LessonExercise">
-  userSubmission?: Prisma.JsonNullableFilter<"LessonExercise">
-  score?: Prisma.IntNullableFilter<"LessonExercise"> | number | null
-  feedback?: Prisma.StringNullableFilter<"LessonExercise"> | string | null
-  corrections?: Prisma.JsonNullableFilter<"LessonExercise">
   createdAt?: Prisma.DateTimeFilter<"LessonExercise"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"LessonExercise"> | Date | string
   lesson?: Prisma.XOR<Prisma.LessonScalarRelationFilter, Prisma.LessonWhereInput>
+  exerciseAttempts?: Prisma.ExerciseAttemptListRelationFilter
 }, "id" | "lessonId_exerciseNumber">
 
 export type LessonExerciseOrderByWithAggregationInput = {
@@ -299,10 +266,6 @@ export type LessonExerciseOrderByWithAggregationInput = {
   exerciseNumber?: Prisma.SortOrder
   instruction?: Prisma.SortOrder
   content?: Prisma.SortOrder
-  userSubmission?: Prisma.SortOrderInput | Prisma.SortOrder
-  score?: Prisma.SortOrderInput | Prisma.SortOrder
-  feedback?: Prisma.SortOrderInput | Prisma.SortOrder
-  corrections?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.LessonExerciseCountOrderByAggregateInput
@@ -321,10 +284,6 @@ export type LessonExerciseScalarWhereWithAggregatesInput = {
   exerciseNumber?: Prisma.IntWithAggregatesFilter<"LessonExercise"> | number
   instruction?: Prisma.StringWithAggregatesFilter<"LessonExercise"> | string
   content?: Prisma.JsonWithAggregatesFilter<"LessonExercise">
-  userSubmission?: Prisma.JsonNullableWithAggregatesFilter<"LessonExercise">
-  score?: Prisma.IntNullableWithAggregatesFilter<"LessonExercise"> | number | null
-  feedback?: Prisma.StringNullableWithAggregatesFilter<"LessonExercise"> | string | null
-  corrections?: Prisma.JsonNullableWithAggregatesFilter<"LessonExercise">
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"LessonExercise"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"LessonExercise"> | Date | string
 }
@@ -334,13 +293,10 @@ export type LessonExerciseCreateInput = {
   exerciseNumber: number
   instruction: string
   content: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  userSubmission?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  score?: number | null
-  feedback?: string | null
-  corrections?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
   lesson: Prisma.LessonCreateNestedOneWithoutExercisesInput
+  exerciseAttempts?: Prisma.ExerciseAttemptCreateNestedManyWithoutLessonExerciseInput
 }
 
 export type LessonExerciseUncheckedCreateInput = {
@@ -349,12 +305,9 @@ export type LessonExerciseUncheckedCreateInput = {
   exerciseNumber: number
   instruction: string
   content: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  userSubmission?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  score?: number | null
-  feedback?: string | null
-  corrections?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
+  exerciseAttempts?: Prisma.ExerciseAttemptUncheckedCreateNestedManyWithoutLessonExerciseInput
 }
 
 export type LessonExerciseUpdateInput = {
@@ -362,13 +315,10 @@ export type LessonExerciseUpdateInput = {
   exerciseNumber?: Prisma.IntFieldUpdateOperationsInput | number
   instruction?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  userSubmission?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  score?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  feedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  corrections?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lesson?: Prisma.LessonUpdateOneRequiredWithoutExercisesNestedInput
+  exerciseAttempts?: Prisma.ExerciseAttemptUpdateManyWithoutLessonExerciseNestedInput
 }
 
 export type LessonExerciseUncheckedUpdateInput = {
@@ -377,12 +327,9 @@ export type LessonExerciseUncheckedUpdateInput = {
   exerciseNumber?: Prisma.IntFieldUpdateOperationsInput | number
   instruction?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  userSubmission?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  score?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  feedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  corrections?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  exerciseAttempts?: Prisma.ExerciseAttemptUncheckedUpdateManyWithoutLessonExerciseNestedInput
 }
 
 export type LessonExerciseCreateManyInput = {
@@ -391,10 +338,6 @@ export type LessonExerciseCreateManyInput = {
   exerciseNumber: number
   instruction: string
   content: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  userSubmission?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  score?: number | null
-  feedback?: string | null
-  corrections?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -404,10 +347,6 @@ export type LessonExerciseUpdateManyMutationInput = {
   exerciseNumber?: Prisma.IntFieldUpdateOperationsInput | number
   instruction?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  userSubmission?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  score?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  feedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  corrections?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -418,10 +357,6 @@ export type LessonExerciseUncheckedUpdateManyInput = {
   exerciseNumber?: Prisma.IntFieldUpdateOperationsInput | number
   instruction?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  userSubmission?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  score?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  feedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  corrections?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -447,17 +382,12 @@ export type LessonExerciseCountOrderByAggregateInput = {
   exerciseNumber?: Prisma.SortOrder
   instruction?: Prisma.SortOrder
   content?: Prisma.SortOrder
-  userSubmission?: Prisma.SortOrder
-  score?: Prisma.SortOrder
-  feedback?: Prisma.SortOrder
-  corrections?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
 export type LessonExerciseAvgOrderByAggregateInput = {
   exerciseNumber?: Prisma.SortOrder
-  score?: Prisma.SortOrder
 }
 
 export type LessonExerciseMaxOrderByAggregateInput = {
@@ -465,8 +395,6 @@ export type LessonExerciseMaxOrderByAggregateInput = {
   lessonId?: Prisma.SortOrder
   exerciseNumber?: Prisma.SortOrder
   instruction?: Prisma.SortOrder
-  score?: Prisma.SortOrder
-  feedback?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -476,15 +404,17 @@ export type LessonExerciseMinOrderByAggregateInput = {
   lessonId?: Prisma.SortOrder
   exerciseNumber?: Prisma.SortOrder
   instruction?: Prisma.SortOrder
-  score?: Prisma.SortOrder
-  feedback?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
 export type LessonExerciseSumOrderByAggregateInput = {
   exerciseNumber?: Prisma.SortOrder
-  score?: Prisma.SortOrder
+}
+
+export type LessonExerciseScalarRelationFilter = {
+  is?: Prisma.LessonExerciseWhereInput
+  isNot?: Prisma.LessonExerciseWhereInput
 }
 
 export type LessonExerciseCreateNestedManyWithoutLessonInput = {
@@ -529,17 +459,28 @@ export type LessonExerciseUncheckedUpdateManyWithoutLessonNestedInput = {
   deleteMany?: Prisma.LessonExerciseScalarWhereInput | Prisma.LessonExerciseScalarWhereInput[]
 }
 
+export type LessonExerciseCreateNestedOneWithoutExerciseAttemptsInput = {
+  create?: Prisma.XOR<Prisma.LessonExerciseCreateWithoutExerciseAttemptsInput, Prisma.LessonExerciseUncheckedCreateWithoutExerciseAttemptsInput>
+  connectOrCreate?: Prisma.LessonExerciseCreateOrConnectWithoutExerciseAttemptsInput
+  connect?: Prisma.LessonExerciseWhereUniqueInput
+}
+
+export type LessonExerciseUpdateOneRequiredWithoutExerciseAttemptsNestedInput = {
+  create?: Prisma.XOR<Prisma.LessonExerciseCreateWithoutExerciseAttemptsInput, Prisma.LessonExerciseUncheckedCreateWithoutExerciseAttemptsInput>
+  connectOrCreate?: Prisma.LessonExerciseCreateOrConnectWithoutExerciseAttemptsInput
+  upsert?: Prisma.LessonExerciseUpsertWithoutExerciseAttemptsInput
+  connect?: Prisma.LessonExerciseWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.LessonExerciseUpdateToOneWithWhereWithoutExerciseAttemptsInput, Prisma.LessonExerciseUpdateWithoutExerciseAttemptsInput>, Prisma.LessonExerciseUncheckedUpdateWithoutExerciseAttemptsInput>
+}
+
 export type LessonExerciseCreateWithoutLessonInput = {
   id?: string
   exerciseNumber: number
   instruction: string
   content: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  userSubmission?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  score?: number | null
-  feedback?: string | null
-  corrections?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
+  exerciseAttempts?: Prisma.ExerciseAttemptCreateNestedManyWithoutLessonExerciseInput
 }
 
 export type LessonExerciseUncheckedCreateWithoutLessonInput = {
@@ -547,12 +488,9 @@ export type LessonExerciseUncheckedCreateWithoutLessonInput = {
   exerciseNumber: number
   instruction: string
   content: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  userSubmission?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  score?: number | null
-  feedback?: string | null
-  corrections?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
+  exerciseAttempts?: Prisma.ExerciseAttemptUncheckedCreateNestedManyWithoutLessonExerciseInput
 }
 
 export type LessonExerciseCreateOrConnectWithoutLessonInput = {
@@ -589,12 +527,64 @@ export type LessonExerciseScalarWhereInput = {
   exerciseNumber?: Prisma.IntFilter<"LessonExercise"> | number
   instruction?: Prisma.StringFilter<"LessonExercise"> | string
   content?: Prisma.JsonFilter<"LessonExercise">
-  userSubmission?: Prisma.JsonNullableFilter<"LessonExercise">
-  score?: Prisma.IntNullableFilter<"LessonExercise"> | number | null
-  feedback?: Prisma.StringNullableFilter<"LessonExercise"> | string | null
-  corrections?: Prisma.JsonNullableFilter<"LessonExercise">
   createdAt?: Prisma.DateTimeFilter<"LessonExercise"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"LessonExercise"> | Date | string
+}
+
+export type LessonExerciseCreateWithoutExerciseAttemptsInput = {
+  id?: string
+  exerciseNumber: number
+  instruction: string
+  content: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  lesson: Prisma.LessonCreateNestedOneWithoutExercisesInput
+}
+
+export type LessonExerciseUncheckedCreateWithoutExerciseAttemptsInput = {
+  id?: string
+  lessonId: string
+  exerciseNumber: number
+  instruction: string
+  content: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type LessonExerciseCreateOrConnectWithoutExerciseAttemptsInput = {
+  where: Prisma.LessonExerciseWhereUniqueInput
+  create: Prisma.XOR<Prisma.LessonExerciseCreateWithoutExerciseAttemptsInput, Prisma.LessonExerciseUncheckedCreateWithoutExerciseAttemptsInput>
+}
+
+export type LessonExerciseUpsertWithoutExerciseAttemptsInput = {
+  update: Prisma.XOR<Prisma.LessonExerciseUpdateWithoutExerciseAttemptsInput, Prisma.LessonExerciseUncheckedUpdateWithoutExerciseAttemptsInput>
+  create: Prisma.XOR<Prisma.LessonExerciseCreateWithoutExerciseAttemptsInput, Prisma.LessonExerciseUncheckedCreateWithoutExerciseAttemptsInput>
+  where?: Prisma.LessonExerciseWhereInput
+}
+
+export type LessonExerciseUpdateToOneWithWhereWithoutExerciseAttemptsInput = {
+  where?: Prisma.LessonExerciseWhereInput
+  data: Prisma.XOR<Prisma.LessonExerciseUpdateWithoutExerciseAttemptsInput, Prisma.LessonExerciseUncheckedUpdateWithoutExerciseAttemptsInput>
+}
+
+export type LessonExerciseUpdateWithoutExerciseAttemptsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  exerciseNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  instruction?: Prisma.StringFieldUpdateOperationsInput | string
+  content?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lesson?: Prisma.LessonUpdateOneRequiredWithoutExercisesNestedInput
+}
+
+export type LessonExerciseUncheckedUpdateWithoutExerciseAttemptsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  lessonId?: Prisma.StringFieldUpdateOperationsInput | string
+  exerciseNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  instruction?: Prisma.StringFieldUpdateOperationsInput | string
+  content?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type LessonExerciseCreateManyLessonInput = {
@@ -602,10 +592,6 @@ export type LessonExerciseCreateManyLessonInput = {
   exerciseNumber: number
   instruction: string
   content: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  userSubmission?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  score?: number | null
-  feedback?: string | null
-  corrections?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -615,12 +601,9 @@ export type LessonExerciseUpdateWithoutLessonInput = {
   exerciseNumber?: Prisma.IntFieldUpdateOperationsInput | number
   instruction?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  userSubmission?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  score?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  feedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  corrections?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  exerciseAttempts?: Prisma.ExerciseAttemptUpdateManyWithoutLessonExerciseNestedInput
 }
 
 export type LessonExerciseUncheckedUpdateWithoutLessonInput = {
@@ -628,12 +611,9 @@ export type LessonExerciseUncheckedUpdateWithoutLessonInput = {
   exerciseNumber?: Prisma.IntFieldUpdateOperationsInput | number
   instruction?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  userSubmission?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  score?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  feedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  corrections?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  exerciseAttempts?: Prisma.ExerciseAttemptUncheckedUpdateManyWithoutLessonExerciseNestedInput
 }
 
 export type LessonExerciseUncheckedUpdateManyWithoutLessonInput = {
@@ -641,14 +621,39 @@ export type LessonExerciseUncheckedUpdateManyWithoutLessonInput = {
   exerciseNumber?: Prisma.IntFieldUpdateOperationsInput | number
   instruction?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  userSubmission?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  score?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  feedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  corrections?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
+
+/**
+ * Count Type LessonExerciseCountOutputType
+ */
+
+export type LessonExerciseCountOutputType = {
+  exerciseAttempts: number
+}
+
+export type LessonExerciseCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  exerciseAttempts?: boolean | LessonExerciseCountOutputTypeCountExerciseAttemptsArgs
+}
+
+/**
+ * LessonExerciseCountOutputType without action
+ */
+export type LessonExerciseCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LessonExerciseCountOutputType
+   */
+  select?: Prisma.LessonExerciseCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * LessonExerciseCountOutputType without action
+ */
+export type LessonExerciseCountOutputTypeCountExerciseAttemptsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ExerciseAttemptWhereInput
+}
 
 
 export type LessonExerciseSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -657,13 +662,11 @@ export type LessonExerciseSelect<ExtArgs extends runtime.Types.Extensions.Intern
   exerciseNumber?: boolean
   instruction?: boolean
   content?: boolean
-  userSubmission?: boolean
-  score?: boolean
-  feedback?: boolean
-  corrections?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   lesson?: boolean | Prisma.LessonDefaultArgs<ExtArgs>
+  exerciseAttempts?: boolean | Prisma.LessonExercise$exerciseAttemptsArgs<ExtArgs>
+  _count?: boolean | Prisma.LessonExerciseCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["lessonExercise"]>
 
 export type LessonExerciseSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -672,10 +675,6 @@ export type LessonExerciseSelectCreateManyAndReturn<ExtArgs extends runtime.Type
   exerciseNumber?: boolean
   instruction?: boolean
   content?: boolean
-  userSubmission?: boolean
-  score?: boolean
-  feedback?: boolean
-  corrections?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   lesson?: boolean | Prisma.LessonDefaultArgs<ExtArgs>
@@ -687,10 +686,6 @@ export type LessonExerciseSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   exerciseNumber?: boolean
   instruction?: boolean
   content?: boolean
-  userSubmission?: boolean
-  score?: boolean
-  feedback?: boolean
-  corrections?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   lesson?: boolean | Prisma.LessonDefaultArgs<ExtArgs>
@@ -702,17 +697,15 @@ export type LessonExerciseSelectScalar = {
   exerciseNumber?: boolean
   instruction?: boolean
   content?: boolean
-  userSubmission?: boolean
-  score?: boolean
-  feedback?: boolean
-  corrections?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type LessonExerciseOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "lessonId" | "exerciseNumber" | "instruction" | "content" | "userSubmission" | "score" | "feedback" | "corrections" | "createdAt" | "updatedAt", ExtArgs["result"]["lessonExercise"]>
+export type LessonExerciseOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "lessonId" | "exerciseNumber" | "instruction" | "content" | "createdAt" | "updatedAt", ExtArgs["result"]["lessonExercise"]>
 export type LessonExerciseInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   lesson?: boolean | Prisma.LessonDefaultArgs<ExtArgs>
+  exerciseAttempts?: boolean | Prisma.LessonExercise$exerciseAttemptsArgs<ExtArgs>
+  _count?: boolean | Prisma.LessonExerciseCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type LessonExerciseIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   lesson?: boolean | Prisma.LessonDefaultArgs<ExtArgs>
@@ -725,6 +718,7 @@ export type $LessonExercisePayload<ExtArgs extends runtime.Types.Extensions.Inte
   name: "LessonExercise"
   objects: {
     lesson: Prisma.$LessonPayload<ExtArgs>
+    exerciseAttempts: Prisma.$ExerciseAttemptPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -732,10 +726,6 @@ export type $LessonExercisePayload<ExtArgs extends runtime.Types.Extensions.Inte
     exerciseNumber: number
     instruction: string
     content: runtime.JsonValue
-    userSubmission: runtime.JsonValue | null
-    score: number | null
-    feedback: string | null
-    corrections: runtime.JsonValue | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["lessonExercise"]>
@@ -1133,6 +1123,7 @@ readonly fields: LessonExerciseFieldRefs;
 export interface Prisma__LessonExerciseClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   lesson<T extends Prisma.LessonDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LessonDefaultArgs<ExtArgs>>): Prisma.Prisma__LessonClient<runtime.Types.Result.GetResult<Prisma.$LessonPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  exerciseAttempts<T extends Prisma.LessonExercise$exerciseAttemptsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LessonExercise$exerciseAttemptsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExerciseAttemptPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1167,10 +1158,6 @@ export interface LessonExerciseFieldRefs {
   readonly exerciseNumber: Prisma.FieldRef<"LessonExercise", 'Int'>
   readonly instruction: Prisma.FieldRef<"LessonExercise", 'String'>
   readonly content: Prisma.FieldRef<"LessonExercise", 'Json'>
-  readonly userSubmission: Prisma.FieldRef<"LessonExercise", 'Json'>
-  readonly score: Prisma.FieldRef<"LessonExercise", 'Int'>
-  readonly feedback: Prisma.FieldRef<"LessonExercise", 'String'>
-  readonly corrections: Prisma.FieldRef<"LessonExercise", 'Json'>
   readonly createdAt: Prisma.FieldRef<"LessonExercise", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"LessonExercise", 'DateTime'>
 }
@@ -1564,6 +1551,30 @@ export type LessonExerciseDeleteManyArgs<ExtArgs extends runtime.Types.Extension
    * Limit how many LessonExercises to delete.
    */
   limit?: number
+}
+
+/**
+ * LessonExercise.exerciseAttempts
+ */
+export type LessonExercise$exerciseAttemptsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ExerciseAttempt
+   */
+  select?: Prisma.ExerciseAttemptSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ExerciseAttempt
+   */
+  omit?: Prisma.ExerciseAttemptOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ExerciseAttemptInclude<ExtArgs> | null
+  where?: Prisma.ExerciseAttemptWhereInput
+  orderBy?: Prisma.ExerciseAttemptOrderByWithRelationInput | Prisma.ExerciseAttemptOrderByWithRelationInput[]
+  cursor?: Prisma.ExerciseAttemptWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ExerciseAttemptScalarFieldEnum | Prisma.ExerciseAttemptScalarFieldEnum[]
 }
 
 /**

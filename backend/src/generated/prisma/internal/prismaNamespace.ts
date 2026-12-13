@@ -389,6 +389,8 @@ export const ModelName = {
   Rule: 'Rule',
   Lesson: 'Lesson',
   LessonExercise: 'LessonExercise',
+  LessonAttempt: 'LessonAttempt',
+  ExerciseAttempt: 'ExerciseAttempt',
   LessonWord: 'LessonWord',
   Setting: 'Setting',
   LessonProposal: 'LessonProposal',
@@ -411,7 +413,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "word" | "rule" | "lesson" | "lessonExercise" | "lessonWord" | "setting" | "lessonProposal" | "usageRecord" | "userAiRestriction" | "guardErrorEvent" | "ttsCacheEntry"
+    modelProps: "user" | "word" | "rule" | "lesson" | "lessonExercise" | "lessonAttempt" | "exerciseAttempt" | "lessonWord" | "setting" | "lessonProposal" | "usageRecord" | "userAiRestriction" | "guardErrorEvent" | "ttsCacheEntry"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -782,6 +784,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.LessonExerciseCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.LessonExerciseCountAggregateOutputType> | number
+        }
+      }
+    }
+    LessonAttempt: {
+      payload: Prisma.$LessonAttemptPayload<ExtArgs>
+      fields: Prisma.LessonAttemptFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.LessonAttemptFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LessonAttemptPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.LessonAttemptFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LessonAttemptPayload>
+        }
+        findFirst: {
+          args: Prisma.LessonAttemptFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LessonAttemptPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.LessonAttemptFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LessonAttemptPayload>
+        }
+        findMany: {
+          args: Prisma.LessonAttemptFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LessonAttemptPayload>[]
+        }
+        create: {
+          args: Prisma.LessonAttemptCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LessonAttemptPayload>
+        }
+        createMany: {
+          args: Prisma.LessonAttemptCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.LessonAttemptCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LessonAttemptPayload>[]
+        }
+        delete: {
+          args: Prisma.LessonAttemptDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LessonAttemptPayload>
+        }
+        update: {
+          args: Prisma.LessonAttemptUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LessonAttemptPayload>
+        }
+        deleteMany: {
+          args: Prisma.LessonAttemptDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.LessonAttemptUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.LessonAttemptUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LessonAttemptPayload>[]
+        }
+        upsert: {
+          args: Prisma.LessonAttemptUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LessonAttemptPayload>
+        }
+        aggregate: {
+          args: Prisma.LessonAttemptAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateLessonAttempt>
+        }
+        groupBy: {
+          args: Prisma.LessonAttemptGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LessonAttemptGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.LessonAttemptCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LessonAttemptCountAggregateOutputType> | number
+        }
+      }
+    }
+    ExerciseAttempt: {
+      payload: Prisma.$ExerciseAttemptPayload<ExtArgs>
+      fields: Prisma.ExerciseAttemptFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ExerciseAttemptFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExerciseAttemptPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ExerciseAttemptFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExerciseAttemptPayload>
+        }
+        findFirst: {
+          args: Prisma.ExerciseAttemptFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExerciseAttemptPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ExerciseAttemptFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExerciseAttemptPayload>
+        }
+        findMany: {
+          args: Prisma.ExerciseAttemptFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExerciseAttemptPayload>[]
+        }
+        create: {
+          args: Prisma.ExerciseAttemptCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExerciseAttemptPayload>
+        }
+        createMany: {
+          args: Prisma.ExerciseAttemptCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ExerciseAttemptCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExerciseAttemptPayload>[]
+        }
+        delete: {
+          args: Prisma.ExerciseAttemptDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExerciseAttemptPayload>
+        }
+        update: {
+          args: Prisma.ExerciseAttemptUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExerciseAttemptPayload>
+        }
+        deleteMany: {
+          args: Prisma.ExerciseAttemptDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ExerciseAttemptUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ExerciseAttemptUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExerciseAttemptPayload>[]
+        }
+        upsert: {
+          args: Prisma.ExerciseAttemptUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExerciseAttemptPayload>
+        }
+        aggregate: {
+          args: Prisma.ExerciseAttemptAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateExerciseAttempt>
+        }
+        groupBy: {
+          args: Prisma.ExerciseAttemptGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ExerciseAttemptGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ExerciseAttemptCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ExerciseAttemptCountAggregateOutputType> | number
         }
       }
     }
@@ -1390,12 +1540,7 @@ export const LessonScalarFieldEnum = {
   ruleId: 'ruleId',
   isReview: 'isReview',
   wordsCount: 'wordsCount',
-  status: 'status',
-  submissionImage: 'submissionImage',
   rawPrompt: 'rawPrompt',
-  overallScore: 'overallScore',
-  generalFeedback: 'generalFeedback',
-  handwrittenOcrText: 'handwrittenOcrText',
   userId: 'userId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -1410,6 +1555,35 @@ export const LessonExerciseScalarFieldEnum = {
   exerciseNumber: 'exerciseNumber',
   instruction: 'instruction',
   content: 'content',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type LessonExerciseScalarFieldEnum = (typeof LessonExerciseScalarFieldEnum)[keyof typeof LessonExerciseScalarFieldEnum]
+
+
+export const LessonAttemptScalarFieldEnum = {
+  id: 'id',
+  lessonId: 'lessonId',
+  attemptNumber: 'attemptNumber',
+  status: 'status',
+  submissionImage: 'submissionImage',
+  overallScore: 'overallScore',
+  generalFeedback: 'generalFeedback',
+  handwrittenOcrText: 'handwrittenOcrText',
+  completedAt: 'completedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type LessonAttemptScalarFieldEnum = (typeof LessonAttemptScalarFieldEnum)[keyof typeof LessonAttemptScalarFieldEnum]
+
+
+export const ExerciseAttemptScalarFieldEnum = {
+  id: 'id',
+  lessonAttemptId: 'lessonAttemptId',
+  lessonExerciseId: 'lessonExerciseId',
+  exerciseNumber: 'exerciseNumber',
   userSubmission: 'userSubmission',
   score: 'score',
   feedback: 'feedback',
@@ -1418,7 +1592,7 @@ export const LessonExerciseScalarFieldEnum = {
   updatedAt: 'updatedAt'
 } as const
 
-export type LessonExerciseScalarFieldEnum = (typeof LessonExerciseScalarFieldEnum)[keyof typeof LessonExerciseScalarFieldEnum]
+export type ExerciseAttemptScalarFieldEnum = (typeof ExerciseAttemptScalarFieldEnum)[keyof typeof ExerciseAttemptScalarFieldEnum]
 
 
 export const LessonWordScalarFieldEnum = {
@@ -1446,7 +1620,6 @@ export const LessonProposalScalarFieldEnum = {
   explanation: 'explanation',
   category: 'category',
   difficulty: 'difficulty',
-  isReview: 'isReview',
   targetLanguage: 'targetLanguage',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
@@ -1595,13 +1768,6 @@ export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'In
 
 
 /**
- * Reference to a field of type 'LessonStatus'
- */
-export type EnumLessonStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'LessonStatus'>
-    
-
-
-/**
  * Reference to a field of type 'Json'
  */
 export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Json'>
@@ -1612,6 +1778,13 @@ export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'J
  * Reference to a field of type 'QueryMode'
  */
 export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QueryMode'>
+    
+
+
+/**
+ * Reference to a field of type 'LessonStatus'
+ */
+export type EnumLessonStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'LessonStatus'>
     
 
 
@@ -1742,6 +1915,8 @@ export type GlobalOmitConfig = {
   rule?: Prisma.RuleOmit
   lesson?: Prisma.LessonOmit
   lessonExercise?: Prisma.LessonExerciseOmit
+  lessonAttempt?: Prisma.LessonAttemptOmit
+  exerciseAttempt?: Prisma.ExerciseAttemptOmit
   lessonWord?: Prisma.LessonWordOmit
   setting?: Prisma.SettingOmit
   lessonProposal?: Prisma.LessonProposalOmit

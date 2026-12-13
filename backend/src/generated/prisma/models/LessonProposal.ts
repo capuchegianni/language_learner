@@ -30,7 +30,6 @@ export type LessonProposalMinAggregateOutputType = {
   explanation: string | null
   category: string | null
   difficulty: string | null
-  isReview: boolean | null
   targetLanguage: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -43,7 +42,6 @@ export type LessonProposalMaxAggregateOutputType = {
   explanation: string | null
   category: string | null
   difficulty: string | null
-  isReview: boolean | null
   targetLanguage: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -56,7 +54,6 @@ export type LessonProposalCountAggregateOutputType = {
   explanation: number
   category: number
   difficulty: number
-  isReview: number
   targetLanguage: number
   createdAt: number
   updatedAt: number
@@ -71,7 +68,6 @@ export type LessonProposalMinAggregateInputType = {
   explanation?: true
   category?: true
   difficulty?: true
-  isReview?: true
   targetLanguage?: true
   createdAt?: true
   updatedAt?: true
@@ -84,7 +80,6 @@ export type LessonProposalMaxAggregateInputType = {
   explanation?: true
   category?: true
   difficulty?: true
-  isReview?: true
   targetLanguage?: true
   createdAt?: true
   updatedAt?: true
@@ -97,7 +92,6 @@ export type LessonProposalCountAggregateInputType = {
   explanation?: true
   category?: true
   difficulty?: true
-  isReview?: true
   targetLanguage?: true
   createdAt?: true
   updatedAt?: true
@@ -183,7 +177,6 @@ export type LessonProposalGroupByOutputType = {
   explanation: string
   category: string | null
   difficulty: string | null
-  isReview: boolean
   targetLanguage: string | null
   createdAt: Date
   updatedAt: Date
@@ -217,7 +210,6 @@ export type LessonProposalWhereInput = {
   explanation?: Prisma.StringFilter<"LessonProposal"> | string
   category?: Prisma.StringNullableFilter<"LessonProposal"> | string | null
   difficulty?: Prisma.StringNullableFilter<"LessonProposal"> | string | null
-  isReview?: Prisma.BoolFilter<"LessonProposal"> | boolean
   targetLanguage?: Prisma.StringNullableFilter<"LessonProposal"> | string | null
   createdAt?: Prisma.DateTimeFilter<"LessonProposal"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"LessonProposal"> | Date | string
@@ -231,7 +223,6 @@ export type LessonProposalOrderByWithRelationInput = {
   explanation?: Prisma.SortOrder
   category?: Prisma.SortOrderInput | Prisma.SortOrder
   difficulty?: Prisma.SortOrderInput | Prisma.SortOrder
-  isReview?: Prisma.SortOrder
   targetLanguage?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -248,7 +239,6 @@ export type LessonProposalWhereUniqueInput = Prisma.AtLeast<{
   explanation?: Prisma.StringFilter<"LessonProposal"> | string
   category?: Prisma.StringNullableFilter<"LessonProposal"> | string | null
   difficulty?: Prisma.StringNullableFilter<"LessonProposal"> | string | null
-  isReview?: Prisma.BoolFilter<"LessonProposal"> | boolean
   targetLanguage?: Prisma.StringNullableFilter<"LessonProposal"> | string | null
   createdAt?: Prisma.DateTimeFilter<"LessonProposal"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"LessonProposal"> | Date | string
@@ -262,7 +252,6 @@ export type LessonProposalOrderByWithAggregationInput = {
   explanation?: Prisma.SortOrder
   category?: Prisma.SortOrderInput | Prisma.SortOrder
   difficulty?: Prisma.SortOrderInput | Prisma.SortOrder
-  isReview?: Prisma.SortOrder
   targetLanguage?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -281,7 +270,6 @@ export type LessonProposalScalarWhereWithAggregatesInput = {
   explanation?: Prisma.StringWithAggregatesFilter<"LessonProposal"> | string
   category?: Prisma.StringNullableWithAggregatesFilter<"LessonProposal"> | string | null
   difficulty?: Prisma.StringNullableWithAggregatesFilter<"LessonProposal"> | string | null
-  isReview?: Prisma.BoolWithAggregatesFilter<"LessonProposal"> | boolean
   targetLanguage?: Prisma.StringNullableWithAggregatesFilter<"LessonProposal"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"LessonProposal"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"LessonProposal"> | Date | string
@@ -294,7 +282,6 @@ export type LessonProposalCreateInput = {
   explanation: string
   category?: string | null
   difficulty?: string | null
-  isReview?: boolean
   targetLanguage?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -307,7 +294,6 @@ export type LessonProposalUncheckedCreateInput = {
   explanation: string
   category?: string | null
   difficulty?: string | null
-  isReview?: boolean
   targetLanguage?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -320,7 +306,6 @@ export type LessonProposalUpdateInput = {
   explanation?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   difficulty?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  isReview?: Prisma.BoolFieldUpdateOperationsInput | boolean
   targetLanguage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -333,7 +318,6 @@ export type LessonProposalUncheckedUpdateInput = {
   explanation?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   difficulty?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  isReview?: Prisma.BoolFieldUpdateOperationsInput | boolean
   targetLanguage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -346,7 +330,6 @@ export type LessonProposalCreateManyInput = {
   explanation: string
   category?: string | null
   difficulty?: string | null
-  isReview?: boolean
   targetLanguage?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -359,7 +342,6 @@ export type LessonProposalUpdateManyMutationInput = {
   explanation?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   difficulty?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  isReview?: Prisma.BoolFieldUpdateOperationsInput | boolean
   targetLanguage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -371,7 +353,6 @@ export type LessonProposalUncheckedUpdateManyInput = {
   explanation?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   difficulty?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  isReview?: Prisma.BoolFieldUpdateOperationsInput | boolean
   targetLanguage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -394,7 +375,6 @@ export type LessonProposalCountOrderByAggregateInput = {
   explanation?: Prisma.SortOrder
   category?: Prisma.SortOrder
   difficulty?: Prisma.SortOrder
-  isReview?: Prisma.SortOrder
   targetLanguage?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -407,7 +387,6 @@ export type LessonProposalMaxOrderByAggregateInput = {
   explanation?: Prisma.SortOrder
   category?: Prisma.SortOrder
   difficulty?: Prisma.SortOrder
-  isReview?: Prisma.SortOrder
   targetLanguage?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -420,7 +399,6 @@ export type LessonProposalMinOrderByAggregateInput = {
   explanation?: Prisma.SortOrder
   category?: Prisma.SortOrder
   difficulty?: Prisma.SortOrder
-  isReview?: Prisma.SortOrder
   targetLanguage?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -475,7 +453,6 @@ export type LessonProposalCreateWithoutUserInput = {
   explanation: string
   category?: string | null
   difficulty?: string | null
-  isReview?: boolean
   targetLanguage?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -487,7 +464,6 @@ export type LessonProposalUncheckedCreateWithoutUserInput = {
   explanation: string
   category?: string | null
   difficulty?: string | null
-  isReview?: boolean
   targetLanguage?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -527,7 +503,6 @@ export type LessonProposalScalarWhereInput = {
   explanation?: Prisma.StringFilter<"LessonProposal"> | string
   category?: Prisma.StringNullableFilter<"LessonProposal"> | string | null
   difficulty?: Prisma.StringNullableFilter<"LessonProposal"> | string | null
-  isReview?: Prisma.BoolFilter<"LessonProposal"> | boolean
   targetLanguage?: Prisma.StringNullableFilter<"LessonProposal"> | string | null
   createdAt?: Prisma.DateTimeFilter<"LessonProposal"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"LessonProposal"> | Date | string
@@ -540,7 +515,6 @@ export type LessonProposalCreateManyUserInput = {
   explanation: string
   category?: string | null
   difficulty?: string | null
-  isReview?: boolean
   targetLanguage?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -552,7 +526,6 @@ export type LessonProposalUpdateWithoutUserInput = {
   explanation?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   difficulty?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  isReview?: Prisma.BoolFieldUpdateOperationsInput | boolean
   targetLanguage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -564,7 +537,6 @@ export type LessonProposalUncheckedUpdateWithoutUserInput = {
   explanation?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   difficulty?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  isReview?: Prisma.BoolFieldUpdateOperationsInput | boolean
   targetLanguage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -576,7 +548,6 @@ export type LessonProposalUncheckedUpdateManyWithoutUserInput = {
   explanation?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   difficulty?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  isReview?: Prisma.BoolFieldUpdateOperationsInput | boolean
   targetLanguage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -590,7 +561,6 @@ export type LessonProposalSelect<ExtArgs extends runtime.Types.Extensions.Intern
   explanation?: boolean
   category?: boolean
   difficulty?: boolean
-  isReview?: boolean
   targetLanguage?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -604,7 +574,6 @@ export type LessonProposalSelectCreateManyAndReturn<ExtArgs extends runtime.Type
   explanation?: boolean
   category?: boolean
   difficulty?: boolean
-  isReview?: boolean
   targetLanguage?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -618,7 +587,6 @@ export type LessonProposalSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   explanation?: boolean
   category?: boolean
   difficulty?: boolean
-  isReview?: boolean
   targetLanguage?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -632,14 +600,13 @@ export type LessonProposalSelectScalar = {
   explanation?: boolean
   category?: boolean
   difficulty?: boolean
-  isReview?: boolean
   targetLanguage?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   userId?: boolean
 }
 
-export type LessonProposalOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "explanation" | "category" | "difficulty" | "isReview" | "targetLanguage" | "createdAt" | "updatedAt" | "userId", ExtArgs["result"]["lessonProposal"]>
+export type LessonProposalOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "explanation" | "category" | "difficulty" | "targetLanguage" | "createdAt" | "updatedAt" | "userId", ExtArgs["result"]["lessonProposal"]>
 export type LessonProposalInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
@@ -661,7 +628,6 @@ export type $LessonProposalPayload<ExtArgs extends runtime.Types.Extensions.Inte
     explanation: string
     category: string | null
     difficulty: string | null
-    isReview: boolean
     targetLanguage: string | null
     createdAt: Date
     updatedAt: Date
@@ -1095,7 +1061,6 @@ export interface LessonProposalFieldRefs {
   readonly explanation: Prisma.FieldRef<"LessonProposal", 'String'>
   readonly category: Prisma.FieldRef<"LessonProposal", 'String'>
   readonly difficulty: Prisma.FieldRef<"LessonProposal", 'String'>
-  readonly isReview: Prisma.FieldRef<"LessonProposal", 'Boolean'>
   readonly targetLanguage: Prisma.FieldRef<"LessonProposal", 'String'>
   readonly createdAt: Prisma.FieldRef<"LessonProposal", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"LessonProposal", 'DateTime'>

@@ -63,6 +63,16 @@ export type Lesson = Prisma.LessonModel
  */
 export type LessonExercise = Prisma.LessonExerciseModel
 /**
+ * Model LessonAttempt
+ * 
+ */
+export type LessonAttempt = Prisma.LessonAttemptModel
+/**
+ * Model ExerciseAttempt
+ * 
+ */
+export type ExerciseAttempt = Prisma.ExerciseAttemptModel
+/**
  * Model LessonWord
  * 
  */
