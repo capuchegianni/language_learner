@@ -4,8 +4,9 @@ import {
   BanUserPayload,
   DashboardStats,
   Lesson,
-  ProposedRule,
+  LessonAttempt,
   Rule,
+  RuleProposalsResponse,
   Settings,
   SettingsUpdatePayload,
   UsageInfo,
@@ -36,43 +37,45 @@ export const api = {
     return res.data;
   },
 
-  // Rule Proposals
-  async getRuleProposals(options?: { refresh?: boolean }): Promise<{
-    proposedNewRules: ProposedRule[];
-    reviewRuleOption: { id: string; title: string; explanation: string } | null;
-    totalKnownWords: number;
-    totalKnownRules: number;
-  }> {
+  // Rule Proposals & Rule Generation
+  async getRuleProposals(options?: { refresh?: boolean }): Promise<RuleProposalsResponse> {
     const params = new URLSearchParams();
     if (options?.refresh) params.append('refresh', 'true');
-    const res = await axios.get(`${API_BASE}/lessons/propose-rules?${params.toString()}`);
+    const query = params.toString();
+    const res = await axios.get(`${API_BASE}/rules/proposals${query ? `?${query}` : ''}`);
     return res.data;
   },
 
   // Replace Single Proposal
-  async replaceProposal(index: number): Promise<{
-    proposedNewRules: ProposedRule[];
-    reviewRuleOption: { id: string; title: string; explanation: string } | null;
-    totalKnownWords: number;
-    totalKnownRules: number;
-  }> {
-    const res = await axios.post(`${API_BASE}/lessons/propose-rules/replace`, { index });
+  async replaceProposal(index: number): Promise<RuleProposalsResponse> {
+    const res = await axios.post(`${API_BASE}/rules/proposals/replace`, { index });
+    return res.data;
+  },
+
+  async generateRule(title: string): Promise<Rule> {
+    const res = await axios.post(`${API_BASE}/rules/generate`, { title });
     return res.data;
   },
 
   // Lesson Generation
   async generateLesson(dto: {
-    ruleTitle: string;
-    wordsCount?: number;
+    ruleId: string;
     isReview?: boolean;
+    wordsCount?: number;
   }): Promise<Lesson> {
     const res = await axios.post(`${API_BASE}/lessons/generate`, dto);
     return res.data;
   },
 
-  // Exercise Submission with Text or Handwritten Images
-  async submitLesson(
+  // Attempt Lifecycle & Submission
+  async startOrResumeAttempt(lessonId: string): Promise<LessonAttempt> {
+    const res = await axios.post(`${API_BASE}/lessons/${lessonId}/attempts`);
+    return res.data;
+  },
+
+  async submitAttempt(
     lessonId: string,
+    attemptNumber: number,
     payload: { exercises: ExerciseSubmissionPayload[] },
     imageFiles?: File[] | null,
   ): Promise<Lesson> {
@@ -85,9 +88,23 @@ export const api = {
       });
     }
 
-    const res = await axios.post(`${API_BASE}/lessons/${lessonId}/submit`, formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
-    });
+    const res = await axios.post(
+      `${API_BASE}/lessons/${lessonId}/attempts/${attemptNumber}/submit`,
+      formData,
+      {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      },
+    );
+    return res.data;
+  },
+
+  async deleteAttempt(
+    lessonId: string,
+    attemptNumber: number,
+  ): Promise<{ deletedLesson: boolean; deletedAttemptNumber: number; lessonId: string }> {
+    const res = await axios.delete(
+      `${API_BASE}/lessons/${lessonId}/attempts/${attemptNumber}`,
+    );
     return res.data;
   },
 
@@ -102,8 +119,10 @@ export const api = {
     return res.data;
   },
 
-  async deleteLesson(id: string): Promise<void> {
-    await axios.delete(`${API_BASE}/lessons/${id}`);
+  async deleteLesson(id: string, deleteAssociatedWords = false): Promise<void> {
+    await axios.delete(`${API_BASE}/lessons/${id}`, {
+      params: deleteAssociatedWords ? { deleteAssociatedWords: true } : undefined,
+    });
   },
 
   // Vocabulary Bank
@@ -151,8 +170,23 @@ export const api = {
     return res.data;
   },
 
-  async deleteRule(id: string): Promise<void> {
-    await axios.delete(`${API_BASE}/rules/${id}`);
+  async deleteRule(
+    id: string,
+    options?: {
+      deleteAssociatedLessons?: boolean;
+      deleteAssociatedWords?: boolean;
+    },
+  ): Promise<void> {
+    const params: Record<string, boolean> = {};
+    if (options?.deleteAssociatedLessons) {
+      params.deleteAssociatedLessons = true;
+    }
+    if (options?.deleteAssociatedWords) {
+      params.deleteAssociatedWords = true;
+    }
+    await axios.delete(`${API_BASE}/rules/${id}`, {
+      params: Object.keys(params).length > 0 ? params : undefined,
+    });
   },
 
   // Settings
@@ -171,12 +205,12 @@ export const api = {
     return res.data;
   },
 
-  async importData(data: any): Promise<void> {
+  async importData(data: unknown): Promise<void> {
     const res = await axios.post(`${API_BASE}/settings/import`, data);
     return res.data;
   },
 
-  async exportData(include: { settings?: boolean; words?: boolean; rules?: boolean; lessons?: boolean }): Promise<any> {
+  async exportData(include: { settings?: boolean; words?: boolean; rules?: boolean; lessons?: boolean }): Promise<unknown> {
     const params = new URLSearchParams();
     if (include.settings) params.set('settings', 'true');
     if (include.words) params.set('words', 'true');
