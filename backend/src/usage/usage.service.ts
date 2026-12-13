@@ -8,7 +8,7 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { createHmac } from 'crypto';
-import { User } from '../generated/prisma/client';
+import { Prisma, User } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import {
   ActionType,
@@ -51,7 +51,10 @@ export class UsageService implements OnModuleInit {
     return createHmac('sha256', secret).update(googleId).digest('hex');
   }
 
-  private async getUserContext(userIdOrUser: string | User): Promise<{
+  private async getUserContext(
+    userIdOrUser: string | User,
+    tx?: Prisma.TransactionClient,
+  ): Promise<{
     userHash: string;
     plan: Plan;
     isCustom: boolean;
@@ -64,7 +67,8 @@ export class UsageService implements OnModuleInit {
       };
     }
 
-    const user = await this.prisma.user.findUnique({
+    const client = tx ?? this.prisma;
+    const user = await client.user.findUnique({
       where: { id: userIdOrUser },
       select: { plan: true, isCustom: true, googleId: true },
     });
@@ -109,11 +113,16 @@ export class UsageService implements OnModuleInit {
     }
   }
 
-  async incrementUsage(userIdOrUser: string | User, actionType: ActionType): Promise<void> {
-    const { userHash } = await this.getUserContext(userIdOrUser);
+  async incrementUsage(
+    userIdOrUser: string | User,
+    actionType: ActionType,
+    tx?: Prisma.TransactionClient,
+  ): Promise<void> {
+    const { userHash } = await this.getUserContext(userIdOrUser, tx);
     const todayDate = this.getTodayUtcDate();
+    const client = tx ?? this.prisma;
 
-    await this.prisma.usageRecord.upsert({
+    await client.usageRecord.upsert({
       where: {
         userHash_actionType_date: {
           userHash,
