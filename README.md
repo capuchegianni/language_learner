@@ -8,12 +8,24 @@ Configured for **Korean from English** by default, it supports **26 selectable l
 
 ## Key Features
 
-- **Personalized Daily Lessons**: Get AI-proposed grammar rules tailored to what you already know, plus spaced-repetition reviews of past rules, with customizable new vocabulary counts.
-- **Interactive Practice**: Learn new words, grammar explanations, and multi-step exercises directly in the app.
+- **Personalized Daily Lessons**: Get AI-proposed grammar rules tailored to what you already know, generate structured rules + new vocabulary (`wordsCount`), and complete 3-stage exercises.
+- **Rule Review & Multi-Attempt Lesson Retries**: Generate fresh practice lessons on any already-learned rule using known vocabulary without adding new words, or retry any existing lesson multiple times while keeping full history and receiving progress-aware comparative AI feedback.
+- **Interactive Practice**: Learn new words, grammar explanations, and multi-step exercises directly in the app with draft autosave.
 - **Typed & Handwritten Grading**: Submit answers by typing or uploading photos of your handwritten notebook practice for AI-powered transcription, corrections, and scoring.
 - **Vocabulary & Rule Banks**: Automatically build a searchable personal dictionary and grammar reference as you complete lessons, with notes and cached neural audio pronunciation across all 26 languages.
 - **Flexible AI Setup**: Use built-in managed AI plans or connect your own OpenAI-compatible provider (OpenAI, Gemini, Groq, Ollama, etc.) in Settings.
 - **Themes & Data Portability**: Switch between light and dark editorial reading themes, and export, import, or reset your learning data anytime.
+
+---
+
+## Architecture Highlights
+
+- **Content vs. Attempts Data Model (`backend/prisma/schema.prisma`)**: `Lesson` and `LessonExercise` hold immutable prompt definitions, while `LessonAttempt` and `ExerciseAttempt` store each attempt's submission, OCR text, score, feedback, and structured corrections (with at most one open `GENERATED`/`SUBMITTED` attempt per lesson).
+- **Modular AI Prompts (`backend/src/ai/`)**: `AiPromptService` composes modular prompt builders under `backend/src/ai/prompts/` (`shared/`, `rules/`, `lessons/`, `grading/`), backing `AiService` methods `proposeRules`, `generateRule`, `generateInitialLesson`, `generateRuleReviewLesson`, and `gradeSubmission`.
+- **Separated Rule & Lesson APIs**:
+  - `RulesModule` (`backend/src/rules/`): `GET /api/rules/proposals`, `POST /api/rules/proposals/replace`, and `POST /api/rules/generate` (`RuleProposalsService`, `RuleGeneratorService`).
+  - `LessonsModule` (`backend/src/lessons/`): `POST /api/lessons/generate` (`{ ruleId, isReview?, wordsCount? }`), `POST /api/lessons/:id/attempts`, `POST /api/lessons/:id/attempts/:attemptNumber/submit`, `DELETE /api/lessons/:id/attempts/:attemptNumber` (`LessonAttemptsService`, `LessonGradingService`).
+- **Frontend Lesson & Attempt Flow (`frontend/src/`)**: `/lessons/new` (`NewLesson`), `/lessons/:id/attempts/:attemptNumber` (`AttemptWorkspace`), and `/lessons/:id/attempts/:attemptNumber/result` (`AttemptResult`), sharing components under `src/components/Lesson/` and `GenerateRuleLessonModal`.
 
 ---
 
