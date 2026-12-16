@@ -10,7 +10,14 @@ export interface RuleExplanationProps {
 }
 
 export const RuleExplanation: React.FC<RuleExplanationProps> = ({ lessonContent, className = '' }) => {
-  if (!lessonContent.rule) return null;
+  if (
+    !lessonContent.rule ||
+    (!lessonContent.rule.explanation &&
+      (!lessonContent.rule.examples || lessonContent.rule.examples.length === 0) &&
+      !lessonContent.rule.exceptions)
+  ) {
+    return null;
+  }
 
   const hasExamples = Boolean(lessonContent.rule.examples && lessonContent.rule.examples.length > 0);
 

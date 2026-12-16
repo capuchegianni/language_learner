@@ -213,7 +213,7 @@ export function useAttemptWorkspace(
 
         setLesson(fetchedLesson);
         setAttempt(targetAttempt);
-        setLessonContent(parseLessonContent(fetchedLesson));
+        setLessonContent(parseLessonContent(fetchedLesson, targetAttempt));
         setHydratedKey(key);
       } catch (err) {
         if (!isCancelled) {

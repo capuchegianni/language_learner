@@ -110,10 +110,10 @@ export const AttemptResult: React.FC = () => {
           </div>
           <p className="attempt-result-meta">
             Completed on {completedDate}
-            {lesson.wordsCount > 0 && (
+            {attempt.wordsCount > 0 && (
               <>
-                {' '}• {lesson.wordsCount}{' '}
-                {lesson.wordsCount === 1 ? 'Target Word' : 'Target Words'}
+                {' '}• {attempt.wordsCount}{' '}
+                {attempt.wordsCount === 1 ? 'Target Word' : 'Target Words'}
               </>
             )}
           </p>

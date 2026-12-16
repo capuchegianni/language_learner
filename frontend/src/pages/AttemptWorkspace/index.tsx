@@ -117,10 +117,10 @@ export const AttemptWorkspace: React.FC = () => {
           </div>
           <p className="attempt-workspace-meta">
             Started on {new Date(attempt.createdAt).toLocaleDateString()}
-            {lesson.wordsCount > 0 && (
+            {attempt.wordsCount > 0 && (
               <>
-                {' '}• {lesson.wordsCount}{' '}
-                {lesson.wordsCount === 1 ? 'Target Word' : 'Target Words'}
+                {' '}• {attempt.wordsCount}{' '}
+                {attempt.wordsCount === 1 ? 'Target Word' : 'Target Words'}
               </>
             )}
           </p>

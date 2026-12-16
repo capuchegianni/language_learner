@@ -107,7 +107,7 @@ export function useAttemptResult(
     };
   }, [lessonId, parsedAttemptNumber, isValidAttemptNumber, navigate]);
 
-  const lessonContent = lesson ? parseLessonContent(lesson) : null;
+  const lessonContent = lesson ? parseLessonContent(lesson, attempt) : null;
   const aiFeedback = lesson && attempt ? parseAiFeedback(lesson, attempt) : null;
   const userSubmission =
     lesson && attempt ? parseUserSubmission(lesson, attempt) : null;
