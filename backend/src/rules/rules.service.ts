@@ -68,14 +68,83 @@ export class RulesService {
     });
   }
 
-  async deleteRule(userId: string, id: string) {
-    const existing = await this.prisma.rule.findFirst({
-      where: { id, userId },
-    });
-    if (!existing) {
-      throw new NotFoundException(`Rule with ID '${id}' not found`);
-    }
+  async deleteRule(
+    userId: string,
+    id: string,
+    options?: {
+      deleteAssociatedLessons?: boolean;
+      deleteAssociatedWords?: boolean;
+    },
+  ) {
+    const deleteAssociatedLessons = options?.deleteAssociatedLessons ?? false;
+    const deleteAssociatedWords = options?.deleteAssociatedWords ?? false;
 
-    return this.prisma.rule.delete({ where: { id } });
+    return this.prisma.$transaction(async (tx) => {
+      const existing = await tx.rule.findFirst({
+        where: { id, userId },
+      });
+      if (!existing) {
+        throw new NotFoundException(`Rule with ID '${id}' not found`);
+      }
+
+      if (deleteAssociatedLessons || deleteAssociatedWords) {
+        const associatedLessons = await tx.lesson.findMany({
+          where: { ruleId: id, userId },
+          select: { id: true },
+        });
+        const lessonIds = associatedLessons.map((l) => l.id);
+
+        if (lessonIds.length > 0) {
+          const associatedWordIds = deleteAssociatedWords
+            ? Array.from(
+                new Set(
+                  (
+                    await tx.lessonAttemptWord.findMany({
+                      where: { lessonAttempt: { lessonId: { in: lessonIds } } },
+                      select: { wordId: true },
+                    })
+                  ).map((law) => law.wordId),
+                ),
+              )
+            : [];
+
+          if (deleteAssociatedLessons) {
+            await tx.lessonAttemptWord.deleteMany({
+              where: { lessonAttempt: { lessonId: { in: lessonIds } } },
+            });
+            await tx.exerciseAttempt.deleteMany({
+              where: { lessonAttempt: { lessonId: { in: lessonIds } } },
+            });
+            await tx.lessonAttempt.deleteMany({
+              where: { lessonId: { in: lessonIds } },
+            });
+            await tx.lessonExercise.deleteMany({
+              where: { lessonId: { in: lessonIds } },
+            });
+            await tx.lesson.deleteMany({
+              where: { id: { in: lessonIds }, userId },
+            });
+          }
+
+          if (deleteAssociatedWords && associatedWordIds.length > 0) {
+            await tx.word.deleteMany({
+              where: {
+                id: { in: associatedWordIds },
+                userId,
+                lessonAttempts: {
+                  none: {
+                    lessonAttempt: {
+                      lessonId: { notIn: lessonIds },
+                    },
+                  },
+                },
+              },
+            });
+          }
+        }
+      }
+
+      return tx.rule.delete({ where: { id } });
+    });
   }
 }

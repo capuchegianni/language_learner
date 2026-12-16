@@ -11,7 +11,24 @@ export interface UseLessonHistoryReturn {
   setSearch: (search: string) => void;
   filterStatus: string;
   setFilterStatus: (status: string) => void;
-  deleteLesson: (id: string) => Promise<void>;
+  deleteLesson: (
+    id: string,
+    deleteAssociatedWords?: boolean,
+    deleteAssociatedRule?: boolean,
+  ) => Promise<void>;
+  deleteAttempt: (lessonId: string, attemptNumber: number) => Promise<void>;
+}
+
+function clearLessonDraftKeys(lessonId: string) {
+  const prefix = `lesson_attempt_answers_${lessonId}_`;
+  const keysToRemove: string[] = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i);
+    if (key && key.startsWith(prefix)) {
+      keysToRemove.push(key);
+    }
+  }
+  keysToRemove.forEach((k) => localStorage.removeItem(k));
 }
 
 export function useLessonHistory(): UseLessonHistoryReturn {
@@ -46,16 +63,36 @@ export function useLessonHistory(): UseLessonHistoryReturn {
   }, []);
 
   useEffect(() => {
-    loadLessons(search, filterStatus);
+    void loadLessons(search, filterStatus);
   }, [search, filterStatus, loadLessons]);
 
   const deleteLesson = useCallback(
-    async (id: string) => {
+    async (
+      id: string,
+      deleteAssociatedWords = false,
+      deleteAssociatedRule = false,
+    ) => {
       try {
-        await api.deleteLesson(id);
+        await api.deleteLesson(id, deleteAssociatedWords, deleteAssociatedRule);
+        clearLessonDraftKeys(id);
         await loadLessons(search, filterStatus);
       } catch (err) {
         console.error('Failed to delete lesson', err);
+      }
+    },
+    [search, filterStatus, loadLessons],
+  );
+
+  const deleteAttempt = useCallback(
+    async (lessonId: string, attemptNumber: number) => {
+      try {
+        await api.deleteAttempt(lessonId, attemptNumber);
+        localStorage.removeItem(
+          `lesson_attempt_answers_${lessonId}_${attemptNumber}`,
+        );
+        await loadLessons(search, filterStatus);
+      } catch (err) {
+        console.error('Failed to delete attempt', err);
       }
     },
     [search, filterStatus, loadLessons],
@@ -68,7 +105,11 @@ export function useLessonHistory(): UseLessonHistoryReturn {
       const matchesSearch = !q || title.includes(q);
       const matchesStatus =
         !filterStatus ||
-        lesson.status?.toUpperCase() === filterStatus.toUpperCase();
+        Boolean(
+          lesson.attempts?.some(
+            (a) => a.status.toUpperCase() === filterStatus.toUpperCase(),
+          ),
+        );
       return matchesSearch && matchesStatus;
     });
   }, [lessons, search, filterStatus]);
@@ -82,5 +123,6 @@ export function useLessonHistory(): UseLessonHistoryReturn {
     filterStatus,
     setFilterStatus,
     deleteLesson,
+    deleteAttempt,
   };
 }

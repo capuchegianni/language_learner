@@ -61,7 +61,7 @@ model Word {
   userId String
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  lessons LessonWord[]
+  lessonAttempts LessonAttemptWord[]
 
   @@unique([userId, targetLanguage])
   @@index([userId])
@@ -86,30 +86,22 @@ model Rule {
 }
 
 model Lesson {
-  id                 String       @id @default(uuid())
-  title              String?
-  date               DateTime     @default(now())
-  ruleId             String?
-  rule               Rule?        @relation(fields: [ruleId], references: [id], onDelete: SetNull)
-  isReview           Boolean      @default(false)
-  wordsCount         Int          @default(5)
+  id        String   @id @default(uuid())
+  title     String?
+  date      DateTime @default(now())
+  ruleId    String?
+  rule      Rule?    @relation(fields: [ruleId], references: [id], onDelete: SetNull)
+  isReview  Boolean  @default(false)
+  rawPrompt String?
 
-  status             LessonStatus @default(GENERATED)
-  submissionImage    String?
-  rawPrompt          String?
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  overallScore       Int?
-  generalFeedback    String?
-  handwrittenOcrText String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-  userId             String
-  user               User         @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  createdAt          DateTime     @default(now())
-  updatedAt          DateTime     @updatedAt
-
-  words              LessonWord[]
-  exercises          LessonExercise[]
+  exercises LessonExercise[]
+  attempts  LessonAttempt[]
 
   @@index([ruleId])
   @@index([userId])
@@ -121,31 +113,72 @@ model LessonExercise {
   lesson         Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
   exerciseNumber Int
 
-  instruction    String
-  content        Json     // Structured definition: targetWords, sentences, conjugation matrix, etc.
+  instruction String
+  content     Json // Prompt-only: targetWords, sampleWords, type, subjectPronouns, sentencesToTranslate, textToTranslate
 
-  userSubmission Json?    // Polymorphic submission data: UserSubmission
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-  score          Int?
-  feedback       String?
-  corrections    Json?    // Array of correction strings: string[]
-
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  exerciseAttempts ExerciseAttempt[]
 
   @@unique([lessonId, exerciseNumber])
   @@index([lessonId])
 }
 
-model LessonWord {
-  lessonId String
-  wordId   String
-  lesson   Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
-  word     Word   @relation(fields: [wordId], references: [id], onDelete: Cascade)
+model LessonAttempt {
+  id                 String       @id @default(uuid())
+  lessonId           String
+  lesson             Lesson       @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  attemptNumber      Int          @default(1)
+  status             LessonStatus @default(GENERATED)
+  wordsCount         Int          @default(0)
+  submissionImage    String?
+  overallScore       Int?
+  generalFeedback    String?
+  handwrittenOcrText String?
+  completedAt        DateTime?
 
-  @@id([lessonId, wordId])
-  @@index([wordId])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  words            LessonAttemptWord[]
+  exerciseAttempts ExerciseAttempt[]
+
+  @@unique([lessonId, attemptNumber])
   @@index([lessonId])
+  @@index([status])
+}
+
+model ExerciseAttempt {
+  id               String         @id @default(uuid())
+  lessonAttemptId  String
+  lessonAttempt    LessonAttempt  @relation(fields: [lessonAttemptId], references: [id], onDelete: Cascade)
+  lessonExerciseId String
+  lessonExercise   LessonExercise @relation(fields: [lessonExerciseId], references: [id], onDelete: Cascade)
+  exerciseNumber   Int
+
+  userSubmission Json? // UserSubmission union
+  score          Int?
+  feedback       String?
+  corrections    Json? // StructuredCorrection[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([lessonAttemptId, exerciseNumber])
+  @@index([lessonAttemptId])
+  @@index([lessonExerciseId])
+}
+
+model LessonAttemptWord {
+  lessonAttemptId String
+  wordId          String
+  lessonAttempt   LessonAttempt @relation(fields: [lessonAttemptId], references: [id], onDelete: Cascade)
+  word            Word          @relation(fields: [wordId], references: [id], onDelete: Cascade)
+
+  @@id([lessonAttemptId, wordId])
+  @@index([wordId])
+  @@index([lessonAttemptId])
 }
 
 model Setting {
@@ -167,7 +200,6 @@ model LessonProposal {
   explanation    String
   category       String?
   difficulty     String?
-  isReview       Boolean  @default(false)
   targetLanguage String?
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt

@@ -84,6 +84,12 @@ export interface ProposedRule {
   difficulty: 'Beginner' | 'Intermediate' | 'Advanced';
 }
 
+export interface RuleProposalsResponse {
+  proposedNewRules: ProposedRule[];
+  totalKnownWords: number;
+  totalKnownRules: number;
+}
+
 export interface LessonContent {
   rule: {
     title: string;
@@ -152,18 +158,46 @@ export interface GradingResult {
   exercise3: ExerciseGrading;
 }
 
+export type LessonStatus = 'GENERATED' | 'SUBMITTED' | 'GRADED';
+
 export interface LessonExercise {
   id: string;
   lessonId: string;
   exerciseNumber: number;
   instruction: string;
-  content: any;
-  userSubmission?: any;
-  score?: number | null;
-  feedback?: string | null;
-  corrections?: StructuredCorrection[] | string[] | any;
+  content: Record<string, unknown> | string;
   createdAt?: string;
   updatedAt?: string;
+}
+
+export interface ExerciseAttempt {
+  id: string;
+  lessonAttemptId: string;
+  lessonExerciseId: string;
+  exerciseNumber: number;
+  userSubmission?: UserSubmission | Record<string, unknown> | string | null;
+  score?: number | null;
+  feedback?: string | null;
+  corrections?: StructuredCorrection[] | string[] | string | null;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface LessonAttempt {
+  id: string;
+  lessonId: string;
+  attemptNumber: number;
+  status: LessonStatus;
+  wordsCount: number;
+  submissionImage?: string | null;
+  overallScore?: number | null;
+  generalFeedback?: string | null;
+  handwrittenOcrText?: string | null;
+  completedAt?: string | null;
+  createdAt: string;
+  updatedAt: string;
+  words?: Array<{ word: Word }>;
+  exerciseAttempts?: ExerciseAttempt[];
 }
 
 export interface Lesson {
@@ -173,14 +207,9 @@ export interface Lesson {
   ruleId?: string;
   rule?: Rule;
   isReview: boolean;
-  wordsCount: number;
   exercises?: LessonExercise[]; // Structured relational exercises
-  status: 'GENERATED' | 'SUBMITTED' | 'GRADED';
-  overallScore?: number;
-  generalFeedback?: string;
-  handwrittenOcrText?: string;
+  attempts?: LessonAttempt[];
   createdAt: string;
-  words?: Array<{ word: Word }>;
 }
 
 export interface DashboardStats {

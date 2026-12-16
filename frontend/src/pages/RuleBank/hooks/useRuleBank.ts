@@ -16,7 +16,13 @@ export interface UseRuleBankReturn {
   openEditModal: (rule: Rule) => void;
   closeModal: () => void;
   saveRule: (e: React.SubmitEvent) => Promise<void>;
-  deleteRule: (id: string) => Promise<void>;
+  deleteRule: (
+    id: string,
+    options?: {
+      deleteAssociatedLessons?: boolean;
+      deleteAssociatedWords?: boolean;
+    },
+  ) => Promise<void>;
 }
 
 export function useRuleBank(): UseRuleBankReturn {
@@ -126,9 +132,15 @@ export function useRuleBank(): UseRuleBankReturn {
   );
 
   const deleteRule = useCallback(
-    async (id: string) => {
+    async (
+      id: string,
+      options?: {
+        deleteAssociatedLessons?: boolean;
+        deleteAssociatedWords?: boolean;
+      },
+    ) => {
       try {
-        await api.deleteRule(id);
+        await api.deleteRule(id, options);
         await loadRules(searchQuery);
       } catch (err) {
         console.error('Failed to delete rule', err);

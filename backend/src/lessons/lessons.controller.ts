@@ -4,6 +4,7 @@ import {
   Delete,
   Get,
   Param,
+  ParseIntPipe,
   Post,
   Query,
   Req,
@@ -19,10 +20,9 @@ import { AuthenticatedGuard } from '../auth/authenticated.guard';
 import { AiAccessGuard } from '../moderation/guards/ai-access.guard';
 import { AuthenticatedRequest } from '../types/request';
 import {
+  DeleteLessonQueryDto,
   GenerateLessonDto,
   LessonQueryDto,
-  ReplaceProposalDto,
-  RuleProposalQueryDto,
   SubmitLessonDto,
 } from './dto/lesson.dto';
 
@@ -46,27 +46,6 @@ export class LessonsController {
     return this.lessonsService.getDashboardStats(userId);
   }
 
-  @Get('propose-rules')
-  @UseGuards(AiAccessGuard)
-  async getRuleProposals(
-    @Req() req: AuthenticatedRequest,
-    @Query() query: RuleProposalQueryDto,
-  ) {
-    const userId = req.user.id;
-    const forceRefresh = query.refresh === 'true';
-    return this.lessonsService.getRuleProposals(userId, { forceRefresh });
-  }
-
-  @Post('propose-rules/replace')
-  @UseGuards(AiAccessGuard)
-  async replaceProposal(
-    @Req() req: AuthenticatedRequest,
-    @Body() dto: ReplaceProposalDto,
-  ) {
-    const userId = req.user.id;
-    return this.lessonsService.replaceProposal(userId, dto.index ?? 0);
-  }
-
   @Post('generate')
   @UseGuards(AiAccessGuard)
   async generateLesson(
@@ -77,23 +56,43 @@ export class LessonsController {
     return this.lessonsService.generateLesson(userId, dto);
   }
 
-  @Post(':id/submit')
+  @Post(':id/attempts/:attemptNumber/submit')
   @UseGuards(AiAccessGuard)
   @UseInterceptors(
     FilesInterceptor('images', 3, {
       storage: uploadStorage,
-      limits: { fileSize: 5 * 1024 * 1024 }, // 5MB limit
+      limits: { fileSize: 5 * 1024 * 1024 },
     }),
   )
-  async submitLesson(
+  async submitAttempt(
     @Req() req: AuthenticatedRequest,
     @Param('id') id: string,
+    @Param('attemptNumber', ParseIntPipe) attemptNumber: number,
     @Body() dto: SubmitLessonDto,
     @UploadedFiles() files?: Array<Express.Multer.File>,
   ) {
     const user = req.user;
     const imagePaths = files && files.length > 0 ? files.map((f) => f.path) : undefined;
-    return this.lessonsService.submitLesson(user, id, dto, imagePaths);
+    return this.lessonsService.submitAttempt(user, id, attemptNumber, dto, imagePaths);
+  }
+
+  @Post(':id/attempts')
+  async startOrResumeAttempt(
+    @Req() req: AuthenticatedRequest,
+    @Param('id') id: string,
+  ) {
+    const userId = req.user.id;
+    return this.lessonsService.startOrResumeAttempt(userId, id);
+  }
+
+  @Delete(':id/attempts/:attemptNumber')
+  async deleteAttempt(
+    @Req() req: AuthenticatedRequest,
+    @Param('id') id: string,
+    @Param('attemptNumber', ParseIntPipe) attemptNumber: number,
+  ) {
+    const userId = req.user.id;
+    return this.lessonsService.deleteAttempt(userId, id, attemptNumber);
   }
 
   @Get()
@@ -112,8 +111,17 @@ export class LessonsController {
   }
 
   @Delete(':id')
-  async deleteLesson(@Req() req: AuthenticatedRequest, @Param('id') id: string) {
+  async deleteLesson(
+    @Req() req: AuthenticatedRequest,
+    @Param('id') id: string,
+    @Query() query: DeleteLessonQueryDto,
+  ) {
     const userId = req.user.id;
-    return this.lessonsService.deleteLesson(userId, id);
+    return this.lessonsService.deleteLesson(
+      userId,
+      id,
+      query.deleteAssociatedWords ?? false,
+      query.deleteAssociatedRule ?? false,
+    );
   }
 }

@@ -56,7 +56,9 @@ export const ModelName = {
   Rule: 'Rule',
   Lesson: 'Lesson',
   LessonExercise: 'LessonExercise',
-  LessonWord: 'LessonWord',
+  LessonAttempt: 'LessonAttempt',
+  ExerciseAttempt: 'ExerciseAttempt',
+  LessonAttemptWord: 'LessonAttemptWord',
   Setting: 'Setting',
   LessonProposal: 'LessonProposal',
   UsageRecord: 'UsageRecord',
@@ -128,13 +130,7 @@ export const LessonScalarFieldEnum = {
   date: 'date',
   ruleId: 'ruleId',
   isReview: 'isReview',
-  wordsCount: 'wordsCount',
-  status: 'status',
-  submissionImage: 'submissionImage',
   rawPrompt: 'rawPrompt',
-  overallScore: 'overallScore',
-  generalFeedback: 'generalFeedback',
-  handwrittenOcrText: 'handwrittenOcrText',
   userId: 'userId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -149,6 +145,36 @@ export const LessonExerciseScalarFieldEnum = {
   exerciseNumber: 'exerciseNumber',
   instruction: 'instruction',
   content: 'content',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type LessonExerciseScalarFieldEnum = (typeof LessonExerciseScalarFieldEnum)[keyof typeof LessonExerciseScalarFieldEnum]
+
+
+export const LessonAttemptScalarFieldEnum = {
+  id: 'id',
+  lessonId: 'lessonId',
+  attemptNumber: 'attemptNumber',
+  status: 'status',
+  wordsCount: 'wordsCount',
+  submissionImage: 'submissionImage',
+  overallScore: 'overallScore',
+  generalFeedback: 'generalFeedback',
+  handwrittenOcrText: 'handwrittenOcrText',
+  completedAt: 'completedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type LessonAttemptScalarFieldEnum = (typeof LessonAttemptScalarFieldEnum)[keyof typeof LessonAttemptScalarFieldEnum]
+
+
+export const ExerciseAttemptScalarFieldEnum = {
+  id: 'id',
+  lessonAttemptId: 'lessonAttemptId',
+  lessonExerciseId: 'lessonExerciseId',
+  exerciseNumber: 'exerciseNumber',
   userSubmission: 'userSubmission',
   score: 'score',
   feedback: 'feedback',
@@ -157,15 +183,15 @@ export const LessonExerciseScalarFieldEnum = {
   updatedAt: 'updatedAt'
 } as const
 
-export type LessonExerciseScalarFieldEnum = (typeof LessonExerciseScalarFieldEnum)[keyof typeof LessonExerciseScalarFieldEnum]
+export type ExerciseAttemptScalarFieldEnum = (typeof ExerciseAttemptScalarFieldEnum)[keyof typeof ExerciseAttemptScalarFieldEnum]
 
 
-export const LessonWordScalarFieldEnum = {
-  lessonId: 'lessonId',
+export const LessonAttemptWordScalarFieldEnum = {
+  lessonAttemptId: 'lessonAttemptId',
   wordId: 'wordId'
 } as const
 
-export type LessonWordScalarFieldEnum = (typeof LessonWordScalarFieldEnum)[keyof typeof LessonWordScalarFieldEnum]
+export type LessonAttemptWordScalarFieldEnum = (typeof LessonAttemptWordScalarFieldEnum)[keyof typeof LessonAttemptWordScalarFieldEnum]
 
 
 export const SettingScalarFieldEnum = {
@@ -185,7 +211,6 @@ export const LessonProposalScalarFieldEnum = {
   explanation: 'explanation',
   category: 'category',
   difficulty: 'difficulty',
-  isReview: 'isReview',
   targetLanguage: 'targetLanguage',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',

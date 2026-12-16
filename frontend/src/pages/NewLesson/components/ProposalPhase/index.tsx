@@ -8,21 +8,20 @@ import {
 } from '../../../../components/icons';
 import { useLanguages } from '../../../../contexts/LanguageContext';
 import { Pill, Select, IconButton, LoadingSpinner, Card, Button, Input, Modal } from '../../../../components';
+import type { GeneratingStep } from '../../hooks/useNewLessonState';
 import './ProposalPhase.css';
 
 export interface ProposalPhaseProps {
   proposals: ProposedRule[];
-  reviewRule: { id: string; title: string; explanation: string } | null;
   selectedRuleTitle: string;
-  isReviewSelection: boolean;
   wordsCount: number;
   setWordsCount: (count: number) => void;
   loadingProposals: boolean;
   replacingIndex: number | null;
-  onSelectRule: (title: string, isReview: boolean) => void;
+  onSelectRule: (title: string) => void;
   onReplaceProposal: (indexToReplace: number, e: React.MouseEvent) => void;
   onGenerateLesson: () => void;
-  generatingLesson: boolean;
+  generatingStep: GeneratingStep;
   fetchProposals: (forceRefresh: boolean) => void;
   usageInfo?: UsageInfo | null;
   className?: string;
@@ -30,9 +29,7 @@ export interface ProposalPhaseProps {
 
 export const ProposalPhase: React.FC<ProposalPhaseProps> = ({
   proposals,
-  reviewRule,
   selectedRuleTitle,
-  isReviewSelection,
   wordsCount,
   setWordsCount,
   loadingProposals,
@@ -40,7 +37,7 @@ export const ProposalPhase: React.FC<ProposalPhaseProps> = ({
   onSelectRule,
   onReplaceProposal,
   onGenerateLesson,
-  generatingLesson,
+  generatingStep,
   fetchProposals,
   usageInfo,
   className = '',
@@ -52,6 +49,7 @@ export const ProposalPhase: React.FC<ProposalPhaseProps> = ({
     { type: 'all' } | { type: 'single'; index: number; title: string } | null
   >(null);
 
+  const generatingLesson = generatingStep !== 'idle';
   const isCustomPlan = usageInfo?.isCustom ?? false;
   const proposalUsage = usageInfo?.usage.RULE_PROPOSAL;
   const lessonGenUsage = usageInfo?.usage.LESSON_GENERATION;
@@ -73,12 +71,12 @@ export const ProposalPhase: React.FC<ProposalPhaseProps> = ({
 
   const isCustomSelected =
     selectedRuleTitle !== '' &&
-    !proposals.find((p) => p.title === selectedRuleTitle) &&
-    (!reviewRule || reviewRule.title !== selectedRuleTitle);
+    !proposals.find((p) => p.title === selectedRuleTitle);
 
   const trimmedCustomRule = customRule.trim();
   const hasLettersOrNumbers = /[\p{L}\p{N}]/u.test(trimmedCustomRule);
-  const isCustomRuleValid = trimmedCustomRule.length > 0 && trimmedCustomRule.length <= 150 && hasLettersOrNumbers;
+  const isCustomRuleValid =
+    trimmedCustomRule.length > 0 && trimmedCustomRule.length <= 150 && hasLettersOrNumbers;
   const showCustomRuleWarning = trimmedCustomRule.length > 0 && !hasLettersOrNumbers;
 
   const handleCustomRuleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -86,9 +84,9 @@ export const ProposalPhase: React.FC<ProposalPhaseProps> = ({
     setCustomRule(val);
     const trimmed = val.trim();
     if (trimmed && /[\p{L}\p{N}]/u.test(trimmed)) {
-      onSelectRule(trimmed, false);
+      onSelectRule(trimmed);
     } else if (isCustomSelected) {
-      onSelectRule('', false);
+      onSelectRule('');
     }
   };
 
@@ -96,9 +94,14 @@ export const ProposalPhase: React.FC<ProposalPhaseProps> = ({
     customInputRef.current?.focus();
     const trimmed = customRule.trim();
     if (trimmed && /[\p{L}\p{N}]/u.test(trimmed)) {
-      onSelectRule(trimmed, false);
+      onSelectRule(trimmed);
     }
   };
+
+  const generatingMessage =
+    generatingStep === 'rule'
+      ? 'Generating Rule (1/2)...'
+      : 'Generating Exercises (2/2)...';
 
   return (
     <div id="tutorial-lesson-container" className={`proposal-phase-container ${className}`.trim()}>
@@ -107,7 +110,7 @@ export const ProposalPhase: React.FC<ProposalPhaseProps> = ({
           Select Today's {targetLanguage} Rule
         </h2>
         <p className="proposal-header-subtitle">
-          The AI analyzed your mastered rules and proposed 3 new daily grammar rules, or choose a random revision rule to refresh your knowledge.
+          The AI analyzed your mastered rules and proposed 3 new daily grammar rules, or enter your own custom rule topic below.
         </p>
 
         {/* Word Count Selector */}
@@ -144,7 +147,9 @@ export const ProposalPhase: React.FC<ProposalPhaseProps> = ({
         {isLessonGenLimitReached && (
           <div className="proposal-limit-warning" role="alert">
             <IconHazardAlert size={16} />
-            <span>Daily lesson generation limit reached ({lessonGenUsage?.used}/{lessonGenUsage?.limit}). Resets at midnight UTC.</span>
+            <span>
+              Daily lesson generation limit reached ({lessonGenUsage?.used}/{lessonGenUsage?.limit}). Resets at midnight UTC.
+            </span>
           </div>
         )}
 
@@ -176,12 +181,12 @@ export const ProposalPhase: React.FC<ProposalPhaseProps> = ({
 
             {proposals.length === 0 ? (
               <Card className="proposal-empty-info-card">
-                <p>No AI proposals currently available. Use custom lesson or review mode below.</p>
+                <p>No AI proposals currently available. Enter a custom rule topic below or refresh proposals.</p>
               </Card>
             ) : (
               <div className="proposal-grid">
                 {proposals.map((prop, idx) => {
-                  const isSelected = selectedRuleTitle === prop.title && !isReviewSelection;
+                  const isSelected = selectedRuleTitle === prop.title;
                   const isReplacing = replacingIndex === idx;
 
                   return (
@@ -190,7 +195,7 @@ export const ProposalPhase: React.FC<ProposalPhaseProps> = ({
                       isInteractive
                       className={`proposal-card ${isSelected ? 'selected' : ''} ${isReplacing ? 'replacing' : ''}`}
                       onClick={() => {
-                        if (!isReplacing) onSelectRule(prop.title, false);
+                        if (!isReplacing) onSelectRule(prop.title);
                       }}
                     >
                       {isReplacing ? (
@@ -273,7 +278,7 @@ export const ProposalPhase: React.FC<ProposalPhaseProps> = ({
                   onFocus={() => {
                     const trimmed = customRule.trim();
                     if (trimmed && /[\p{L}\p{N}]/u.test(trimmed)) {
-                      onSelectRule(trimmed, false);
+                      onSelectRule(trimmed);
                     }
                   }}
                   className="custom-rule-input"
@@ -285,7 +290,7 @@ export const ProposalPhase: React.FC<ProposalPhaseProps> = ({
                   e.stopPropagation();
                   const trimmed = customRule.trim();
                   if (trimmed && /[\p{L}\p{N}]/u.test(trimmed)) {
-                    onSelectRule(trimmed, false);
+                    onSelectRule(trimmed);
                   }
                 }}
               >
@@ -299,40 +304,10 @@ export const ProposalPhase: React.FC<ProposalPhaseProps> = ({
               </div>
             )}
           </div>
-
-          {/* Spaced Repetition Review Rule Option
-          {reviewRule && (
-            <div id="tutorial-review-rule" className="proposal-section-group">
-              <h3 className="proposal-section-title">
-                Review a previous lesson
-              </h3>
-              <Card
-                isInteractive
-                className={`review-rule-card ${isReviewSelection ? 'selected' : ''}`}
-                onClick={() => onSelectRule(reviewRule.title, true)}
-              >
-                <div className="review-rule-content">
-                  <div className="review-rule-header">
-                    <Pill variant="warning">Review Mode</Pill>
-                    <h4 className="target-text review-rule-title">{reviewRule.title}</h4>
-                  </div>
-                  <p className="review-rule-explanation">
-                    {reviewRule.explanation.length > 100
-                      ? `${reviewRule.explanation.slice(0, 120)}...`
-                      : reviewRule.explanation}
-                  </p>
-                </div>
-                <div className="review-rule-badge">
-                  {isReviewSelection ? <IconApprovalCheck size={18} /> : <IconLexicon size={18} />}
-                  <span>{isReviewSelection ? 'Selected Review' : 'Select Review'}</span>
-                </div>
-              </Card>
-            </div>
-          )} */}
         </div>
       )}
 
-      {/* Action Button */}
+      {/* Action Buttons */}
       <div className="proposal-action-buttons">
         <Button
           variant="secondary"
@@ -354,7 +329,13 @@ export const ProposalPhase: React.FC<ProposalPhaseProps> = ({
           variant="primary"
           className="proposal-btn"
           id="tutorial-generate-btn"
-          disabled={!selectedRuleTitle || generatingLesson || isLessonGenLimitReached || isRestricted || (isCustomSelected && !isCustomRuleValid)}
+          disabled={
+            !selectedRuleTitle ||
+            generatingLesson ||
+            isLessonGenLimitReached ||
+            isRestricted ||
+            (isCustomSelected && !isCustomRuleValid)
+          }
           onClick={onGenerateLesson}
           icon={!generatingLesson ? <IconNewDispatch size={20} /> : undefined}
         >
@@ -362,7 +343,7 @@ export const ProposalPhase: React.FC<ProposalPhaseProps> = ({
             <LoadingSpinner
               variant="button"
               size={18}
-              message="Generating Lesson..."
+              message={generatingMessage}
             />
           ) : isRestricted ? (
             'AI Access Restricted'

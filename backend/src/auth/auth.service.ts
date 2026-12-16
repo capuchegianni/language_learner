@@ -67,8 +67,10 @@ export class AuthService {
 
   async deleteAccount(userId: string, req: AuthenticatedRequest, res: Response): Promise<void> {
     await this.prisma.$transaction(async (tx) => {
-      await tx.lessonWord.deleteMany({ where: { lesson: { userId } } });
-      await tx.lessonWord.deleteMany({ where: { word: { userId } } });
+      await tx.lessonAttemptWord.deleteMany({
+        where: { lessonAttempt: { lesson: { userId } } },
+      });
+      await tx.lessonAttemptWord.deleteMany({ where: { word: { userId } } });
       await tx.lesson.deleteMany({ where: { userId } });
       await tx.word.deleteMany({ where: { userId } });
       await tx.rule.deleteMany({ where: { userId } });

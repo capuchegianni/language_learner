@@ -3,6 +3,28 @@ export * from './EmptyState';
 export * from './LoadingSpinner';
 export * from './PageHeader';
 export * from './LessonCard';
+export {
+  ExercisePhase,
+  getScorePillVariant,
+  parseConjugationRow,
+  RuleExplanation,
+  WordsLearned,
+  StepIndicator,
+  type ExercisePhaseProps,
+  type RuleExplanationProps,
+  type WordsLearnedProps,
+  type StepIndicatorProps,
+  type LessonPhase,
+  type StepIndicatorMode,
+} from './Lesson';
+export {
+  DeleteLessonModal,
+  type DeleteLessonModalProps,
+} from './DeleteLessonModal';
+export {
+  GenerateRuleLessonModal,
+  type GenerateRuleLessonModalProps,
+} from './GenerateRuleLessonModal';
 export * from './Select';
 export * from './FilterBar';
 export * from './CodeBlock';

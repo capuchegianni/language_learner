@@ -1,0 +1,101 @@
+/* ========================================================= */
+/* Attempt Result Page Styles & Responsive Queries           */
+/* ========================================================= */
+
+.attempt-result-container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+  width: 100%;
+}
+
+.attempt-result-back-btn {
+  align-self: flex-start;
+  width: fit-content;
+}
+
+.attempt-result-header-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: var(--space-xl);
+  gap: var(--space-md);
+  margin: 0;
+  box-sizing: border-box;
+}
+
+.attempt-result-title-group {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+}
+
+.attempt-result-title-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+}
+
+.attempt-result-title {
+  font-family: var(--font-target);
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--text-primary);
+  line-height: var(--line-height-snug);
+  margin: 0;
+}
+
+.attempt-result-meta {
+  font-family: var(--font-body);
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+  margin: 0;
+}
+
+.attempt-result-error-box {
+  background: var(--stamp-red-bg);
+  border: var(--border-width-regular) solid var(--stamp-red);
+  border-left: var(--border-width-heavy) solid var(--stamp-red);
+  box-shadow: var(--shadow-subtle);
+  padding: var(--space-sm) var(--space-md);
+  color: var(--stamp-red);
+  font-family: var(--font-body);
+  font-size: var(--font-size-sm);
+  box-sizing: border-box;
+}
+
+.attempt-result-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-md);
+  flex-wrap: wrap;
+}
+
+.attempt-result-action-btn {
+  white-space: nowrap;
+}
+
+@media (max-width: 650px) {
+  .attempt-result-header-card {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: var(--space-md) var(--space-sm);
+    gap: var(--space-md);
+  }
+
+  .attempt-result-actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-sm);
+  }
+
+  .attempt-result-action-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}

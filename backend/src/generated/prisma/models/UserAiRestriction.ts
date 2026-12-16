@@ -419,10 +419,6 @@ export type EnumBanTypeFieldUpdateOperationsInput = {
   set?: $Enums.BanType
 }
 
-export type NullableDateTimeFieldUpdateOperationsInput = {
-  set?: Date | string | null
-}
-
 
 
 export type UserAiRestrictionSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{

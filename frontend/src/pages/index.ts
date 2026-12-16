@@ -1,5 +1,6 @@
 export * from "./Dashboard";
-export * from "./LessonDetail";
+export * from "./AttemptWorkspace";
+export * from "./AttemptResult";
 export * from "./LessonHistory";
 export * from "./Login";
 export * from "./NewLesson";

@@ -4,8 +4,16 @@ import { IconChronicle, IconNewDispatch, IconTrashShears, IconHazardAlert } from
 import { useLanguages } from '../../contexts/LanguageContext';
 import { useLessonHistory } from './hooks/useLessonHistory';
 import { HistoryFilterBar } from './components/HistoryFilterBar';
-import { PageHeader, LessonCard, LoadingSpinner, EmptyState, Button, Modal } from '../../components';
-import { Lesson } from '../../types';
+import {
+  PageHeader,
+  LessonCard,
+  LoadingSpinner,
+  EmptyState,
+  Button,
+  Modal,
+  DeleteLessonModal,
+} from '../../components';
+import { Lesson, LessonAttempt } from '../../types';
 import './LessonHistory.css';
 
 export const LessonHistory: React.FC = () => {
@@ -20,9 +28,27 @@ export const LessonHistory: React.FC = () => {
     filterStatus,
     setFilterStatus,
     deleteLesson,
+    deleteAttempt,
   } = useLessonHistory();
   const [lessonToDelete, setLessonToDelete] = useState<Lesson | null>(null);
-  const [isDeleting, setIsDeleting] = useState(false);
+  const [attemptToDelete, setAttemptToDelete] = useState<{
+    lesson: Lesson;
+    attempt: LessonAttempt;
+  } | null>(null);
+  const [isDeletingAttempt, setIsDeletingAttempt] = useState(false);
+
+  const openDeleteAttemptModal = (lesson: Lesson, attempt: LessonAttempt) => {
+    setAttemptToDelete({ lesson, attempt });
+  };
+
+  const closeDeleteAttemptModal = () => {
+    setAttemptToDelete(null);
+  };
+
+  const attemptLessonTitle =
+    attemptToDelete?.lesson.rule?.title ||
+    attemptToDelete?.lesson.title ||
+    'Untitled Lesson';
 
   return (
     <div className="history-container">
@@ -74,49 +100,65 @@ export const LessonHistory: React.FC = () => {
                 key={lesson.id}
                 lesson={lesson}
                 onDelete={() => setLessonToDelete(lesson)}
-                showStatusPill={true}
+                onDeleteAttempt={(targetLesson, attempt) =>
+                  openDeleteAttemptModal(targetLesson, attempt)
+                }
+                isExpandable={true}
               />
             ))}
           </div>
         )}
       </div>
 
-      {/* Delete Confirmation Modal */}
+      {/* Delete Lesson Confirmation Modal */}
+      <DeleteLessonModal
+        lesson={lessonToDelete}
+        idPrefix="history"
+        onClose={() => setLessonToDelete(null)}
+        onConfirm={deleteLesson}
+      />
+
+      {/* Delete Attempt Confirmation Modal */}
       <Modal
-        isOpen={lessonToDelete !== null}
-        onClose={() => !isDeleting && setLessonToDelete(null)}
+        isOpen={attemptToDelete !== null}
+        onClose={() => !isDeletingAttempt && closeDeleteAttemptModal()}
         icon={<IconHazardAlert size={20} />}
-        title="Delete Lesson"
+        title="Delete Attempt"
         maxWidth="440px"
         danger
       >
         <p className="modal-prompt-text">
-          Are you sure you want to delete this lesson? This action cannot be undone.
+          Are you sure you want to delete{' '}
+          <strong>Attempt #{attemptToDelete?.attempt.attemptNumber}</strong> of{' '}
+          <strong>{attemptLessonTitle}</strong>? The lesson and its exercises will be kept so you can start a new attempt later.
         </p>
         <div className="modal-actions">
           <Button
             variant="secondary"
-            onClick={() => setLessonToDelete(null)}
-            disabled={isDeleting}
+            onClick={closeDeleteAttemptModal}
+            disabled={isDeletingAttempt}
           >
             Cancel
           </Button>
           <Button
             variant="danger"
-            disabled={isDeleting}
-            icon={isDeleting ? undefined : <IconTrashShears size={16} />}
+            disabled={isDeletingAttempt}
+            icon={isDeletingAttempt ? undefined : <IconTrashShears size={16} />}
             onClick={async () => {
-              if (!lessonToDelete) return;
-              setIsDeleting(true);
+              if (!attemptToDelete) return;
+              setIsDeletingAttempt(true);
               try {
-                await deleteLesson(lessonToDelete.id);
-                setLessonToDelete(null);
+                await deleteAttempt(
+                  attemptToDelete.lesson.id,
+                  attemptToDelete.attempt.attemptNumber,
+                );
+                closeDeleteAttemptModal();
               } finally {
-                setIsDeleting(false);
+                setIsDeletingAttempt(false);
               }
             }}
           >
-            {isDeleting ? 'Deleting...' : 'Delete'}
+            {isDeletingAttempt ? 'Deleting...' : 'Delete Attempt'}
           </Button>
         </div>
       </Modal>

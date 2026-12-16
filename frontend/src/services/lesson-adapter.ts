@@ -1,5 +1,6 @@
 import {
   Lesson,
+  LessonAttempt,
   LessonContent,
   GradingResult,
   StructuredCorrection,
@@ -8,43 +9,112 @@ import {
 
 const LINE_SPLIT_RE = /\r?\n/;
 
-export function parseLessonContent(lesson: Lesson): LessonContent | null {
+function safeParseRecord(raw: unknown): Record<string, unknown> {
+  if (!raw) return {};
+  if (typeof raw === 'string') {
+    try {
+      const parsed: unknown = JSON.parse(raw);
+      return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
+        ? (parsed as Record<string, unknown>)
+        : {};
+    } catch {
+      return {};
+    }
+  }
+  if (typeof raw === 'object' && !Array.isArray(raw)) {
+    return raw as Record<string, unknown>;
+  }
+  return {};
+}
+
+function asStringArray(value: unknown): string[] {
+  return Array.isArray(value) ? value.map((item) => String(item ?? '')) : [];
+}
+
+export function getLatestAttempt(lesson: Lesson): LessonAttempt | null {
+  if (!lesson.attempts || lesson.attempts.length === 0) {
+    return null;
+  }
+  return lesson.attempts.reduce((latest, current) =>
+    current.attemptNumber > latest.attemptNumber ? current : latest,
+  );
+}
+
+export function getOpenAttempt(lesson: Lesson): LessonAttempt | null {
+  if (!lesson.attempts || lesson.attempts.length === 0) {
+    return null;
+  }
+  const openAttempts = lesson.attempts.filter(
+    (a) => a.status === 'GENERATED' || a.status === 'SUBMITTED',
+  );
+  if (openAttempts.length === 0) {
+    return null;
+  }
+  return openAttempts.reduce((latest, current) =>
+    current.attemptNumber > latest.attemptNumber ? current : latest,
+  );
+}
+
+export function getAttemptByNumber(
+  lesson: Lesson,
+  attemptNumber: number,
+): LessonAttempt | null {
+  if (!lesson.attempts || lesson.attempts.length === 0) {
+    return null;
+  }
+  return lesson.attempts.find((a) => a.attemptNumber === attemptNumber) ?? null;
+}
+
+export function getLessonWordsCount(lesson: Lesson): number {
+  if (!lesson.attempts || lesson.attempts.length === 0) {
+    return 0;
+  }
+  return lesson.attempts.reduce((sum, attempt) => {
+    const count =
+      attempt.wordsCount > 0 ? attempt.wordsCount : (attempt.words?.length ?? 0);
+    return sum + count;
+  }, 0);
+}
+
+export function parseLessonContent(
+  lesson: Lesson,
+  attempt?: LessonAttempt | null,
+): LessonContent | null {
   if (lesson.exercises && lesson.exercises.length > 0) {
     const ex1 = lesson.exercises.find((e) => e.exerciseNumber === 1);
     const ex2 = lesson.exercises.find((e) => e.exerciseNumber === 2);
     const ex3 = lesson.exercises.find((e) => e.exerciseNumber === 3);
 
-    const safeParse = (c: any) => {
-      if (!c) return {};
-      if (typeof c === 'string') {
+    const ex1Content = safeParseRecord(ex1?.content);
+    const ex2Content = safeParseRecord(ex2?.content);
+    const ex3Content = safeParseRecord(ex3?.content);
+
+    let parsedRuleExamples: unknown = [];
+    if (lesson.rule?.examples) {
+      if (typeof lesson.rule.examples === 'string') {
         try {
-          return JSON.parse(c);
+          parsedRuleExamples = JSON.parse(lesson.rule.examples);
         } catch {
-          return {};
+          parsedRuleExamples = [];
         }
+      } else {
+        parsedRuleExamples = lesson.rule.examples;
       }
-      return c;
-    };
+    }
 
-    const ex1Content = safeParse(ex1?.content);
-    const ex2Content = safeParse(ex2?.content);
-    const ex3Content = safeParse(ex3?.content);
-
-    const ruleExamples = lesson.rule?.examples
-      ? typeof lesson.rule.examples === 'string'
-        ? JSON.parse(lesson.rule.examples)
-        : lesson.rule.examples
-      : [];
+    const targetAttempt = attempt ?? lesson.attempts?.[0] ?? null;
 
     return {
       rule: {
         title: lesson.rule?.title || lesson.title || '',
         explanation: lesson.rule?.explanation || '',
-        examples: Array.isArray(ruleExamples) ? ruleExamples : [],
+        examples: Array.isArray(parsedRuleExamples)
+          ? (parsedRuleExamples as LessonContent['rule']['examples'])
+          : [],
         exceptions: lesson.rule?.exceptions,
       },
       newWords:
-        lesson.words?.map((w) => ({
+        targetAttempt?.words?.map((w) => ({
           targetLanguage: w.word.targetLanguage,
           nativeLanguage: w.word.nativeLanguage,
           pronunciation: w.word.pronunciation,
@@ -52,18 +122,23 @@ export function parseLessonContent(lesson: Lesson): LessonContent | null {
         })) || [],
       exercise1: {
         instruction: ex1?.instruction || 'Exercise 1',
-        targetWords: ex1Content.targetWords || [],
-        sampleWords: ex1Content.sampleWords || [],
-        type: ex1Content.type,
-        subjectPronouns: ex1Content.subjectPronouns,
+        targetWords: asStringArray(ex1Content.targetWords),
+        sampleWords: asStringArray(ex1Content.sampleWords),
+        type: typeof ex1Content.type === 'string' ? ex1Content.type : undefined,
+        subjectPronouns: Array.isArray(ex1Content.subjectPronouns)
+          ? asStringArray(ex1Content.subjectPronouns)
+          : undefined,
       },
       exercise2: {
         instruction: ex2?.instruction || 'Exercise 2',
-        sentencesToTranslate: ex2Content.sentencesToTranslate || [],
+        sentencesToTranslate: asStringArray(ex2Content.sentencesToTranslate),
       },
       exercise3: {
         instruction: ex3?.instruction || 'Exercise 3',
-        textToTranslate: ex3Content.textToTranslate || '',
+        textToTranslate:
+          typeof ex3Content.textToTranslate === 'string'
+            ? ex3Content.textToTranslate
+            : '',
       },
     };
   }
@@ -211,45 +286,63 @@ export function normalizeExerciseCorrections(rawCorrections: unknown): Normalize
   };
 }
 
-export function parseAiFeedback(lesson: Lesson): GradingResult | null {
-  if (lesson.overallScore !== null && lesson.overallScore !== undefined) {
-    const ex1 = lesson.exercises?.find((e) => e.exerciseNumber === 1);
-    const ex2 = lesson.exercises?.find((e) => e.exerciseNumber === 2);
-    const ex3 = lesson.exercises?.find((e) => e.exerciseNumber === 3);
-
-    const norm1 = normalizeExerciseCorrections(ex1?.corrections);
-    const norm2 = normalizeExerciseCorrections(ex2?.corrections);
-    const norm3 = normalizeExerciseCorrections(ex3?.corrections);
-
-    return {
-      overallScore: lesson.overallScore ?? 0,
-      generalFeedback: lesson.generalFeedback || '',
-      handwrittenOcrText: lesson.handwrittenOcrText,
-      exercise1: {
-        score: ex1?.score ?? 0,
-        corrections: norm1.corrections,
-        feedback: ex1?.feedback || '',
-        hasLegacyCorrections: norm1.hasLegacyCorrections,
-        legacyCorrections: norm1.legacyCorrections,
-      },
-      exercise2: {
-        score: ex2?.score ?? 0,
-        corrections: norm2.corrections,
-        feedback: ex2?.feedback || '',
-        hasLegacyCorrections: norm2.hasLegacyCorrections,
-        legacyCorrections: norm2.legacyCorrections,
-      },
-      exercise3: {
-        score: ex3?.score ?? 0,
-        corrections: norm3.corrections,
-        feedback: ex3?.feedback || '',
-        hasLegacyCorrections: norm3.hasLegacyCorrections,
-        legacyCorrections: norm3.legacyCorrections,
-      },
-    };
+export function parseAiFeedback(
+  lesson: Lesson,
+  attempt?: LessonAttempt | null,
+): GradingResult | null {
+  const targetAttempt = attempt ?? getLatestAttempt(lesson);
+  if (!targetAttempt) {
+    return null;
   }
 
-  return null;
+  if (
+    targetAttempt.status !== 'GRADED' &&
+    (targetAttempt.overallScore === null ||
+      targetAttempt.overallScore === undefined)
+  ) {
+    return null;
+  }
+
+  const ex1 = targetAttempt.exerciseAttempts?.find(
+    (e) => e.exerciseNumber === 1,
+  );
+  const ex2 = targetAttempt.exerciseAttempts?.find(
+    (e) => e.exerciseNumber === 2,
+  );
+  const ex3 = targetAttempt.exerciseAttempts?.find(
+    (e) => e.exerciseNumber === 3,
+  );
+
+  const norm1 = normalizeExerciseCorrections(ex1?.corrections);
+  const norm2 = normalizeExerciseCorrections(ex2?.corrections);
+  const norm3 = normalizeExerciseCorrections(ex3?.corrections);
+
+  return {
+    overallScore: targetAttempt.overallScore ?? 0,
+    generalFeedback: targetAttempt.generalFeedback || '',
+    handwrittenOcrText: targetAttempt.handwrittenOcrText ?? undefined,
+    exercise1: {
+      score: ex1?.score ?? 0,
+      corrections: norm1.corrections,
+      feedback: ex1?.feedback || '',
+      hasLegacyCorrections: norm1.hasLegacyCorrections,
+      legacyCorrections: norm1.legacyCorrections,
+    },
+    exercise2: {
+      score: ex2?.score ?? 0,
+      corrections: norm2.corrections,
+      feedback: ex2?.feedback || '',
+      hasLegacyCorrections: norm2.hasLegacyCorrections,
+      legacyCorrections: norm2.legacyCorrections,
+    },
+    exercise3: {
+      score: ex3?.score ?? 0,
+      corrections: norm3.corrections,
+      feedback: ex3?.feedback || '',
+      hasLegacyCorrections: norm3.hasLegacyCorrections,
+      legacyCorrections: norm3.legacyCorrections,
+    },
+  };
 }
 
 export interface ParsedUserSubmissionResult {
@@ -263,163 +356,188 @@ export interface ParsedUserSubmissionResult {
 
 export function parseUserSubmission(
   lesson: Lesson,
+  attempt?: LessonAttempt | null,
 ): ParsedUserSubmissionResult | null {
-  if (lesson.exercises && lesson.exercises.length > 0) {
-    const parseSub = (sub: any) => {
-      if (!sub) return null;
-      if (typeof sub === 'string') {
-        try {
-          return JSON.parse(sub);
-        } catch {
-          return sub;
-        }
+  const targetAttempt = attempt ?? getLatestAttempt(lesson);
+  if (
+    !targetAttempt ||
+    !targetAttempt.exerciseAttempts ||
+    targetAttempt.exerciseAttempts.length === 0
+  ) {
+    return null;
+  }
+
+  const parseSub = (sub: unknown): unknown => {
+    if (!sub) return null;
+    if (typeof sub === 'string') {
+      try {
+        return JSON.parse(sub);
+      } catch {
+        return sub;
       }
-      return sub;
-    };
-
-    const extractText = (rawSub: any): string => {
-      const sub = parseSub(rawSub);
-      if (!sub) return '';
-      if (typeof sub === 'string') return sub;
-      if (typeof sub.text === 'string') return sub.text;
-      if (Array.isArray(sub.answers)) return sub.answers.join('\n');
-      if (sub.grid && typeof sub.grid === 'object') {
-        return Object.entries(sub.grid)
-          .map(([k, v]) => `${k} | ${Array.isArray(v) ? v.join(' | ') : v}`)
-          .join('\n');
-      }
-      return '';
-    };
-
-    const ex1 = lesson.exercises.find((e) => e.exerciseNumber === 1);
-    const ex2 = lesson.exercises.find((e) => e.exerciseNumber === 2);
-    const ex3 = lesson.exercises.find((e) => e.exerciseNumber === 3);
-
-    const safeParseContent = (c: any) => {
-      if (!c) return {};
-      if (typeof c === 'string') {
-        try {
-          return JSON.parse(c);
-        } catch {
-          return {};
-        }
-      }
-      return c;
-    };
-    const ex1Content = safeParseContent(ex1?.content);
-    const ex2Content = safeParseContent(ex2?.content);
-
-    const parseLegacyTextAnswers = (
-      rawText: string,
-      prompts?: string[],
-    ): string[] => {
-      if (!rawText) return [];
-
-      const lines = rawText.split(LINE_SPLIT_RE);
-
-      if (Array.isArray(prompts) && prompts.length > 0) {
-        const answers: string[] = prompts.map(() => '');
-        const matched: boolean[] = prompts.map(() => false);
-        let currentIdx = -1;
-
-        for (const line of lines) {
-          let foundIdx = -1;
-          let valueAfterPrefix = '';
-
-          for (let i = 0; i < prompts.length; i++) {
-            if (matched[i]) continue;
-            const prompt = prompts[i];
-            const trimmedPrompt = prompt.trim();
-            if (line.startsWith(`${prompt}:`)) {
-              foundIdx = i;
-              valueAfterPrefix = line.slice(prompt.length + 1).trim();
-              break;
-            }
-            if (trimmedPrompt && line.trimStart().startsWith(`${trimmedPrompt}:`)) {
-              foundIdx = i;
-              const startIdx = line.indexOf(`${trimmedPrompt}:`);
-              valueAfterPrefix = line.slice(startIdx + trimmedPrompt.length + 1).trim();
-              break;
-            }
-          }
-
-          if (foundIdx !== -1) {
-            answers[foundIdx] = valueAfterPrefix;
-            matched[foundIdx] = true;
-            currentIdx = foundIdx;
-          } else if (currentIdx !== -1 && line.trim()) {
-            answers[currentIdx] = answers[currentIdx]
-              ? `${answers[currentIdx]}\n${line}`
-              : line;
-          }
-        }
-
-        if (matched.some(Boolean)) {
-          return answers;
-        }
-      }
-
-      return lines.length > 1 ? lines : [rawText];
-    };
-
-    const extractAnswers = (rawSub: any, prompts?: string[]): string[] => {
-      const sub = parseSub(rawSub);
-      if (!sub) return [];
-      if (Array.isArray(sub.answers)) {
-        return sub.answers.map((a: unknown) => String(a ?? ''));
-      }
-      if (sub.grid && typeof sub.grid === 'object') {
-        if (Array.isArray(prompts) && prompts.length > 0) {
-          return prompts.map((word) => {
-            const v = sub.grid[word];
-            return Array.isArray(v) ? JSON.stringify(v) : String(v ?? '');
-          });
-        }
-        return Object.values(sub.grid).map((v: unknown) =>
-          Array.isArray(v) ? JSON.stringify(v) : String(v ?? ''),
-        );
-      }
-      if (typeof sub.text === 'string') {
-        return parseLegacyTextAnswers(sub.text, prompts);
-      }
-      if (typeof sub === 'string') {
-        return parseLegacyTextAnswers(sub, prompts);
-      }
-      return [];
-    };
-
-    const ex1Text = extractText(ex1?.userSubmission);
-    const ex2Text = extractText(ex2?.userSubmission);
-    const ex3Text = extractText(ex3?.userSubmission);
-
-    const ex1Answers = extractAnswers(ex1?.userSubmission, ex1Content.targetWords);
-    const ex2Answers = extractAnswers(ex2?.userSubmission, ex2Content.sentencesToTranslate);
-
-    const parsedSub3 = parseSub(ex3?.userSubmission);
-    const ex3Answer =
-      typeof parsedSub3?.text === 'string'
-        ? parsedSub3.text
-        : typeof parsedSub3 === 'string'
-          ? parsedSub3
-          : ex3Text;
-
-    if (
-      ex1Text ||
-      ex2Text ||
-      ex3Text ||
-      ex1Answers.length > 0 ||
-      ex2Answers.length > 0 ||
-      ex3Answer
-    ) {
-      return {
-        ex1: ex1Text,
-        ex2: ex2Text,
-        ex3: ex3Text,
-        ex1Answers,
-        ex2Answers,
-        ex3Answer,
-      };
     }
+    return sub;
+  };
+
+  const asSubRecord = (sub: unknown): Record<string, unknown> | null => {
+    return sub && typeof sub === 'object' && !Array.isArray(sub)
+      ? (sub as Record<string, unknown>)
+      : null;
+  };
+
+  const extractText = (rawSub: unknown): string => {
+    const sub = parseSub(rawSub);
+    if (!sub) return '';
+    if (typeof sub === 'string') return sub;
+    const obj = asSubRecord(sub);
+    if (!obj) return '';
+    if (typeof obj.text === 'string') return obj.text;
+    if (Array.isArray(obj.answers)) return obj.answers.join('\n');
+    const gridObj = asSubRecord(obj.grid);
+    if (gridObj) {
+      return Object.entries(gridObj)
+        .map(([k, v]) => `${k} | ${Array.isArray(v) ? v.join(' | ') : String(v ?? '')}`)
+        .join('\n');
+    }
+    return '';
+  };
+
+  const ex1Att = targetAttempt.exerciseAttempts.find(
+    (e) => e.exerciseNumber === 1,
+  );
+  const ex2Att = targetAttempt.exerciseAttempts.find(
+    (e) => e.exerciseNumber === 2,
+  );
+  const ex3Att = targetAttempt.exerciseAttempts.find(
+    (e) => e.exerciseNumber === 3,
+  );
+
+  const ex1Prompt = lesson.exercises?.find((e) => e.exerciseNumber === 1);
+  const ex2Prompt = lesson.exercises?.find((e) => e.exerciseNumber === 2);
+
+  const ex1Content = safeParseRecord(ex1Prompt?.content);
+  const ex2Content = safeParseRecord(ex2Prompt?.content);
+
+  const parseLegacyTextAnswers = (
+    rawText: string,
+    prompts?: string[],
+  ): string[] => {
+    if (!rawText) return [];
+
+    const lines = rawText.split(LINE_SPLIT_RE);
+
+    if (Array.isArray(prompts) && prompts.length > 0) {
+      const answers: string[] = prompts.map(() => '');
+      const matched: boolean[] = prompts.map(() => false);
+      let currentIdx = -1;
+
+      for (const line of lines) {
+        let foundIdx = -1;
+        let valueAfterPrefix = '';
+
+        for (let i = 0; i < prompts.length; i++) {
+          if (matched[i]) continue;
+          const prompt = prompts[i];
+          const trimmedPrompt = prompt.trim();
+          if (line.startsWith(`${prompt}:`)) {
+            foundIdx = i;
+            valueAfterPrefix = line.slice(prompt.length + 1).trim();
+            break;
+          }
+          if (trimmedPrompt && line.trimStart().startsWith(`${trimmedPrompt}:`)) {
+            foundIdx = i;
+            const startIdx = line.indexOf(`${trimmedPrompt}:`);
+            valueAfterPrefix = line.slice(startIdx + trimmedPrompt.length + 1).trim();
+            break;
+          }
+        }
+
+        if (foundIdx !== -1) {
+          answers[foundIdx] = valueAfterPrefix;
+          matched[foundIdx] = true;
+          currentIdx = foundIdx;
+        } else if (currentIdx !== -1 && line.trim()) {
+          answers[currentIdx] = answers[currentIdx]
+            ? `${answers[currentIdx]}\n${line}`
+            : line;
+        }
+      }
+
+      if (matched.some(Boolean)) {
+        return answers;
+      }
+    }
+
+    return lines.length > 1 ? lines : [rawText];
+  };
+
+  const extractAnswers = (rawSub: unknown, prompts?: string[]): string[] => {
+    const sub = parseSub(rawSub);
+    if (!sub) return [];
+    if (typeof sub === 'string') {
+      return parseLegacyTextAnswers(sub, prompts);
+    }
+    const obj = asSubRecord(sub);
+    if (!obj) return [];
+    if (Array.isArray(obj.answers)) {
+      return obj.answers.map((a: unknown) => String(a ?? ''));
+    }
+    const gridObj = asSubRecord(obj.grid);
+    if (gridObj) {
+      if (Array.isArray(prompts) && prompts.length > 0) {
+        return prompts.map((word) => {
+          const v = gridObj[word];
+          return Array.isArray(v) ? JSON.stringify(v) : String(v ?? '');
+        });
+      }
+      return Object.values(gridObj).map((v: unknown) =>
+        Array.isArray(v) ? JSON.stringify(v) : String(v ?? ''),
+      );
+    }
+    if (typeof obj.text === 'string') {
+      return parseLegacyTextAnswers(obj.text, prompts);
+    }
+    return [];
+  };
+
+  const ex1Text = extractText(ex1Att?.userSubmission);
+  const ex2Text = extractText(ex2Att?.userSubmission);
+  const ex3Text = extractText(ex3Att?.userSubmission);
+
+  const ex1Answers = extractAnswers(
+    ex1Att?.userSubmission,
+    asStringArray(ex1Content.targetWords),
+  );
+  const ex2Answers = extractAnswers(
+    ex2Att?.userSubmission,
+    asStringArray(ex2Content.sentencesToTranslate),
+  );
+
+  const parsedSub3 = parseSub(ex3Att?.userSubmission);
+  const parsedSub3Obj = asSubRecord(parsedSub3);
+  const ex3Answer =
+    typeof parsedSub3Obj?.text === 'string'
+      ? parsedSub3Obj.text
+      : typeof parsedSub3 === 'string'
+        ? parsedSub3
+        : ex3Text;
+
+  if (
+    ex1Text ||
+    ex2Text ||
+    ex3Text ||
+    ex1Answers.length > 0 ||
+    ex2Answers.length > 0 ||
+    ex3Answer
+  ) {
+    return {
+      ex1: ex1Text,
+      ex2: ex2Text,
+      ex3: ex3Text,
+      ex1Answers,
+      ex2Answers,
+      ex3Answer,
+    };
   }
 
   return null;

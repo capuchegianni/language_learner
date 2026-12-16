@@ -6,10 +6,9 @@ import {
   IsNotEmpty,
   IsOptional,
   IsString,
-  Matches,
   Max,
-  MaxLength,
   Min,
+  ValidateIf,
   ValidateNested,
 } from 'class-validator';
 import { plainToInstance, Transform, Type } from 'class-transformer';
@@ -17,25 +16,20 @@ import { LessonStatus } from '../../generated/prisma/client';
 import { UserSubmission } from '../../ai/interfaces/ai.interfaces';
 
 export class GenerateLessonDto {
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   @IsString()
-  @IsNotEmpty({ message: 'Rule title cannot be empty' })
-  @MaxLength(150, { message: 'Rule title cannot exceed 150 characters' })
-  @Matches(/[\p{L}\p{N}]/u, {
-    message: 'Rule title must contain at least one letter or number',
-  })
-  ruleTitle!: string;
+  @IsNotEmpty({ message: 'ruleId cannot be empty' })
+  ruleId!: string;
 
-  @IsOptional()
+  @ValidateIf((_, v) => v !== undefined)
+  @IsBoolean()
+  isReview?: boolean;
+
+  @ValidateIf((o) => !o.isReview && o.wordsCount !== undefined)
   @Type(() => Number)
   @IsInt()
   @Min(1)
   @Max(20)
   wordsCount?: number;
-
-  @IsOptional()
-  @IsBoolean()
-  isReview?: boolean;
 }
 
 export class ExerciseSubmissionItemDto {
@@ -72,15 +66,6 @@ export class SubmitLessonDto {
   exercises!: ExerciseSubmissionItemDto[];
 }
 
-export class ReplaceProposalDto {
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  @Min(0)
-  @Max(10)
-  index?: number;
-}
-
 export class LessonQueryDto {
   @IsOptional()
   @IsEnum(LessonStatus)
@@ -91,8 +76,14 @@ export class LessonQueryDto {
   q?: string;
 }
 
-export class RuleProposalQueryDto {
+export class DeleteLessonQueryDto {
   @IsOptional()
-  @IsString()
-  refresh?: string;
+  @Transform(({ value }) => value === true || value === 'true')
+  @IsBoolean()
+  deleteAssociatedWords?: boolean;
+
+  @IsOptional()
+  @Transform(({ value }) => value === true || value === 'true')
+  @IsBoolean()
+  deleteAssociatedRule?: boolean;
 }

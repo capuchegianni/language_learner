@@ -5,8 +5,7 @@ import {
   IconDraftingEdit,
   IconTrashShears,
   IconHazardAlert,
-  IconArrowDown,
-  IconArrowUp,
+  IconFleuronPlus,
 } from '../../../components/icons';
 import { Rule } from '../../../types';
 import { RuleExample } from '../types';
@@ -16,9 +15,15 @@ export interface RuleCardProps {
   rule: Rule;
   onEdit: (rule: Rule) => void;
   onDelete: (id: string) => void;
+  onGenerateLesson?: (rule: Rule) => void;
 }
 
-export const RuleCard: React.FC<RuleCardProps> = ({ rule, onEdit, onDelete }) => {
+export const RuleCard: React.FC<RuleCardProps> = ({
+  rule,
+  onEdit,
+  onDelete,
+  onGenerateLesson,
+}) => {
   const navigate = useNavigate();
   const [isExpanded, setIsExpanded] = useState(false);
 
@@ -40,13 +45,39 @@ export const RuleCard: React.FC<RuleCardProps> = ({ rule, onEdit, onDelete }) =>
       ? `${rule.explanation.slice(0, 300).trim()}...`
       : rule.explanation;
 
+  const handleToggleExpand = () => {
+    if (!hasExtraContent) return;
+    setIsExpanded((prev) => !prev);
+  };
+
   return (
-    <Card className="rule-card">
+    <Card
+      className="rule-card"
+      isInteractive={hasExtraContent}
+      onClick={hasExtraContent ? handleToggleExpand : undefined}
+      role={hasExtraContent ? 'button' : undefined}
+      tabIndex={hasExtraContent ? 0 : undefined}
+      aria-expanded={hasExtraContent ? isExpanded : undefined}
+      onKeyDown={
+        hasExtraContent
+          ? (e) => {
+              if (e.target !== e.currentTarget) return;
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                handleToggleExpand();
+              }
+            }
+          : undefined
+      }
+    >
       <div className="rule-card-header">
         <div className="rule-card-title-group">
           <h3 className="target-text rule-card-title">{rule.title}</h3>
         </div>
-        <div className="rule-card-actions">
+        <div
+          className="rule-card-actions"
+          onClick={(e) => e.stopPropagation()}
+        >
           {rule._count && rule._count.lessons > 0 && (
             <Button
               variant="secondary"
@@ -62,13 +93,13 @@ export const RuleCard: React.FC<RuleCardProps> = ({ rule, onEdit, onDelete }) =>
               </span>
             </Button>
           )}
-          {hasExtraContent && (
+          {onGenerateLesson && (
             <IconButton
-              variant="note"
-              onClick={() => setIsExpanded(!isExpanded)}
-              title={isExpanded ? 'Collapse rule details' : 'Expand rule details'}
-              aria-label={isExpanded ? 'Collapse rule details' : 'Expand rule details'}
-              icon={isExpanded ? <IconArrowUp size={16} /> : <IconArrowDown size={16} />}
+              variant="secondary"
+              onClick={() => onGenerateLesson(rule)}
+              title={`Generate a new practice lesson for ${rule.title}`}
+              aria-label={`Generate a new practice lesson for ${rule.title}`}
+              icon={<IconFleuronPlus size={16} />}
             />
           )}
           <IconButton

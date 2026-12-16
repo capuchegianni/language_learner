@@ -1,11 +1,63 @@
-import { Injectable, BadRequestException } from '@nestjs/common';
-import { ActionType, LessonStatus } from '../../generated/prisma/client';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ActionType,
+  LessonStatus,
+  Prisma,
+} from '../../generated/prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
-import { AiService } from '../../ai/ai.service';
+import {
+  AiService,
+  GeneratedExercisesPayload,
+  GeneratedRulePayload,
+  RuleExample,
+  RuleReviewGenerationContext,
+  StructuredCorrection,
+} from '../../ai/ai.service';
 import { AiPromptGuardException } from '../../ai/exceptions/ai-prompt-guard.exception';
 import { UsageService } from '../../usage/usage.service';
 import { GuardModerationService } from '../../moderation/guard-moderation.service';
 import { GenerateLessonDto } from '../dto/lesson.dto';
+
+function parseRuleExamples(raw: string): RuleExample[] {
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as RuleExample[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function parseJsonRecord(val: Prisma.JsonValue | null | undefined): Record<string, unknown> {
+  if (val && typeof val === 'object' && !Array.isArray(val)) {
+    return val as Record<string, unknown>;
+  }
+  if (typeof val === 'string') {
+    try {
+      const parsed: unknown = JSON.parse(val);
+      return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
+        ? (parsed as Record<string, unknown>)
+        : {};
+    } catch {
+      return {};
+    }
+  }
+  return {};
+}
+
+function parseCorrections(val: Prisma.JsonValue | null | undefined): StructuredCorrection[] {
+  if (Array.isArray(val)) {
+    return val as unknown as StructuredCorrection[];
+  }
+  if (typeof val === 'string') {
+    try {
+      const parsed: unknown = JSON.parse(val);
+      return Array.isArray(parsed) ? (parsed as StructuredCorrection[]) : [];
+    } catch {
+      return [];
+    }
+  }
+  return [];
+}
 
 @Injectable()
 export class LessonGeneratorService {
@@ -16,46 +68,45 @@ export class LessonGeneratorService {
     private readonly guardModerationService: GuardModerationService,
   ) {}
 
-  /**
-   * Generates a daily lesson based on chosen rule title & target words count.
-   */
   async generateLesson(userId: string, dto: GenerateLessonDto) {
-    const trimmed = dto.ruleTitle?.trim();
-    if (!trimmed || trimmed.length > 150 || !/[\p{L}\p{N}]/u.test(trimmed)) {
-      throw new BadRequestException(
-        'Rule title must contain at least one letter or number and not exceed 150 characters',
-      );
+    const rule = await this.prisma.rule.findFirst({
+      where: { id: dto.ruleId, userId },
+    });
+    if (!rule) {
+      throw new NotFoundException(`Rule with ID '${dto.ruleId}' not found`);
     }
-    dto.ruleTitle = trimmed;
 
-    const wordsCount = dto.wordsCount || 5;
     const isReview = !!dto.isReview;
+    const wordsCount = isReview ? 0 : (dto.wordsCount ?? 5);
 
-    const knownWords = await this.prisma.word.findMany({
-      where: { userId },
-      select: { targetLanguage: true },
-    });
-    const knownRules = await this.prisma.rule.findMany({
-      where: { userId },
-      select: { title: true },
-    });
-
-    const knownWordsList = knownWords.map((w) => w.targetLanguage);
-    const knownRulesList = knownRules.map((r) => r.title);
-
-    // Enforce daily usage limit before calling AI
     await this.usageService.checkLimit(userId, ActionType.LESSON_GENERATION);
 
-    // Call AI service to construct & execute prompt
-    let content;
+    const ruleExamples = parseRuleExamples(rule.examples);
+    let content: GeneratedExercisesPayload;
+
     try {
-      content = await this.aiService.generateLesson(
-        userId,
-        dto.ruleTitle,
-        wordsCount,
-        knownWordsList,
-        knownRulesList,
-      );
+      if (isReview) {
+        const context = await this.buildRuleReviewContext(userId, rule, ruleExamples);
+        content = await this.aiService.generateRuleReviewLesson(userId, context);
+      } else {
+        const knownWords = await this.prisma.word.findMany({
+          where: { userId },
+          select: { targetLanguage: true },
+        });
+        const knownWordsList = knownWords.map((w) => w.targetLanguage);
+        const rulePayload: GeneratedRulePayload = {
+          title: rule.title,
+          explanation: rule.explanation,
+          examples: ruleExamples,
+          exceptions: rule.exceptions ?? undefined,
+        };
+        content = await this.aiService.generateInitialLesson(
+          userId,
+          rulePayload,
+          wordsCount,
+          knownWordsList,
+        );
+      }
     } catch (err: unknown) {
       if (err instanceof AiPromptGuardException) {
         await this.guardModerationService.recordGuardError(userId);
@@ -65,59 +116,40 @@ export class LessonGeneratorService {
 
     await this.usageService.incrementUsage(userId, ActionType.LESSON_GENERATION);
 
-    // Execute all database operations inside a single transaction
     return this.prisma.$transaction(async (tx) => {
-      // Find or create rule entity in database (scoped to user)
-      let ruleEntity = await tx.rule.findUnique({
-        where: { userId_title: { userId, title: dto.ruleTitle } },
-      });
+      const wordEntities: Array<{ id: string }> = [];
+      if (!isReview) {
+        const seenTargets = new Set<string>();
+        for (const nw of content.newWords || []) {
+          const target = nw.targetLanguage?.trim();
+          if (!target || seenTargets.has(target)) continue;
+          seenTargets.add(target);
 
-      if (!ruleEntity) {
-        ruleEntity = await tx.rule.create({
-          data: {
-            title: content.rule.title,
-            explanation: content.rule.explanation,
-            examples: JSON.stringify(content.rule.examples || []),
-            exceptions: content.rule.exceptions || null,
-            userId,
-          },
-        });
-      }
-
-      // Upsert new daily words into word bank (scoped to user)
-      const wordEntities = [];
-      for (const nw of content.newWords || []) {
-        if (!nw.targetLanguage) continue;
-        let word = await tx.word.findUnique({
-          where: { userId_targetLanguage: { userId, targetLanguage: nw.targetLanguage } },
-        });
-        if (!word) {
-          word = await tx.word.create({
-            data: {
-              targetLanguage: nw.targetLanguage,
-              nativeLanguage: nw.nativeLanguage || '',
-              pronunciation: nw.pronunciation || null,
-              partOfSpeech: nw.partOfSpeech || null,
-              userId,
-            },
+          let word = await tx.word.findUnique({
+            where: { userId_targetLanguage: { userId, targetLanguage: target } },
           });
+          if (!word) {
+            word = await tx.word.create({
+              data: {
+                targetLanguage: target,
+                nativeLanguage: nw.nativeLanguage || '',
+                pronunciation: nw.pronunciation || null,
+                partOfSpeech: nw.partOfSpeech || null,
+                userId,
+              },
+            });
+          }
+          wordEntities.push({ id: word.id });
         }
-        wordEntities.push(word);
       }
 
-      // Save generated lesson entity
-      const lesson = await tx.lesson.create({
+      return tx.lesson.create({
         data: {
-          title: `Lesson: ${content.rule.title}`,
-          ruleId: ruleEntity.id,
+          title: isReview ? `Review: ${rule.title}` : `Lesson: ${rule.title}`,
+          ruleId: rule.id,
           isReview,
-          wordsCount,
           rawPrompt: content.rawPrompt,
-          status: LessonStatus.GENERATED,
           userId,
-          words: {
-            create: wordEntities.map((w) => ({ wordId: w.id })),
-          },
           exercises: {
             create: [
               {
@@ -146,25 +178,120 @@ export class LessonGeneratorService {
               },
             ],
           },
+          attempts: {
+            create: [
+              {
+                attemptNumber: 1,
+                status: LessonStatus.GENERATED,
+                wordsCount,
+                words: {
+                  create: wordEntities.map((w) => ({ wordId: w.id })),
+                },
+              },
+            ],
+          },
         },
         omit: { rawPrompt: true },
         include: {
-          rule: true,
-          words: { include: { word: true } },
+          rule: {
+            include: {
+              _count: { select: { lessons: true } },
+            },
+          },
           exercises: { orderBy: { exerciseNumber: 'asc' } },
+          attempts: {
+            orderBy: { attemptNumber: 'asc' },
+            include: {
+              words: { include: { word: true } },
+              exerciseAttempts: { orderBy: { exerciseNumber: 'asc' } },
+            },
+          },
         },
       });
-
-      // Remove selected proposal from user's active proposals in DB (if matched)
-      await tx.lessonProposal.deleteMany({
-        where: {
-          userId,
-          title: dto.ruleTitle,
-          isReview: false,
-        },
-      });
-
-      return lesson;
     });
+  }
+
+  private async buildRuleReviewContext(
+    userId: string,
+    rule: { id: string; title: string; explanation: string; exceptions: string | null },
+    ruleExamples: RuleExample[],
+  ): Promise<RuleReviewGenerationContext> {
+    const [knownWords, recentLessons] = await Promise.all([
+      this.prisma.word.findMany({
+        where: { userId },
+        select: { targetLanguage: true, nativeLanguage: true },
+      }),
+      this.prisma.lesson.findMany({
+        where: { userId, ruleId: rule.id },
+        orderBy: { createdAt: 'desc' },
+        take: 5,
+        include: {
+          exercises: { orderBy: { exerciseNumber: 'asc' } },
+          attempts: {
+            where: { status: LessonStatus.GRADED },
+            orderBy: { completedAt: 'desc' },
+            take: 3,
+            include: { exerciseAttempts: { orderBy: { exerciseNumber: 'asc' } } },
+          },
+        },
+      }),
+    ]);
+
+    const recentLessonExercises: RuleReviewGenerationContext['recentLessonExercises'] = [];
+    const mistakeSet = new Set<string>();
+
+    for (const lesson of recentLessons) {
+      const ex1 = lesson.exercises.find((e) => e.exerciseNumber === 1);
+      const ex2 = lesson.exercises.find((e) => e.exerciseNumber === 2);
+      const ex3 = lesson.exercises.find((e) => e.exerciseNumber === 3);
+
+      const ex1Content = parseJsonRecord(ex1?.content);
+      const ex2Content = parseJsonRecord(ex2?.content);
+      const ex3Content = parseJsonRecord(ex3?.content);
+
+      const targetWords = Array.isArray(ex1Content.targetWords)
+        ? ex1Content.targetWords.filter((w): w is string => typeof w === 'string')
+        : [];
+      const ex2Sentences = Array.isArray(ex2Content.sentencesToTranslate)
+        ? ex2Content.sentencesToTranslate.filter((s): s is string => typeof s === 'string')
+        : undefined;
+      const ex3Text =
+        typeof ex3Content.textToTranslate === 'string'
+          ? ex3Content.textToTranslate
+          : undefined;
+
+      recentLessonExercises.push({
+        lessonDate: lesson.date,
+        exercise1Summary:
+          targetWords.length > 0
+            ? `Target words: ${targetWords.join(', ')}`
+            : ex1?.instruction,
+        exercise2Sentences: ex2Sentences,
+        exercise3Text: ex3Text,
+      });
+
+      for (const att of lesson.attempts) {
+        for (const exAtt of att.exerciseAttempts) {
+          for (const corr of parseCorrections(exAtt.corrections)) {
+            const label = `[${corr.errorType}] "${corr.original}" -> "${corr.expected}" (${corr.explanation})`;
+            if (mistakeSet.size < 15) {
+              mistakeSet.add(label);
+            }
+          }
+        }
+      }
+    }
+
+    return {
+      rule: {
+        title: rule.title,
+        explanation: rule.explanation,
+        examples: ruleExamples,
+        exceptions: rule.exceptions,
+      },
+      knownWords,
+      recentLessonExercises,
+      pastMistakePatterns: Array.from(mistakeSet),
+    };
   }
 }

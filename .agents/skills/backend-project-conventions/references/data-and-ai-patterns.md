@@ -56,7 +56,7 @@ return this.prisma.$transaction(async (tx) => {
   const lesson = await tx.lesson.create({
     data: { userId, lessonData: JSON.stringify(generated), ... },
   });
-  await tx.lessonWord.createMany({ data: ... });
+  await tx.lessonAttemptWord.createMany({ data: ... });
   return lesson;
 });
 ```

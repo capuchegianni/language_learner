@@ -1,13 +1,24 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { IconChronicle, IconHazardAlert, IconManiculeRight, IconTrashShears } from '../../../components/icons';
+import { IconChronicle, IconManiculeRight } from '../../../components/icons';
 import { Lesson, DashboardStats } from '../../../types';
-import { LoadingSpinner, EmptyState, LessonCard, Button, Card, Modal } from '../../../components';
+import {
+  LoadingSpinner,
+  EmptyState,
+  LessonCard,
+  Button,
+  Card,
+  DeleteLessonModal,
+} from '../../../components';
 
 export interface RecentLessonsListProps {
   stats: DashboardStats | null;
   loading: boolean;
-  onDeleteLesson: (id: string) => Promise<void>;
+  onDeleteLesson: (
+    id: string,
+    deleteAssociatedWords?: boolean,
+    deleteAssociatedRule?: boolean,
+  ) => Promise<void>;
 }
 
 export const RecentLessonsList: React.FC<RecentLessonsListProps> = ({
@@ -17,7 +28,6 @@ export const RecentLessonsList: React.FC<RecentLessonsListProps> = ({
 }) => {
   const navigate = useNavigate();
   const [lessonToDelete, setLessonToDelete] = useState<Lesson | null>(null);
-  const [isDeleting, setIsDeleting] = useState(false);
 
   if (loading) {
     return (
@@ -65,6 +75,7 @@ export const RecentLessonsList: React.FC<RecentLessonsListProps> = ({
             key={lesson.id}
             lesson={lesson}
             isTitleTruncated
+            isExpandable={false}
             onDelete={() => setLessonToDelete(lesson)}
           />
         ))}
@@ -102,44 +113,12 @@ export const RecentLessonsList: React.FC<RecentLessonsListProps> = ({
       </div>
 
       {/* Delete Confirmation Modal */}
-      <Modal
-        isOpen={lessonToDelete !== null}
-        onClose={() => !isDeleting && setLessonToDelete(null)}
-        icon={<IconHazardAlert size={20} />}
-        title="Delete Lesson"
-        maxWidth="440px"
-        danger
-      >
-        <p className="modal-prompt-text">
-          Are you sure you want to delete this lesson from history? This action cannot be undone.
-        </p>
-        <div className="modal-actions">
-          <Button
-            variant="secondary"
-            onClick={() => setLessonToDelete(null)}
-            disabled={isDeleting}
-          >
-            Cancel
-          </Button>
-          <Button
-            variant="danger"
-            disabled={isDeleting}
-            icon={isDeleting ? undefined : <IconTrashShears size={16} />}
-            onClick={async () => {
-              if (!lessonToDelete) return;
-              setIsDeleting(true);
-              try {
-                await onDeleteLesson(lessonToDelete.id);
-                setLessonToDelete(null);
-              } finally {
-                setIsDeleting(false);
-              }
-            }}
-          >
-            {isDeleting ? 'Deleting...' : 'Delete'}
-          </Button>
-        </div>
-      </Modal>
+      <DeleteLessonModal
+        lesson={lessonToDelete}
+        idPrefix="dashboard"
+        onClose={() => setLessonToDelete(null)}
+        onConfirm={onDeleteLesson}
+      />
     </div>
   );
 };
