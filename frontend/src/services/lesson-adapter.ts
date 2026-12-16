@@ -65,7 +65,21 @@ export function getAttemptByNumber(
   return lesson.attempts.find((a) => a.attemptNumber === attemptNumber) ?? null;
 }
 
-export function parseLessonContent(lesson: Lesson): LessonContent | null {
+export function getLessonWordsCount(lesson: Lesson): number {
+  if (!lesson.attempts || lesson.attempts.length === 0) {
+    return 0;
+  }
+  return lesson.attempts.reduce((sum, attempt) => {
+    const count =
+      attempt.wordsCount > 0 ? attempt.wordsCount : (attempt.words?.length ?? 0);
+    return sum + count;
+  }, 0);
+}
+
+export function parseLessonContent(
+  lesson: Lesson,
+  attempt?: LessonAttempt | null,
+): LessonContent | null {
   if (lesson.exercises && lesson.exercises.length > 0) {
     const ex1 = lesson.exercises.find((e) => e.exerciseNumber === 1);
     const ex2 = lesson.exercises.find((e) => e.exerciseNumber === 2);
@@ -88,6 +102,8 @@ export function parseLessonContent(lesson: Lesson): LessonContent | null {
       }
     }
 
+    const targetAttempt = attempt ?? lesson.attempts?.[0] ?? null;
+
     return {
       rule: {
         title: lesson.rule?.title || lesson.title || '',
@@ -98,7 +114,7 @@ export function parseLessonContent(lesson: Lesson): LessonContent | null {
         exceptions: lesson.rule?.exceptions,
       },
       newWords:
-        lesson.words?.map((w) => ({
+        targetAttempt?.words?.map((w) => ({
           targetLanguage: w.word.targetLanguage,
           nativeLanguage: w.word.nativeLanguage,
           pronunciation: w.word.pronunciation,

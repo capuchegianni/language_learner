@@ -119,9 +119,16 @@ export const api = {
     return res.data;
   },
 
-  async deleteLesson(id: string, deleteAssociatedWords = false): Promise<void> {
+  async deleteLesson(
+    id: string,
+    deleteAssociatedWords = false,
+    deleteAssociatedRule = false,
+  ): Promise<void> {
+    const params: Record<string, boolean> = {};
+    if (deleteAssociatedWords) params.deleteAssociatedWords = true;
+    if (deleteAssociatedRule) params.deleteAssociatedRule = true;
     await axios.delete(`${API_BASE}/lessons/${id}`, {
-      params: deleteAssociatedWords ? { deleteAssociatedWords: true } : undefined,
+      params: Object.keys(params).length > 0 ? params : undefined,
     });
   },
 

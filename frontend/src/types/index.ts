@@ -188,6 +188,7 @@ export interface LessonAttempt {
   lessonId: string;
   attemptNumber: number;
   status: LessonStatus;
+  wordsCount: number;
   submissionImage?: string | null;
   overallScore?: number | null;
   generalFeedback?: string | null;
@@ -195,6 +196,7 @@ export interface LessonAttempt {
   completedAt?: string | null;
   createdAt: string;
   updatedAt: string;
+  words?: Array<{ word: Word }>;
   exerciseAttempts?: ExerciseAttempt[];
 }
 
@@ -205,11 +207,9 @@ export interface Lesson {
   ruleId?: string;
   rule?: Rule;
   isReview: boolean;
-  wordsCount: number;
   exercises?: LessonExercise[]; // Structured relational exercises
   attempts?: LessonAttempt[];
   createdAt: string;
-  words?: Array<{ word: Word }>;
 }
 
 export interface DashboardStats {
