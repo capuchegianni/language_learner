@@ -95,7 +95,8 @@ export class AiPromptService {
   }
 
   buildGradingPrompt(
-    lesson: { rule?: { title: string; explanation: string } | null; words?: Array<{ word: { targetLanguage: string; nativeLanguage: string } }> },
+    lesson: { rule?: { title: string; explanation: string } | null },
+    attempt: { words?: Array<{ word: { targetLanguage: string; nativeLanguage: string } }> },
     exercises: LessonExercise[],
     userSubmissions: Map<number, UserSubmission>,
     hasImages: boolean,
@@ -103,7 +104,7 @@ export class AiPromptService {
     targetLanguage: string,
     historyContext?: GradingHistoryContext,
   ): string {
-    const ref = buildGradingReferenceSection(lesson, exercises, userSubmissions, hasImages, nativeLanguage, targetLanguage);
+    const ref = buildGradingReferenceSection(lesson, attempt, exercises, userSubmissions, hasImages, nativeLanguage, targetLanguage);
     return [
       buildRoleIntro('grader', targetLanguage, nativeLanguage),
       ref.referenceBlock,

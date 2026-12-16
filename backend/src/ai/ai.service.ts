@@ -187,6 +187,8 @@ export class AiService {
     userIdOrUser: string | User,
     lesson: {
       rule?: { title: string; explanation: string } | null;
+    },
+    attempt: {
       words?: Array<{ word: { targetLanguage: string; nativeLanguage: string } }>;
     },
     exercises: LessonExercise[],
@@ -199,6 +201,7 @@ export class AiService {
     const hasImages = !!(imagePaths && imagePaths.length > 0);
     const gradingInstructions = this.promptService.buildGradingPrompt(
       lesson,
+      attempt,
       exercises,
       userSubmissions,
       hasImages,

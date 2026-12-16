@@ -121,6 +121,7 @@ export class LessonsController {
       userId,
       id,
       query.deleteAssociatedWords ?? false,
+      query.deleteAssociatedRule ?? false,
     );
   }
 }

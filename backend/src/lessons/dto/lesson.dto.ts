@@ -81,4 +81,9 @@ export class DeleteLessonQueryDto {
   @Transform(({ value }) => value === true || value === 'true')
   @IsBoolean()
   deleteAssociatedWords?: boolean;
+
+  @IsOptional()
+  @Transform(({ value }) => value === true || value === 'true')
+  @IsBoolean()
+  deleteAssociatedRule?: boolean;
 }

@@ -14,6 +14,7 @@ export class LessonAttemptsService {
           attempts: {
             orderBy: { attemptNumber: 'asc' },
             include: {
+              words: { include: { word: true } },
               exerciseAttempts: { orderBy: { exerciseNumber: 'asc' } },
             },
           },
@@ -41,8 +42,10 @@ export class LessonAttemptsService {
           lessonId,
           attemptNumber: maxAttemptNumber + 1,
           status: LessonStatus.GENERATED,
+          wordsCount: 0,
         },
         include: {
+          words: { include: { word: true } },
           exerciseAttempts: { orderBy: { exerciseNumber: 'asc' } },
         },
       });
@@ -71,16 +74,8 @@ export class LessonAttemptsService {
         );
       }
 
-      if (lesson.attempts.length <= 1) {
-        await tx.lesson.delete({ where: { id: lessonId } });
-        return {
-          deletedLesson: true,
-          deletedAttemptNumber: attemptNumber,
-          lessonId,
-        };
-      }
-
       await tx.lessonAttempt.delete({ where: { id: target.id } });
+
       return {
         deletedLesson: false,
         deletedAttemptNumber: attemptNumber,

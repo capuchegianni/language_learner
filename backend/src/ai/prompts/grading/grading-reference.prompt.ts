@@ -8,6 +8,8 @@ import {
 export function buildGradingReferenceSection(
   lesson: {
     rule?: { title: string; explanation: string } | null;
+  },
+  attempt: {
     words?: Array<{ word: { targetLanguage: string; nativeLanguage: string } }>;
   },
   exercises: LessonExercise[],
@@ -87,8 +89,8 @@ export function buildGradingReferenceSection(
   const ruleTitle = lesson.rule?.title || 'General Grammar';
   const ruleExplanation = lesson.rule?.explanation || '';
   const vocabularyList =
-    lesson.words && lesson.words.length > 0
-      ? lesson.words
+    attempt.words && attempt.words.length > 0
+      ? attempt.words
           .map((w) => `${w.word.targetLanguage} (${w.word.nativeLanguage})`)
           .join(', ')
       : 'N/A';

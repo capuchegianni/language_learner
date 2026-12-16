@@ -148,12 +148,8 @@ export class LessonGeneratorService {
           title: isReview ? `Review: ${rule.title}` : `Lesson: ${rule.title}`,
           ruleId: rule.id,
           isReview,
-          wordsCount,
           rawPrompt: content.rawPrompt,
           userId,
-          words: {
-            create: wordEntities.map((w) => ({ wordId: w.id })),
-          },
           exercises: {
             create: [
               {
@@ -187,18 +183,28 @@ export class LessonGeneratorService {
               {
                 attemptNumber: 1,
                 status: LessonStatus.GENERATED,
+                wordsCount,
+                words: {
+                  create: wordEntities.map((w) => ({ wordId: w.id })),
+                },
               },
             ],
           },
         },
         omit: { rawPrompt: true },
         include: {
-          rule: true,
-          words: { include: { word: true } },
+          rule: {
+            include: {
+              _count: { select: { lessons: true } },
+            },
+          },
           exercises: { orderBy: { exerciseNumber: 'asc' } },
           attempts: {
             orderBy: { attemptNumber: 'asc' },
-            include: { exerciseAttempts: { orderBy: { exerciseNumber: 'asc' } } },
+            include: {
+              words: { include: { word: true } },
+              exerciseAttempts: { orderBy: { exerciseNumber: 'asc' } },
+            },
           },
         },
       });

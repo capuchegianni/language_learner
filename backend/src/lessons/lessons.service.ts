@@ -49,8 +49,14 @@ export class LessonsService {
     userId: string,
     id: string,
     deleteAssociatedWords = false,
+    deleteAssociatedRule = false,
   ) {
-    return this.queriesService.deleteLesson(userId, id, deleteAssociatedWords);
+    return this.queriesService.deleteLesson(
+      userId,
+      id,
+      deleteAssociatedWords,
+      deleteAssociatedRule,
+    );
   }
 
   async getDashboardStats(userId: string) {

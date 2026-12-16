@@ -80,11 +80,13 @@ export class LessonGradingService {
       omit: { rawPrompt: true },
       include: {
         rule: true,
-        words: { include: { word: true } },
         exercises: { orderBy: { exerciseNumber: 'asc' } },
         attempts: {
           orderBy: { attemptNumber: 'asc' },
-          include: { exerciseAttempts: { orderBy: { exerciseNumber: 'asc' } } },
+          include: {
+            words: { include: { word: true } },
+            exerciseAttempts: { orderBy: { exerciseNumber: 'asc' } },
+          },
         },
       },
     });
@@ -128,6 +130,7 @@ export class LessonGradingService {
     const grading = await this.aiService.gradeSubmission(
       user,
       lesson,
+      attempt,
       exercisesToGrade,
       userSubmissions,
       imagePaths,
@@ -222,12 +225,18 @@ export class LessonGradingService {
         where: { id: lessonId },
         omit: { rawPrompt: true },
         include: {
-          rule: true,
-          words: { include: { word: true } },
+          rule: {
+            include: {
+              _count: { select: { lessons: true } },
+            },
+          },
           exercises: { orderBy: { exerciseNumber: 'asc' } },
           attempts: {
             orderBy: { attemptNumber: 'asc' },
-            include: { exerciseAttempts: { orderBy: { exerciseNumber: 'asc' } } },
+            include: {
+              words: { include: { word: true } },
+              exerciseAttempts: { orderBy: { exerciseNumber: 'asc' } },
+            },
           },
         },
       });

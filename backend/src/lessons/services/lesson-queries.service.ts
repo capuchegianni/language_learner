@@ -4,12 +4,16 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { LessonQueryDto } from '../dto/lesson.dto';
 
 const lessonInclude = {
-  rule: true,
-  words: { include: { word: true } },
+  rule: {
+    include: {
+      _count: { select: { lessons: true } },
+    },
+  },
   exercises: { orderBy: { exerciseNumber: 'asc' as const } },
   attempts: {
     orderBy: { attemptNumber: 'asc' as const },
     include: {
+      words: { include: { word: true } },
       exerciseAttempts: { orderBy: { exerciseNumber: 'asc' as const } },
     },
   },
@@ -58,6 +62,7 @@ export class LessonQueriesService {
     userId: string,
     id: string,
     deleteAssociatedWords = false,
+    deleteAssociatedRule = false,
   ) {
     return this.prisma.$transaction(async (tx) => {
       const existing = await tx.lesson.findFirst({
@@ -68,14 +73,21 @@ export class LessonQueriesService {
       }
 
       const associatedWordIds = deleteAssociatedWords
-        ? (
-            await tx.lessonWord.findMany({
-              where: { lessonId: id },
-              select: { wordId: true },
-            })
-          ).map((lw) => lw.wordId)
+        ? Array.from(
+            new Set(
+              (
+                await tx.lessonAttemptWord.findMany({
+                  where: { lessonAttempt: { lessonId: id } },
+                  select: { wordId: true },
+                })
+              ).map((law) => law.wordId),
+            ),
+          )
         : [];
 
+      await tx.lessonAttemptWord.deleteMany({
+        where: { lessonAttempt: { lessonId: id } },
+      });
       await tx.exerciseAttempt.deleteMany({
         where: { lessonAttempt: { lessonId: id } },
       });
@@ -83,9 +95,6 @@ export class LessonQueriesService {
         where: { lessonId: id },
       });
       await tx.lessonExercise.deleteMany({
-        where: { lessonId: id },
-      });
-      await tx.lessonWord.deleteMany({
         where: { lessonId: id },
       });
 
@@ -98,6 +107,16 @@ export class LessonQueriesService {
         await tx.word.deleteMany({
           where: {
             id: { in: associatedWordIds },
+            userId,
+            lessonAttempts: { none: {} },
+          },
+        });
+      }
+
+      if (deleteAssociatedRule && existing.ruleId) {
+        await tx.rule.deleteMany({
+          where: {
+            id: existing.ruleId,
             userId,
             lessons: { none: {} },
           },
