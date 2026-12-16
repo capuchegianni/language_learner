@@ -73,10 +73,10 @@ export type LessonAttempt = Prisma.LessonAttemptModel
  */
 export type ExerciseAttempt = Prisma.ExerciseAttemptModel
 /**
- * Model LessonWord
+ * Model LessonAttemptWord
  * 
  */
-export type LessonWord = Prisma.LessonWordModel
+export type LessonAttemptWord = Prisma.LessonAttemptWordModel
 /**
  * Model Setting
  * 

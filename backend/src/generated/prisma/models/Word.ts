@@ -215,7 +215,7 @@ export type WordWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"Word"> | Date | string
   userId?: Prisma.StringFilter<"Word"> | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
-  lessons?: Prisma.LessonWordListRelationFilter
+  lessonAttempts?: Prisma.LessonAttemptWordListRelationFilter
 }
 
 export type WordOrderByWithRelationInput = {
@@ -229,7 +229,7 @@ export type WordOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
-  lessons?: Prisma.LessonWordOrderByRelationAggregateInput
+  lessonAttempts?: Prisma.LessonAttemptWordOrderByRelationAggregateInput
 }
 
 export type WordWhereUniqueInput = Prisma.AtLeast<{
@@ -247,7 +247,7 @@ export type WordWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"Word"> | Date | string
   userId?: Prisma.StringFilter<"Word"> | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
-  lessons?: Prisma.LessonWordListRelationFilter
+  lessonAttempts?: Prisma.LessonAttemptWordListRelationFilter
 }, "id" | "userId_targetLanguage">
 
 export type WordOrderByWithAggregationInput = {
@@ -290,7 +290,7 @@ export type WordCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutWordsInput
-  lessons?: Prisma.LessonWordCreateNestedManyWithoutWordInput
+  lessonAttempts?: Prisma.LessonAttemptWordCreateNestedManyWithoutWordInput
 }
 
 export type WordUncheckedCreateInput = {
@@ -303,7 +303,7 @@ export type WordUncheckedCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   userId: string
-  lessons?: Prisma.LessonWordUncheckedCreateNestedManyWithoutWordInput
+  lessonAttempts?: Prisma.LessonAttemptWordUncheckedCreateNestedManyWithoutWordInput
 }
 
 export type WordUpdateInput = {
@@ -316,7 +316,7 @@ export type WordUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutWordsNestedInput
-  lessons?: Prisma.LessonWordUpdateManyWithoutWordNestedInput
+  lessonAttempts?: Prisma.LessonAttemptWordUpdateManyWithoutWordNestedInput
 }
 
 export type WordUncheckedUpdateInput = {
@@ -329,7 +329,7 @@ export type WordUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
-  lessons?: Prisma.LessonWordUncheckedUpdateManyWithoutWordNestedInput
+  lessonAttempts?: Prisma.LessonAttemptWordUncheckedUpdateManyWithoutWordNestedInput
 }
 
 export type WordCreateManyInput = {
@@ -465,18 +465,18 @@ export type WordUncheckedUpdateManyWithoutUserNestedInput = {
   deleteMany?: Prisma.WordScalarWhereInput | Prisma.WordScalarWhereInput[]
 }
 
-export type WordCreateNestedOneWithoutLessonsInput = {
-  create?: Prisma.XOR<Prisma.WordCreateWithoutLessonsInput, Prisma.WordUncheckedCreateWithoutLessonsInput>
-  connectOrCreate?: Prisma.WordCreateOrConnectWithoutLessonsInput
+export type WordCreateNestedOneWithoutLessonAttemptsInput = {
+  create?: Prisma.XOR<Prisma.WordCreateWithoutLessonAttemptsInput, Prisma.WordUncheckedCreateWithoutLessonAttemptsInput>
+  connectOrCreate?: Prisma.WordCreateOrConnectWithoutLessonAttemptsInput
   connect?: Prisma.WordWhereUniqueInput
 }
 
-export type WordUpdateOneRequiredWithoutLessonsNestedInput = {
-  create?: Prisma.XOR<Prisma.WordCreateWithoutLessonsInput, Prisma.WordUncheckedCreateWithoutLessonsInput>
-  connectOrCreate?: Prisma.WordCreateOrConnectWithoutLessonsInput
-  upsert?: Prisma.WordUpsertWithoutLessonsInput
+export type WordUpdateOneRequiredWithoutLessonAttemptsNestedInput = {
+  create?: Prisma.XOR<Prisma.WordCreateWithoutLessonAttemptsInput, Prisma.WordUncheckedCreateWithoutLessonAttemptsInput>
+  connectOrCreate?: Prisma.WordCreateOrConnectWithoutLessonAttemptsInput
+  upsert?: Prisma.WordUpsertWithoutLessonAttemptsInput
   connect?: Prisma.WordWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.WordUpdateToOneWithWhereWithoutLessonsInput, Prisma.WordUpdateWithoutLessonsInput>, Prisma.WordUncheckedUpdateWithoutLessonsInput>
+  update?: Prisma.XOR<Prisma.XOR<Prisma.WordUpdateToOneWithWhereWithoutLessonAttemptsInput, Prisma.WordUpdateWithoutLessonAttemptsInput>, Prisma.WordUncheckedUpdateWithoutLessonAttemptsInput>
 }
 
 export type WordCreateWithoutUserInput = {
@@ -488,7 +488,7 @@ export type WordCreateWithoutUserInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  lessons?: Prisma.LessonWordCreateNestedManyWithoutWordInput
+  lessonAttempts?: Prisma.LessonAttemptWordCreateNestedManyWithoutWordInput
 }
 
 export type WordUncheckedCreateWithoutUserInput = {
@@ -500,7 +500,7 @@ export type WordUncheckedCreateWithoutUserInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  lessons?: Prisma.LessonWordUncheckedCreateNestedManyWithoutWordInput
+  lessonAttempts?: Prisma.LessonAttemptWordUncheckedCreateNestedManyWithoutWordInput
 }
 
 export type WordCreateOrConnectWithoutUserInput = {
@@ -543,7 +543,7 @@ export type WordScalarWhereInput = {
   userId?: Prisma.StringFilter<"Word"> | string
 }
 
-export type WordCreateWithoutLessonsInput = {
+export type WordCreateWithoutLessonAttemptsInput = {
   id?: string
   targetLanguage: string
   nativeLanguage: string
@@ -555,7 +555,7 @@ export type WordCreateWithoutLessonsInput = {
   user: Prisma.UserCreateNestedOneWithoutWordsInput
 }
 
-export type WordUncheckedCreateWithoutLessonsInput = {
+export type WordUncheckedCreateWithoutLessonAttemptsInput = {
   id?: string
   targetLanguage: string
   nativeLanguage: string
@@ -567,23 +567,23 @@ export type WordUncheckedCreateWithoutLessonsInput = {
   userId: string
 }
 
-export type WordCreateOrConnectWithoutLessonsInput = {
+export type WordCreateOrConnectWithoutLessonAttemptsInput = {
   where: Prisma.WordWhereUniqueInput
-  create: Prisma.XOR<Prisma.WordCreateWithoutLessonsInput, Prisma.WordUncheckedCreateWithoutLessonsInput>
+  create: Prisma.XOR<Prisma.WordCreateWithoutLessonAttemptsInput, Prisma.WordUncheckedCreateWithoutLessonAttemptsInput>
 }
 
-export type WordUpsertWithoutLessonsInput = {
-  update: Prisma.XOR<Prisma.WordUpdateWithoutLessonsInput, Prisma.WordUncheckedUpdateWithoutLessonsInput>
-  create: Prisma.XOR<Prisma.WordCreateWithoutLessonsInput, Prisma.WordUncheckedCreateWithoutLessonsInput>
+export type WordUpsertWithoutLessonAttemptsInput = {
+  update: Prisma.XOR<Prisma.WordUpdateWithoutLessonAttemptsInput, Prisma.WordUncheckedUpdateWithoutLessonAttemptsInput>
+  create: Prisma.XOR<Prisma.WordCreateWithoutLessonAttemptsInput, Prisma.WordUncheckedCreateWithoutLessonAttemptsInput>
   where?: Prisma.WordWhereInput
 }
 
-export type WordUpdateToOneWithWhereWithoutLessonsInput = {
+export type WordUpdateToOneWithWhereWithoutLessonAttemptsInput = {
   where?: Prisma.WordWhereInput
-  data: Prisma.XOR<Prisma.WordUpdateWithoutLessonsInput, Prisma.WordUncheckedUpdateWithoutLessonsInput>
+  data: Prisma.XOR<Prisma.WordUpdateWithoutLessonAttemptsInput, Prisma.WordUncheckedUpdateWithoutLessonAttemptsInput>
 }
 
-export type WordUpdateWithoutLessonsInput = {
+export type WordUpdateWithoutLessonAttemptsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   targetLanguage?: Prisma.StringFieldUpdateOperationsInput | string
   nativeLanguage?: Prisma.StringFieldUpdateOperationsInput | string
@@ -595,7 +595,7 @@ export type WordUpdateWithoutLessonsInput = {
   user?: Prisma.UserUpdateOneRequiredWithoutWordsNestedInput
 }
 
-export type WordUncheckedUpdateWithoutLessonsInput = {
+export type WordUncheckedUpdateWithoutLessonAttemptsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   targetLanguage?: Prisma.StringFieldUpdateOperationsInput | string
   nativeLanguage?: Prisma.StringFieldUpdateOperationsInput | string
@@ -627,7 +627,7 @@ export type WordUpdateWithoutUserInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  lessons?: Prisma.LessonWordUpdateManyWithoutWordNestedInput
+  lessonAttempts?: Prisma.LessonAttemptWordUpdateManyWithoutWordNestedInput
 }
 
 export type WordUncheckedUpdateWithoutUserInput = {
@@ -639,7 +639,7 @@ export type WordUncheckedUpdateWithoutUserInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  lessons?: Prisma.LessonWordUncheckedUpdateManyWithoutWordNestedInput
+  lessonAttempts?: Prisma.LessonAttemptWordUncheckedUpdateManyWithoutWordNestedInput
 }
 
 export type WordUncheckedUpdateManyWithoutUserInput = {
@@ -659,11 +659,11 @@ export type WordUncheckedUpdateManyWithoutUserInput = {
  */
 
 export type WordCountOutputType = {
-  lessons: number
+  lessonAttempts: number
 }
 
 export type WordCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  lessons?: boolean | WordCountOutputTypeCountLessonsArgs
+  lessonAttempts?: boolean | WordCountOutputTypeCountLessonAttemptsArgs
 }
 
 /**
@@ -679,8 +679,8 @@ export type WordCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensi
 /**
  * WordCountOutputType without action
  */
-export type WordCountOutputTypeCountLessonsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.LessonWordWhereInput
+export type WordCountOutputTypeCountLessonAttemptsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.LessonAttemptWordWhereInput
 }
 
 
@@ -695,7 +695,7 @@ export type WordSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   updatedAt?: boolean
   userId?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
-  lessons?: boolean | Prisma.Word$lessonsArgs<ExtArgs>
+  lessonAttempts?: boolean | Prisma.Word$lessonAttemptsArgs<ExtArgs>
   _count?: boolean | Prisma.WordCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["word"]>
 
@@ -740,7 +740,7 @@ export type WordSelectScalar = {
 export type WordOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "targetLanguage" | "nativeLanguage" | "pronunciation" | "partOfSpeech" | "notes" | "createdAt" | "updatedAt" | "userId", ExtArgs["result"]["word"]>
 export type WordInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
-  lessons?: boolean | Prisma.Word$lessonsArgs<ExtArgs>
+  lessonAttempts?: boolean | Prisma.Word$lessonAttemptsArgs<ExtArgs>
   _count?: boolean | Prisma.WordCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type WordIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -754,7 +754,7 @@ export type $WordPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   name: "Word"
   objects: {
     user: Prisma.$UserPayload<ExtArgs>
-    lessons: Prisma.$LessonWordPayload<ExtArgs>[]
+    lessonAttempts: Prisma.$LessonAttemptWordPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1161,7 +1161,7 @@ readonly fields: WordFieldRefs;
 export interface Prisma__WordClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-  lessons<T extends Prisma.Word$lessonsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Word$lessonsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LessonWordPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  lessonAttempts<T extends Prisma.Word$lessonAttemptsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Word$lessonAttemptsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LessonAttemptWordPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1594,27 +1594,27 @@ export type WordDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Internal
 }
 
 /**
- * Word.lessons
+ * Word.lessonAttempts
  */
-export type Word$lessonsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+export type Word$lessonAttemptsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
-   * Select specific fields to fetch from the LessonWord
+   * Select specific fields to fetch from the LessonAttemptWord
    */
-  select?: Prisma.LessonWordSelect<ExtArgs> | null
+  select?: Prisma.LessonAttemptWordSelect<ExtArgs> | null
   /**
-   * Omit specific fields from the LessonWord
+   * Omit specific fields from the LessonAttemptWord
    */
-  omit?: Prisma.LessonWordOmit<ExtArgs> | null
+  omit?: Prisma.LessonAttemptWordOmit<ExtArgs> | null
   /**
    * Choose, which related nodes to fetch as well
    */
-  include?: Prisma.LessonWordInclude<ExtArgs> | null
-  where?: Prisma.LessonWordWhereInput
-  orderBy?: Prisma.LessonWordOrderByWithRelationInput | Prisma.LessonWordOrderByWithRelationInput[]
-  cursor?: Prisma.LessonWordWhereUniqueInput
+  include?: Prisma.LessonAttemptWordInclude<ExtArgs> | null
+  where?: Prisma.LessonAttemptWordWhereInput
+  orderBy?: Prisma.LessonAttemptWordOrderByWithRelationInput | Prisma.LessonAttemptWordOrderByWithRelationInput[]
+  cursor?: Prisma.LessonAttemptWordWhereUniqueInput
   take?: number
   skip?: number
-  distinct?: Prisma.LessonWordScalarFieldEnum | Prisma.LessonWordScalarFieldEnum[]
+  distinct?: Prisma.LessonAttemptWordScalarFieldEnum | Prisma.LessonAttemptWordScalarFieldEnum[]
 }
 
 /**

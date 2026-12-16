@@ -391,7 +391,7 @@ export const ModelName = {
   LessonExercise: 'LessonExercise',
   LessonAttempt: 'LessonAttempt',
   ExerciseAttempt: 'ExerciseAttempt',
-  LessonWord: 'LessonWord',
+  LessonAttemptWord: 'LessonAttemptWord',
   Setting: 'Setting',
   LessonProposal: 'LessonProposal',
   UsageRecord: 'UsageRecord',
@@ -413,7 +413,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "word" | "rule" | "lesson" | "lessonExercise" | "lessonAttempt" | "exerciseAttempt" | "lessonWord" | "setting" | "lessonProposal" | "usageRecord" | "userAiRestriction" | "guardErrorEvent" | "ttsCacheEntry"
+    modelProps: "user" | "word" | "rule" | "lesson" | "lessonExercise" | "lessonAttempt" | "exerciseAttempt" | "lessonAttemptWord" | "setting" | "lessonProposal" | "usageRecord" | "userAiRestriction" | "guardErrorEvent" | "ttsCacheEntry"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -935,77 +935,77 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
-    LessonWord: {
-      payload: Prisma.$LessonWordPayload<ExtArgs>
-      fields: Prisma.LessonWordFieldRefs
+    LessonAttemptWord: {
+      payload: Prisma.$LessonAttemptWordPayload<ExtArgs>
+      fields: Prisma.LessonAttemptWordFieldRefs
       operations: {
         findUnique: {
-          args: Prisma.LessonWordFindUniqueArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$LessonWordPayload> | null
+          args: Prisma.LessonAttemptWordFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LessonAttemptWordPayload> | null
         }
         findUniqueOrThrow: {
-          args: Prisma.LessonWordFindUniqueOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$LessonWordPayload>
+          args: Prisma.LessonAttemptWordFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LessonAttemptWordPayload>
         }
         findFirst: {
-          args: Prisma.LessonWordFindFirstArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$LessonWordPayload> | null
+          args: Prisma.LessonAttemptWordFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LessonAttemptWordPayload> | null
         }
         findFirstOrThrow: {
-          args: Prisma.LessonWordFindFirstOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$LessonWordPayload>
+          args: Prisma.LessonAttemptWordFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LessonAttemptWordPayload>
         }
         findMany: {
-          args: Prisma.LessonWordFindManyArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$LessonWordPayload>[]
+          args: Prisma.LessonAttemptWordFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LessonAttemptWordPayload>[]
         }
         create: {
-          args: Prisma.LessonWordCreateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$LessonWordPayload>
+          args: Prisma.LessonAttemptWordCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LessonAttemptWordPayload>
         }
         createMany: {
-          args: Prisma.LessonWordCreateManyArgs<ExtArgs>
+          args: Prisma.LessonAttemptWordCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
         createManyAndReturn: {
-          args: Prisma.LessonWordCreateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$LessonWordPayload>[]
+          args: Prisma.LessonAttemptWordCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LessonAttemptWordPayload>[]
         }
         delete: {
-          args: Prisma.LessonWordDeleteArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$LessonWordPayload>
+          args: Prisma.LessonAttemptWordDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LessonAttemptWordPayload>
         }
         update: {
-          args: Prisma.LessonWordUpdateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$LessonWordPayload>
+          args: Prisma.LessonAttemptWordUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LessonAttemptWordPayload>
         }
         deleteMany: {
-          args: Prisma.LessonWordDeleteManyArgs<ExtArgs>
+          args: Prisma.LessonAttemptWordDeleteManyArgs<ExtArgs>
           result: BatchPayload
         }
         updateMany: {
-          args: Prisma.LessonWordUpdateManyArgs<ExtArgs>
+          args: Prisma.LessonAttemptWordUpdateManyArgs<ExtArgs>
           result: BatchPayload
         }
         updateManyAndReturn: {
-          args: Prisma.LessonWordUpdateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$LessonWordPayload>[]
+          args: Prisma.LessonAttemptWordUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LessonAttemptWordPayload>[]
         }
         upsert: {
-          args: Prisma.LessonWordUpsertArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$LessonWordPayload>
+          args: Prisma.LessonAttemptWordUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LessonAttemptWordPayload>
         }
         aggregate: {
-          args: Prisma.LessonWordAggregateArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.AggregateLessonWord>
+          args: Prisma.LessonAttemptWordAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateLessonAttemptWord>
         }
         groupBy: {
-          args: Prisma.LessonWordGroupByArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.LessonWordGroupByOutputType>[]
+          args: Prisma.LessonAttemptWordGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LessonAttemptWordGroupByOutputType>[]
         }
         count: {
-          args: Prisma.LessonWordCountArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.LessonWordCountAggregateOutputType> | number
+          args: Prisma.LessonAttemptWordCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LessonAttemptWordCountAggregateOutputType> | number
         }
       }
     }
@@ -1539,7 +1539,6 @@ export const LessonScalarFieldEnum = {
   date: 'date',
   ruleId: 'ruleId',
   isReview: 'isReview',
-  wordsCount: 'wordsCount',
   rawPrompt: 'rawPrompt',
   userId: 'userId',
   createdAt: 'createdAt',
@@ -1567,6 +1566,7 @@ export const LessonAttemptScalarFieldEnum = {
   lessonId: 'lessonId',
   attemptNumber: 'attemptNumber',
   status: 'status',
+  wordsCount: 'wordsCount',
   submissionImage: 'submissionImage',
   overallScore: 'overallScore',
   generalFeedback: 'generalFeedback',
@@ -1595,12 +1595,12 @@ export const ExerciseAttemptScalarFieldEnum = {
 export type ExerciseAttemptScalarFieldEnum = (typeof ExerciseAttemptScalarFieldEnum)[keyof typeof ExerciseAttemptScalarFieldEnum]
 
 
-export const LessonWordScalarFieldEnum = {
-  lessonId: 'lessonId',
+export const LessonAttemptWordScalarFieldEnum = {
+  lessonAttemptId: 'lessonAttemptId',
   wordId: 'wordId'
 } as const
 
-export type LessonWordScalarFieldEnum = (typeof LessonWordScalarFieldEnum)[keyof typeof LessonWordScalarFieldEnum]
+export type LessonAttemptWordScalarFieldEnum = (typeof LessonAttemptWordScalarFieldEnum)[keyof typeof LessonAttemptWordScalarFieldEnum]
 
 
 export const SettingScalarFieldEnum = {
@@ -1917,7 +1917,7 @@ export type GlobalOmitConfig = {
   lessonExercise?: Prisma.LessonExerciseOmit
   lessonAttempt?: Prisma.LessonAttemptOmit
   exerciseAttempt?: Prisma.ExerciseAttemptOmit
-  lessonWord?: Prisma.LessonWordOmit
+  lessonAttemptWord?: Prisma.LessonAttemptWordOmit
   setting?: Prisma.SettingOmit
   lessonProposal?: Prisma.LessonProposalOmit
   usageRecord?: Prisma.UsageRecordOmit

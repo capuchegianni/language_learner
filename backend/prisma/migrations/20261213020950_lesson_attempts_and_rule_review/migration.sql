@@ -7,6 +7,7 @@ CREATE TABLE "LessonAttempt" (
     "lessonId" TEXT NOT NULL,
     "attemptNumber" INTEGER NOT NULL DEFAULT 1,
     "status" TEXT NOT NULL DEFAULT 'GENERATED',
+    "wordsCount" INTEGER NOT NULL DEFAULT 0,
     "submissionImage" TEXT,
     "overallScore" INTEGER,
     "generalFeedback" TEXT,
@@ -15,6 +16,16 @@ CREATE TABLE "LessonAttempt" (
     "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" DATETIME NOT NULL,
     CONSTRAINT "LessonAttempt_lessonId_fkey" FOREIGN KEY ("lessonId") REFERENCES "Lesson" ("id") ON DELETE CASCADE ON UPDATE CASCADE
+);
+
+-- CreateTable
+CREATE TABLE "LessonAttemptWord" (
+    "lessonAttemptId" TEXT NOT NULL,
+    "wordId" TEXT NOT NULL,
+
+    PRIMARY KEY ("lessonAttemptId", "wordId"),
+    CONSTRAINT "LessonAttemptWord_lessonAttemptId_fkey" FOREIGN KEY ("lessonAttemptId") REFERENCES "LessonAttempt" ("id") ON DELETE CASCADE ON UPDATE CASCADE,
+    CONSTRAINT "LessonAttemptWord_wordId_fkey" FOREIGN KEY ("wordId") REFERENCES "Word" ("id") ON DELETE CASCADE ON UPDATE CASCADE
 );
 
 -- CreateTable
@@ -35,7 +46,7 @@ CREATE TABLE "ExerciseAttempt" (
 
 -- Backfill LessonAttempt
 INSERT INTO "LessonAttempt" (
-    "id", "lessonId", "attemptNumber", "status", "submissionImage",
+    "id", "lessonId", "attemptNumber", "status", "wordsCount", "submissionImage",
     "overallScore", "generalFeedback", "handwrittenOcrText", "completedAt",
     "createdAt", "updatedAt"
 )
@@ -44,6 +55,7 @@ SELECT
     "id",
     1,
     "status",
+    "wordsCount",
     "submissionImage",
     "overallScore",
     "generalFeedback",
@@ -52,6 +64,16 @@ SELECT
     "createdAt",
     "updatedAt"
 FROM "Lesson";
+
+-- Backfill LessonAttemptWord
+INSERT INTO "LessonAttemptWord" ("lessonAttemptId", "wordId")
+SELECT
+    'att1-' || "lessonId",
+    "wordId"
+FROM "LessonWord";
+
+-- DropTable
+DROP TABLE "LessonWord";
 
 -- Backfill ExerciseAttempt
 INSERT INTO "ExerciseAttempt" (
@@ -82,7 +104,6 @@ CREATE TABLE "new_Lesson" (
     "date" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "ruleId" TEXT,
     "isReview" BOOLEAN NOT NULL DEFAULT false,
-    "wordsCount" INTEGER NOT NULL DEFAULT 5,
     "rawPrompt" TEXT,
     "userId" TEXT NOT NULL,
     "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -90,7 +111,7 @@ CREATE TABLE "new_Lesson" (
     CONSTRAINT "Lesson_ruleId_fkey" FOREIGN KEY ("ruleId") REFERENCES "Rule" ("id") ON DELETE SET NULL ON UPDATE CASCADE,
     CONSTRAINT "Lesson_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User" ("id") ON DELETE CASCADE ON UPDATE CASCADE
 );
-INSERT INTO "new_Lesson" ("createdAt", "date", "id", "isReview", "rawPrompt", "ruleId", "title", "updatedAt", "userId", "wordsCount") SELECT "createdAt", "date", "id", "isReview", "rawPrompt", "ruleId", "title", "updatedAt", "userId", "wordsCount" FROM "Lesson";
+INSERT INTO "new_Lesson" ("createdAt", "date", "id", "isReview", "rawPrompt", "ruleId", "title", "updatedAt", "userId") SELECT "createdAt", "date", "id", "isReview", "rawPrompt", "ruleId", "title", "updatedAt", "userId" FROM "Lesson";
 DROP TABLE "Lesson";
 ALTER TABLE "new_Lesson" RENAME TO "Lesson";
 CREATE INDEX "Lesson_ruleId_idx" ON "Lesson"("ruleId");
@@ -146,6 +167,12 @@ CREATE INDEX "ExerciseAttempt_lessonExerciseId_idx" ON "ExerciseAttempt"("lesson
 
 -- CreateIndex
 CREATE UNIQUE INDEX "ExerciseAttempt_lessonAttemptId_exerciseNumber_key" ON "ExerciseAttempt"("lessonAttemptId", "exerciseNumber");
+
+-- CreateIndex
+CREATE INDEX "LessonAttemptWord_wordId_idx" ON "LessonAttemptWord"("wordId");
+
+-- CreateIndex
+CREATE INDEX "LessonAttemptWord_lessonAttemptId_idx" ON "LessonAttemptWord"("lessonAttemptId");
 
 PRAGMA foreign_keys=ON;
 PRAGMA defer_foreign_keys=OFF;

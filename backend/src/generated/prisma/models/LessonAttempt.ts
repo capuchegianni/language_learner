@@ -28,11 +28,13 @@ export type AggregateLessonAttempt = {
 
 export type LessonAttemptAvgAggregateOutputType = {
   attemptNumber: number | null
+  wordsCount: number | null
   overallScore: number | null
 }
 
 export type LessonAttemptSumAggregateOutputType = {
   attemptNumber: number | null
+  wordsCount: number | null
   overallScore: number | null
 }
 
@@ -41,6 +43,7 @@ export type LessonAttemptMinAggregateOutputType = {
   lessonId: string | null
   attemptNumber: number | null
   status: $Enums.LessonStatus | null
+  wordsCount: number | null
   submissionImage: string | null
   overallScore: number | null
   generalFeedback: string | null
@@ -55,6 +58,7 @@ export type LessonAttemptMaxAggregateOutputType = {
   lessonId: string | null
   attemptNumber: number | null
   status: $Enums.LessonStatus | null
+  wordsCount: number | null
   submissionImage: string | null
   overallScore: number | null
   generalFeedback: string | null
@@ -69,6 +73,7 @@ export type LessonAttemptCountAggregateOutputType = {
   lessonId: number
   attemptNumber: number
   status: number
+  wordsCount: number
   submissionImage: number
   overallScore: number
   generalFeedback: number
@@ -82,11 +87,13 @@ export type LessonAttemptCountAggregateOutputType = {
 
 export type LessonAttemptAvgAggregateInputType = {
   attemptNumber?: true
+  wordsCount?: true
   overallScore?: true
 }
 
 export type LessonAttemptSumAggregateInputType = {
   attemptNumber?: true
+  wordsCount?: true
   overallScore?: true
 }
 
@@ -95,6 +102,7 @@ export type LessonAttemptMinAggregateInputType = {
   lessonId?: true
   attemptNumber?: true
   status?: true
+  wordsCount?: true
   submissionImage?: true
   overallScore?: true
   generalFeedback?: true
@@ -109,6 +117,7 @@ export type LessonAttemptMaxAggregateInputType = {
   lessonId?: true
   attemptNumber?: true
   status?: true
+  wordsCount?: true
   submissionImage?: true
   overallScore?: true
   generalFeedback?: true
@@ -123,6 +132,7 @@ export type LessonAttemptCountAggregateInputType = {
   lessonId?: true
   attemptNumber?: true
   status?: true
+  wordsCount?: true
   submissionImage?: true
   overallScore?: true
   generalFeedback?: true
@@ -224,6 +234,7 @@ export type LessonAttemptGroupByOutputType = {
   lessonId: string
   attemptNumber: number
   status: $Enums.LessonStatus
+  wordsCount: number
   submissionImage: string | null
   overallScore: number | null
   generalFeedback: string | null
@@ -261,6 +272,7 @@ export type LessonAttemptWhereInput = {
   lessonId?: Prisma.StringFilter<"LessonAttempt"> | string
   attemptNumber?: Prisma.IntFilter<"LessonAttempt"> | number
   status?: Prisma.EnumLessonStatusFilter<"LessonAttempt"> | $Enums.LessonStatus
+  wordsCount?: Prisma.IntFilter<"LessonAttempt"> | number
   submissionImage?: Prisma.StringNullableFilter<"LessonAttempt"> | string | null
   overallScore?: Prisma.IntNullableFilter<"LessonAttempt"> | number | null
   generalFeedback?: Prisma.StringNullableFilter<"LessonAttempt"> | string | null
@@ -269,6 +281,7 @@ export type LessonAttemptWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"LessonAttempt"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"LessonAttempt"> | Date | string
   lesson?: Prisma.XOR<Prisma.LessonScalarRelationFilter, Prisma.LessonWhereInput>
+  words?: Prisma.LessonAttemptWordListRelationFilter
   exerciseAttempts?: Prisma.ExerciseAttemptListRelationFilter
 }
 
@@ -277,6 +290,7 @@ export type LessonAttemptOrderByWithRelationInput = {
   lessonId?: Prisma.SortOrder
   attemptNumber?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  wordsCount?: Prisma.SortOrder
   submissionImage?: Prisma.SortOrderInput | Prisma.SortOrder
   overallScore?: Prisma.SortOrderInput | Prisma.SortOrder
   generalFeedback?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -285,6 +299,7 @@ export type LessonAttemptOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   lesson?: Prisma.LessonOrderByWithRelationInput
+  words?: Prisma.LessonAttemptWordOrderByRelationAggregateInput
   exerciseAttempts?: Prisma.ExerciseAttemptOrderByRelationAggregateInput
 }
 
@@ -297,6 +312,7 @@ export type LessonAttemptWhereUniqueInput = Prisma.AtLeast<{
   lessonId?: Prisma.StringFilter<"LessonAttempt"> | string
   attemptNumber?: Prisma.IntFilter<"LessonAttempt"> | number
   status?: Prisma.EnumLessonStatusFilter<"LessonAttempt"> | $Enums.LessonStatus
+  wordsCount?: Prisma.IntFilter<"LessonAttempt"> | number
   submissionImage?: Prisma.StringNullableFilter<"LessonAttempt"> | string | null
   overallScore?: Prisma.IntNullableFilter<"LessonAttempt"> | number | null
   generalFeedback?: Prisma.StringNullableFilter<"LessonAttempt"> | string | null
@@ -305,6 +321,7 @@ export type LessonAttemptWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"LessonAttempt"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"LessonAttempt"> | Date | string
   lesson?: Prisma.XOR<Prisma.LessonScalarRelationFilter, Prisma.LessonWhereInput>
+  words?: Prisma.LessonAttemptWordListRelationFilter
   exerciseAttempts?: Prisma.ExerciseAttemptListRelationFilter
 }, "id" | "lessonId_attemptNumber">
 
@@ -313,6 +330,7 @@ export type LessonAttemptOrderByWithAggregationInput = {
   lessonId?: Prisma.SortOrder
   attemptNumber?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  wordsCount?: Prisma.SortOrder
   submissionImage?: Prisma.SortOrderInput | Prisma.SortOrder
   overallScore?: Prisma.SortOrderInput | Prisma.SortOrder
   generalFeedback?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -335,6 +353,7 @@ export type LessonAttemptScalarWhereWithAggregatesInput = {
   lessonId?: Prisma.StringWithAggregatesFilter<"LessonAttempt"> | string
   attemptNumber?: Prisma.IntWithAggregatesFilter<"LessonAttempt"> | number
   status?: Prisma.EnumLessonStatusWithAggregatesFilter<"LessonAttempt"> | $Enums.LessonStatus
+  wordsCount?: Prisma.IntWithAggregatesFilter<"LessonAttempt"> | number
   submissionImage?: Prisma.StringNullableWithAggregatesFilter<"LessonAttempt"> | string | null
   overallScore?: Prisma.IntNullableWithAggregatesFilter<"LessonAttempt"> | number | null
   generalFeedback?: Prisma.StringNullableWithAggregatesFilter<"LessonAttempt"> | string | null
@@ -348,6 +367,7 @@ export type LessonAttemptCreateInput = {
   id?: string
   attemptNumber?: number
   status?: $Enums.LessonStatus
+  wordsCount?: number
   submissionImage?: string | null
   overallScore?: number | null
   generalFeedback?: string | null
@@ -356,6 +376,7 @@ export type LessonAttemptCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   lesson: Prisma.LessonCreateNestedOneWithoutAttemptsInput
+  words?: Prisma.LessonAttemptWordCreateNestedManyWithoutLessonAttemptInput
   exerciseAttempts?: Prisma.ExerciseAttemptCreateNestedManyWithoutLessonAttemptInput
 }
 
@@ -364,6 +385,7 @@ export type LessonAttemptUncheckedCreateInput = {
   lessonId: string
   attemptNumber?: number
   status?: $Enums.LessonStatus
+  wordsCount?: number
   submissionImage?: string | null
   overallScore?: number | null
   generalFeedback?: string | null
@@ -371,6 +393,7 @@ export type LessonAttemptUncheckedCreateInput = {
   completedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  words?: Prisma.LessonAttemptWordUncheckedCreateNestedManyWithoutLessonAttemptInput
   exerciseAttempts?: Prisma.ExerciseAttemptUncheckedCreateNestedManyWithoutLessonAttemptInput
 }
 
@@ -378,6 +401,7 @@ export type LessonAttemptUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   attemptNumber?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumLessonStatusFieldUpdateOperationsInput | $Enums.LessonStatus
+  wordsCount?: Prisma.IntFieldUpdateOperationsInput | number
   submissionImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   overallScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   generalFeedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -386,6 +410,7 @@ export type LessonAttemptUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lesson?: Prisma.LessonUpdateOneRequiredWithoutAttemptsNestedInput
+  words?: Prisma.LessonAttemptWordUpdateManyWithoutLessonAttemptNestedInput
   exerciseAttempts?: Prisma.ExerciseAttemptUpdateManyWithoutLessonAttemptNestedInput
 }
 
@@ -394,6 +419,7 @@ export type LessonAttemptUncheckedUpdateInput = {
   lessonId?: Prisma.StringFieldUpdateOperationsInput | string
   attemptNumber?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumLessonStatusFieldUpdateOperationsInput | $Enums.LessonStatus
+  wordsCount?: Prisma.IntFieldUpdateOperationsInput | number
   submissionImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   overallScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   generalFeedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -401,6 +427,7 @@ export type LessonAttemptUncheckedUpdateInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  words?: Prisma.LessonAttemptWordUncheckedUpdateManyWithoutLessonAttemptNestedInput
   exerciseAttempts?: Prisma.ExerciseAttemptUncheckedUpdateManyWithoutLessonAttemptNestedInput
 }
 
@@ -409,6 +436,7 @@ export type LessonAttemptCreateManyInput = {
   lessonId: string
   attemptNumber?: number
   status?: $Enums.LessonStatus
+  wordsCount?: number
   submissionImage?: string | null
   overallScore?: number | null
   generalFeedback?: string | null
@@ -422,6 +450,7 @@ export type LessonAttemptUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   attemptNumber?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumLessonStatusFieldUpdateOperationsInput | $Enums.LessonStatus
+  wordsCount?: Prisma.IntFieldUpdateOperationsInput | number
   submissionImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   overallScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   generalFeedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -436,6 +465,7 @@ export type LessonAttemptUncheckedUpdateManyInput = {
   lessonId?: Prisma.StringFieldUpdateOperationsInput | string
   attemptNumber?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumLessonStatusFieldUpdateOperationsInput | $Enums.LessonStatus
+  wordsCount?: Prisma.IntFieldUpdateOperationsInput | number
   submissionImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   overallScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   generalFeedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -465,6 +495,7 @@ export type LessonAttemptCountOrderByAggregateInput = {
   lessonId?: Prisma.SortOrder
   attemptNumber?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  wordsCount?: Prisma.SortOrder
   submissionImage?: Prisma.SortOrder
   overallScore?: Prisma.SortOrder
   generalFeedback?: Prisma.SortOrder
@@ -476,6 +507,7 @@ export type LessonAttemptCountOrderByAggregateInput = {
 
 export type LessonAttemptAvgOrderByAggregateInput = {
   attemptNumber?: Prisma.SortOrder
+  wordsCount?: Prisma.SortOrder
   overallScore?: Prisma.SortOrder
 }
 
@@ -484,6 +516,7 @@ export type LessonAttemptMaxOrderByAggregateInput = {
   lessonId?: Prisma.SortOrder
   attemptNumber?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  wordsCount?: Prisma.SortOrder
   submissionImage?: Prisma.SortOrder
   overallScore?: Prisma.SortOrder
   generalFeedback?: Prisma.SortOrder
@@ -498,6 +531,7 @@ export type LessonAttemptMinOrderByAggregateInput = {
   lessonId?: Prisma.SortOrder
   attemptNumber?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  wordsCount?: Prisma.SortOrder
   submissionImage?: Prisma.SortOrder
   overallScore?: Prisma.SortOrder
   generalFeedback?: Prisma.SortOrder
@@ -509,6 +543,7 @@ export type LessonAttemptMinOrderByAggregateInput = {
 
 export type LessonAttemptSumOrderByAggregateInput = {
   attemptNumber?: Prisma.SortOrder
+  wordsCount?: Prisma.SortOrder
   overallScore?: Prisma.SortOrder
 }
 
@@ -589,10 +624,25 @@ export type LessonAttemptUpdateOneRequiredWithoutExerciseAttemptsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.LessonAttemptUpdateToOneWithWhereWithoutExerciseAttemptsInput, Prisma.LessonAttemptUpdateWithoutExerciseAttemptsInput>, Prisma.LessonAttemptUncheckedUpdateWithoutExerciseAttemptsInput>
 }
 
+export type LessonAttemptCreateNestedOneWithoutWordsInput = {
+  create?: Prisma.XOR<Prisma.LessonAttemptCreateWithoutWordsInput, Prisma.LessonAttemptUncheckedCreateWithoutWordsInput>
+  connectOrCreate?: Prisma.LessonAttemptCreateOrConnectWithoutWordsInput
+  connect?: Prisma.LessonAttemptWhereUniqueInput
+}
+
+export type LessonAttemptUpdateOneRequiredWithoutWordsNestedInput = {
+  create?: Prisma.XOR<Prisma.LessonAttemptCreateWithoutWordsInput, Prisma.LessonAttemptUncheckedCreateWithoutWordsInput>
+  connectOrCreate?: Prisma.LessonAttemptCreateOrConnectWithoutWordsInput
+  upsert?: Prisma.LessonAttemptUpsertWithoutWordsInput
+  connect?: Prisma.LessonAttemptWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.LessonAttemptUpdateToOneWithWhereWithoutWordsInput, Prisma.LessonAttemptUpdateWithoutWordsInput>, Prisma.LessonAttemptUncheckedUpdateWithoutWordsInput>
+}
+
 export type LessonAttemptCreateWithoutLessonInput = {
   id?: string
   attemptNumber?: number
   status?: $Enums.LessonStatus
+  wordsCount?: number
   submissionImage?: string | null
   overallScore?: number | null
   generalFeedback?: string | null
@@ -600,6 +650,7 @@ export type LessonAttemptCreateWithoutLessonInput = {
   completedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  words?: Prisma.LessonAttemptWordCreateNestedManyWithoutLessonAttemptInput
   exerciseAttempts?: Prisma.ExerciseAttemptCreateNestedManyWithoutLessonAttemptInput
 }
 
@@ -607,6 +658,7 @@ export type LessonAttemptUncheckedCreateWithoutLessonInput = {
   id?: string
   attemptNumber?: number
   status?: $Enums.LessonStatus
+  wordsCount?: number
   submissionImage?: string | null
   overallScore?: number | null
   generalFeedback?: string | null
@@ -614,6 +666,7 @@ export type LessonAttemptUncheckedCreateWithoutLessonInput = {
   completedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  words?: Prisma.LessonAttemptWordUncheckedCreateNestedManyWithoutLessonAttemptInput
   exerciseAttempts?: Prisma.ExerciseAttemptUncheckedCreateNestedManyWithoutLessonAttemptInput
 }
 
@@ -650,6 +703,7 @@ export type LessonAttemptScalarWhereInput = {
   lessonId?: Prisma.StringFilter<"LessonAttempt"> | string
   attemptNumber?: Prisma.IntFilter<"LessonAttempt"> | number
   status?: Prisma.EnumLessonStatusFilter<"LessonAttempt"> | $Enums.LessonStatus
+  wordsCount?: Prisma.IntFilter<"LessonAttempt"> | number
   submissionImage?: Prisma.StringNullableFilter<"LessonAttempt"> | string | null
   overallScore?: Prisma.IntNullableFilter<"LessonAttempt"> | number | null
   generalFeedback?: Prisma.StringNullableFilter<"LessonAttempt"> | string | null
@@ -663,6 +717,7 @@ export type LessonAttemptCreateWithoutExerciseAttemptsInput = {
   id?: string
   attemptNumber?: number
   status?: $Enums.LessonStatus
+  wordsCount?: number
   submissionImage?: string | null
   overallScore?: number | null
   generalFeedback?: string | null
@@ -671,6 +726,7 @@ export type LessonAttemptCreateWithoutExerciseAttemptsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   lesson: Prisma.LessonCreateNestedOneWithoutAttemptsInput
+  words?: Prisma.LessonAttemptWordCreateNestedManyWithoutLessonAttemptInput
 }
 
 export type LessonAttemptUncheckedCreateWithoutExerciseAttemptsInput = {
@@ -678,6 +734,7 @@ export type LessonAttemptUncheckedCreateWithoutExerciseAttemptsInput = {
   lessonId: string
   attemptNumber?: number
   status?: $Enums.LessonStatus
+  wordsCount?: number
   submissionImage?: string | null
   overallScore?: number | null
   generalFeedback?: string | null
@@ -685,6 +742,7 @@ export type LessonAttemptUncheckedCreateWithoutExerciseAttemptsInput = {
   completedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  words?: Prisma.LessonAttemptWordUncheckedCreateNestedManyWithoutLessonAttemptInput
 }
 
 export type LessonAttemptCreateOrConnectWithoutExerciseAttemptsInput = {
@@ -707,6 +765,7 @@ export type LessonAttemptUpdateWithoutExerciseAttemptsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   attemptNumber?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumLessonStatusFieldUpdateOperationsInput | $Enums.LessonStatus
+  wordsCount?: Prisma.IntFieldUpdateOperationsInput | number
   submissionImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   overallScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   generalFeedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -715,6 +774,7 @@ export type LessonAttemptUpdateWithoutExerciseAttemptsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lesson?: Prisma.LessonUpdateOneRequiredWithoutAttemptsNestedInput
+  words?: Prisma.LessonAttemptWordUpdateManyWithoutLessonAttemptNestedInput
 }
 
 export type LessonAttemptUncheckedUpdateWithoutExerciseAttemptsInput = {
@@ -722,6 +782,7 @@ export type LessonAttemptUncheckedUpdateWithoutExerciseAttemptsInput = {
   lessonId?: Prisma.StringFieldUpdateOperationsInput | string
   attemptNumber?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumLessonStatusFieldUpdateOperationsInput | $Enums.LessonStatus
+  wordsCount?: Prisma.IntFieldUpdateOperationsInput | number
   submissionImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   overallScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   generalFeedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -729,12 +790,94 @@ export type LessonAttemptUncheckedUpdateWithoutExerciseAttemptsInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  words?: Prisma.LessonAttemptWordUncheckedUpdateManyWithoutLessonAttemptNestedInput
+}
+
+export type LessonAttemptCreateWithoutWordsInput = {
+  id?: string
+  attemptNumber?: number
+  status?: $Enums.LessonStatus
+  wordsCount?: number
+  submissionImage?: string | null
+  overallScore?: number | null
+  generalFeedback?: string | null
+  handwrittenOcrText?: string | null
+  completedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  lesson: Prisma.LessonCreateNestedOneWithoutAttemptsInput
+  exerciseAttempts?: Prisma.ExerciseAttemptCreateNestedManyWithoutLessonAttemptInput
+}
+
+export type LessonAttemptUncheckedCreateWithoutWordsInput = {
+  id?: string
+  lessonId: string
+  attemptNumber?: number
+  status?: $Enums.LessonStatus
+  wordsCount?: number
+  submissionImage?: string | null
+  overallScore?: number | null
+  generalFeedback?: string | null
+  handwrittenOcrText?: string | null
+  completedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  exerciseAttempts?: Prisma.ExerciseAttemptUncheckedCreateNestedManyWithoutLessonAttemptInput
+}
+
+export type LessonAttemptCreateOrConnectWithoutWordsInput = {
+  where: Prisma.LessonAttemptWhereUniqueInput
+  create: Prisma.XOR<Prisma.LessonAttemptCreateWithoutWordsInput, Prisma.LessonAttemptUncheckedCreateWithoutWordsInput>
+}
+
+export type LessonAttemptUpsertWithoutWordsInput = {
+  update: Prisma.XOR<Prisma.LessonAttemptUpdateWithoutWordsInput, Prisma.LessonAttemptUncheckedUpdateWithoutWordsInput>
+  create: Prisma.XOR<Prisma.LessonAttemptCreateWithoutWordsInput, Prisma.LessonAttemptUncheckedCreateWithoutWordsInput>
+  where?: Prisma.LessonAttemptWhereInput
+}
+
+export type LessonAttemptUpdateToOneWithWhereWithoutWordsInput = {
+  where?: Prisma.LessonAttemptWhereInput
+  data: Prisma.XOR<Prisma.LessonAttemptUpdateWithoutWordsInput, Prisma.LessonAttemptUncheckedUpdateWithoutWordsInput>
+}
+
+export type LessonAttemptUpdateWithoutWordsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  attemptNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.EnumLessonStatusFieldUpdateOperationsInput | $Enums.LessonStatus
+  wordsCount?: Prisma.IntFieldUpdateOperationsInput | number
+  submissionImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  overallScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  generalFeedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  handwrittenOcrText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lesson?: Prisma.LessonUpdateOneRequiredWithoutAttemptsNestedInput
+  exerciseAttempts?: Prisma.ExerciseAttemptUpdateManyWithoutLessonAttemptNestedInput
+}
+
+export type LessonAttemptUncheckedUpdateWithoutWordsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  lessonId?: Prisma.StringFieldUpdateOperationsInput | string
+  attemptNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.EnumLessonStatusFieldUpdateOperationsInput | $Enums.LessonStatus
+  wordsCount?: Prisma.IntFieldUpdateOperationsInput | number
+  submissionImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  overallScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  generalFeedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  handwrittenOcrText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  exerciseAttempts?: Prisma.ExerciseAttemptUncheckedUpdateManyWithoutLessonAttemptNestedInput
 }
 
 export type LessonAttemptCreateManyLessonInput = {
   id?: string
   attemptNumber?: number
   status?: $Enums.LessonStatus
+  wordsCount?: number
   submissionImage?: string | null
   overallScore?: number | null
   generalFeedback?: string | null
@@ -748,6 +891,7 @@ export type LessonAttemptUpdateWithoutLessonInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   attemptNumber?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumLessonStatusFieldUpdateOperationsInput | $Enums.LessonStatus
+  wordsCount?: Prisma.IntFieldUpdateOperationsInput | number
   submissionImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   overallScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   generalFeedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -755,6 +899,7 @@ export type LessonAttemptUpdateWithoutLessonInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  words?: Prisma.LessonAttemptWordUpdateManyWithoutLessonAttemptNestedInput
   exerciseAttempts?: Prisma.ExerciseAttemptUpdateManyWithoutLessonAttemptNestedInput
 }
 
@@ -762,6 +907,7 @@ export type LessonAttemptUncheckedUpdateWithoutLessonInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   attemptNumber?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumLessonStatusFieldUpdateOperationsInput | $Enums.LessonStatus
+  wordsCount?: Prisma.IntFieldUpdateOperationsInput | number
   submissionImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   overallScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   generalFeedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -769,6 +915,7 @@ export type LessonAttemptUncheckedUpdateWithoutLessonInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  words?: Prisma.LessonAttemptWordUncheckedUpdateManyWithoutLessonAttemptNestedInput
   exerciseAttempts?: Prisma.ExerciseAttemptUncheckedUpdateManyWithoutLessonAttemptNestedInput
 }
 
@@ -776,6 +923,7 @@ export type LessonAttemptUncheckedUpdateManyWithoutLessonInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   attemptNumber?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumLessonStatusFieldUpdateOperationsInput | $Enums.LessonStatus
+  wordsCount?: Prisma.IntFieldUpdateOperationsInput | number
   submissionImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   overallScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   generalFeedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -791,10 +939,12 @@ export type LessonAttemptUncheckedUpdateManyWithoutLessonInput = {
  */
 
 export type LessonAttemptCountOutputType = {
+  words: number
   exerciseAttempts: number
 }
 
 export type LessonAttemptCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  words?: boolean | LessonAttemptCountOutputTypeCountWordsArgs
   exerciseAttempts?: boolean | LessonAttemptCountOutputTypeCountExerciseAttemptsArgs
 }
 
@@ -811,6 +961,13 @@ export type LessonAttemptCountOutputTypeDefaultArgs<ExtArgs extends runtime.Type
 /**
  * LessonAttemptCountOutputType without action
  */
+export type LessonAttemptCountOutputTypeCountWordsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.LessonAttemptWordWhereInput
+}
+
+/**
+ * LessonAttemptCountOutputType without action
+ */
 export type LessonAttemptCountOutputTypeCountExerciseAttemptsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.ExerciseAttemptWhereInput
 }
@@ -821,6 +978,7 @@ export type LessonAttemptSelect<ExtArgs extends runtime.Types.Extensions.Interna
   lessonId?: boolean
   attemptNumber?: boolean
   status?: boolean
+  wordsCount?: boolean
   submissionImage?: boolean
   overallScore?: boolean
   generalFeedback?: boolean
@@ -829,6 +987,7 @@ export type LessonAttemptSelect<ExtArgs extends runtime.Types.Extensions.Interna
   createdAt?: boolean
   updatedAt?: boolean
   lesson?: boolean | Prisma.LessonDefaultArgs<ExtArgs>
+  words?: boolean | Prisma.LessonAttempt$wordsArgs<ExtArgs>
   exerciseAttempts?: boolean | Prisma.LessonAttempt$exerciseAttemptsArgs<ExtArgs>
   _count?: boolean | Prisma.LessonAttemptCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["lessonAttempt"]>
@@ -838,6 +997,7 @@ export type LessonAttemptSelectCreateManyAndReturn<ExtArgs extends runtime.Types
   lessonId?: boolean
   attemptNumber?: boolean
   status?: boolean
+  wordsCount?: boolean
   submissionImage?: boolean
   overallScore?: boolean
   generalFeedback?: boolean
@@ -853,6 +1013,7 @@ export type LessonAttemptSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
   lessonId?: boolean
   attemptNumber?: boolean
   status?: boolean
+  wordsCount?: boolean
   submissionImage?: boolean
   overallScore?: boolean
   generalFeedback?: boolean
@@ -868,6 +1029,7 @@ export type LessonAttemptSelectScalar = {
   lessonId?: boolean
   attemptNumber?: boolean
   status?: boolean
+  wordsCount?: boolean
   submissionImage?: boolean
   overallScore?: boolean
   generalFeedback?: boolean
@@ -877,9 +1039,10 @@ export type LessonAttemptSelectScalar = {
   updatedAt?: boolean
 }
 
-export type LessonAttemptOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "lessonId" | "attemptNumber" | "status" | "submissionImage" | "overallScore" | "generalFeedback" | "handwrittenOcrText" | "completedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["lessonAttempt"]>
+export type LessonAttemptOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "lessonId" | "attemptNumber" | "status" | "wordsCount" | "submissionImage" | "overallScore" | "generalFeedback" | "handwrittenOcrText" | "completedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["lessonAttempt"]>
 export type LessonAttemptInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   lesson?: boolean | Prisma.LessonDefaultArgs<ExtArgs>
+  words?: boolean | Prisma.LessonAttempt$wordsArgs<ExtArgs>
   exerciseAttempts?: boolean | Prisma.LessonAttempt$exerciseAttemptsArgs<ExtArgs>
   _count?: boolean | Prisma.LessonAttemptCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -894,6 +1057,7 @@ export type $LessonAttemptPayload<ExtArgs extends runtime.Types.Extensions.Inter
   name: "LessonAttempt"
   objects: {
     lesson: Prisma.$LessonPayload<ExtArgs>
+    words: Prisma.$LessonAttemptWordPayload<ExtArgs>[]
     exerciseAttempts: Prisma.$ExerciseAttemptPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -901,6 +1065,7 @@ export type $LessonAttemptPayload<ExtArgs extends runtime.Types.Extensions.Inter
     lessonId: string
     attemptNumber: number
     status: $Enums.LessonStatus
+    wordsCount: number
     submissionImage: string | null
     overallScore: number | null
     generalFeedback: string | null
@@ -1303,6 +1468,7 @@ readonly fields: LessonAttemptFieldRefs;
 export interface Prisma__LessonAttemptClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   lesson<T extends Prisma.LessonDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LessonDefaultArgs<ExtArgs>>): Prisma.Prisma__LessonClient<runtime.Types.Result.GetResult<Prisma.$LessonPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  words<T extends Prisma.LessonAttempt$wordsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LessonAttempt$wordsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LessonAttemptWordPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   exerciseAttempts<T extends Prisma.LessonAttempt$exerciseAttemptsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LessonAttempt$exerciseAttemptsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExerciseAttemptPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1337,6 +1503,7 @@ export interface LessonAttemptFieldRefs {
   readonly lessonId: Prisma.FieldRef<"LessonAttempt", 'String'>
   readonly attemptNumber: Prisma.FieldRef<"LessonAttempt", 'Int'>
   readonly status: Prisma.FieldRef<"LessonAttempt", 'LessonStatus'>
+  readonly wordsCount: Prisma.FieldRef<"LessonAttempt", 'Int'>
   readonly submissionImage: Prisma.FieldRef<"LessonAttempt", 'String'>
   readonly overallScore: Prisma.FieldRef<"LessonAttempt", 'Int'>
   readonly generalFeedback: Prisma.FieldRef<"LessonAttempt", 'String'>
@@ -1735,6 +1902,30 @@ export type LessonAttemptDeleteManyArgs<ExtArgs extends runtime.Types.Extensions
    * Limit how many LessonAttempts to delete.
    */
   limit?: number
+}
+
+/**
+ * LessonAttempt.words
+ */
+export type LessonAttempt$wordsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LessonAttemptWord
+   */
+  select?: Prisma.LessonAttemptWordSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the LessonAttemptWord
+   */
+  omit?: Prisma.LessonAttemptWordOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LessonAttemptWordInclude<ExtArgs> | null
+  where?: Prisma.LessonAttemptWordWhereInput
+  orderBy?: Prisma.LessonAttemptWordOrderByWithRelationInput | Prisma.LessonAttemptWordOrderByWithRelationInput[]
+  cursor?: Prisma.LessonAttemptWordWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.LessonAttemptWordScalarFieldEnum | Prisma.LessonAttemptWordScalarFieldEnum[]
 }
 
 /**

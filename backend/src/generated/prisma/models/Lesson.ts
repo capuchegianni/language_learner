@@ -20,18 +20,8 @@ export type LessonModel = runtime.Types.Result.DefaultSelection<Prisma.$LessonPa
 
 export type AggregateLesson = {
   _count: LessonCountAggregateOutputType | null
-  _avg: LessonAvgAggregateOutputType | null
-  _sum: LessonSumAggregateOutputType | null
   _min: LessonMinAggregateOutputType | null
   _max: LessonMaxAggregateOutputType | null
-}
-
-export type LessonAvgAggregateOutputType = {
-  wordsCount: number | null
-}
-
-export type LessonSumAggregateOutputType = {
-  wordsCount: number | null
 }
 
 export type LessonMinAggregateOutputType = {
@@ -40,7 +30,6 @@ export type LessonMinAggregateOutputType = {
   date: Date | null
   ruleId: string | null
   isReview: boolean | null
-  wordsCount: number | null
   rawPrompt: string | null
   userId: string | null
   createdAt: Date | null
@@ -53,7 +42,6 @@ export type LessonMaxAggregateOutputType = {
   date: Date | null
   ruleId: string | null
   isReview: boolean | null
-  wordsCount: number | null
   rawPrompt: string | null
   userId: string | null
   createdAt: Date | null
@@ -66,7 +54,6 @@ export type LessonCountAggregateOutputType = {
   date: number
   ruleId: number
   isReview: number
-  wordsCount: number
   rawPrompt: number
   userId: number
   createdAt: number
@@ -75,21 +62,12 @@ export type LessonCountAggregateOutputType = {
 }
 
 
-export type LessonAvgAggregateInputType = {
-  wordsCount?: true
-}
-
-export type LessonSumAggregateInputType = {
-  wordsCount?: true
-}
-
 export type LessonMinAggregateInputType = {
   id?: true
   title?: true
   date?: true
   ruleId?: true
   isReview?: true
-  wordsCount?: true
   rawPrompt?: true
   userId?: true
   createdAt?: true
@@ -102,7 +80,6 @@ export type LessonMaxAggregateInputType = {
   date?: true
   ruleId?: true
   isReview?: true
-  wordsCount?: true
   rawPrompt?: true
   userId?: true
   createdAt?: true
@@ -115,7 +92,6 @@ export type LessonCountAggregateInputType = {
   date?: true
   ruleId?: true
   isReview?: true
-  wordsCount?: true
   rawPrompt?: true
   userId?: true
   createdAt?: true
@@ -161,18 +137,6 @@ export type LessonAggregateArgs<ExtArgs extends runtime.Types.Extensions.Interna
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
-   * Select which fields to average
-  **/
-  _avg?: LessonAvgAggregateInputType
-  /**
-   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-   * 
-   * Select which fields to sum
-  **/
-  _sum?: LessonSumAggregateInputType
-  /**
-   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-   * 
    * Select which fields to find the minimum value
   **/
   _min?: LessonMinAggregateInputType
@@ -203,8 +167,6 @@ export type LessonGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalA
   take?: number
   skip?: number
   _count?: LessonCountAggregateInputType | true
-  _avg?: LessonAvgAggregateInputType
-  _sum?: LessonSumAggregateInputType
   _min?: LessonMinAggregateInputType
   _max?: LessonMaxAggregateInputType
 }
@@ -215,14 +177,11 @@ export type LessonGroupByOutputType = {
   date: Date
   ruleId: string | null
   isReview: boolean
-  wordsCount: number
   rawPrompt: string | null
   userId: string
   createdAt: Date
   updatedAt: Date
   _count: LessonCountAggregateOutputType | null
-  _avg: LessonAvgAggregateOutputType | null
-  _sum: LessonSumAggregateOutputType | null
   _min: LessonMinAggregateOutputType | null
   _max: LessonMaxAggregateOutputType | null
 }
@@ -251,14 +210,12 @@ export type LessonWhereInput = {
   date?: Prisma.DateTimeFilter<"Lesson"> | Date | string
   ruleId?: Prisma.StringNullableFilter<"Lesson"> | string | null
   isReview?: Prisma.BoolFilter<"Lesson"> | boolean
-  wordsCount?: Prisma.IntFilter<"Lesson"> | number
   rawPrompt?: Prisma.StringNullableFilter<"Lesson"> | string | null
   userId?: Prisma.StringFilter<"Lesson"> | string
   createdAt?: Prisma.DateTimeFilter<"Lesson"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Lesson"> | Date | string
   rule?: Prisma.XOR<Prisma.RuleNullableScalarRelationFilter, Prisma.RuleWhereInput> | null
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
-  words?: Prisma.LessonWordListRelationFilter
   exercises?: Prisma.LessonExerciseListRelationFilter
   attempts?: Prisma.LessonAttemptListRelationFilter
 }
@@ -269,14 +226,12 @@ export type LessonOrderByWithRelationInput = {
   date?: Prisma.SortOrder
   ruleId?: Prisma.SortOrderInput | Prisma.SortOrder
   isReview?: Prisma.SortOrder
-  wordsCount?: Prisma.SortOrder
   rawPrompt?: Prisma.SortOrderInput | Prisma.SortOrder
   userId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   rule?: Prisma.RuleOrderByWithRelationInput
   user?: Prisma.UserOrderByWithRelationInput
-  words?: Prisma.LessonWordOrderByRelationAggregateInput
   exercises?: Prisma.LessonExerciseOrderByRelationAggregateInput
   attempts?: Prisma.LessonAttemptOrderByRelationAggregateInput
 }
@@ -290,14 +245,12 @@ export type LessonWhereUniqueInput = Prisma.AtLeast<{
   date?: Prisma.DateTimeFilter<"Lesson"> | Date | string
   ruleId?: Prisma.StringNullableFilter<"Lesson"> | string | null
   isReview?: Prisma.BoolFilter<"Lesson"> | boolean
-  wordsCount?: Prisma.IntFilter<"Lesson"> | number
   rawPrompt?: Prisma.StringNullableFilter<"Lesson"> | string | null
   userId?: Prisma.StringFilter<"Lesson"> | string
   createdAt?: Prisma.DateTimeFilter<"Lesson"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Lesson"> | Date | string
   rule?: Prisma.XOR<Prisma.RuleNullableScalarRelationFilter, Prisma.RuleWhereInput> | null
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
-  words?: Prisma.LessonWordListRelationFilter
   exercises?: Prisma.LessonExerciseListRelationFilter
   attempts?: Prisma.LessonAttemptListRelationFilter
 }, "id">
@@ -308,16 +261,13 @@ export type LessonOrderByWithAggregationInput = {
   date?: Prisma.SortOrder
   ruleId?: Prisma.SortOrderInput | Prisma.SortOrder
   isReview?: Prisma.SortOrder
-  wordsCount?: Prisma.SortOrder
   rawPrompt?: Prisma.SortOrderInput | Prisma.SortOrder
   userId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.LessonCountOrderByAggregateInput
-  _avg?: Prisma.LessonAvgOrderByAggregateInput
   _max?: Prisma.LessonMaxOrderByAggregateInput
   _min?: Prisma.LessonMinOrderByAggregateInput
-  _sum?: Prisma.LessonSumOrderByAggregateInput
 }
 
 export type LessonScalarWhereWithAggregatesInput = {
@@ -329,7 +279,6 @@ export type LessonScalarWhereWithAggregatesInput = {
   date?: Prisma.DateTimeWithAggregatesFilter<"Lesson"> | Date | string
   ruleId?: Prisma.StringNullableWithAggregatesFilter<"Lesson"> | string | null
   isReview?: Prisma.BoolWithAggregatesFilter<"Lesson"> | boolean
-  wordsCount?: Prisma.IntWithAggregatesFilter<"Lesson"> | number
   rawPrompt?: Prisma.StringNullableWithAggregatesFilter<"Lesson"> | string | null
   userId?: Prisma.StringWithAggregatesFilter<"Lesson"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Lesson"> | Date | string
@@ -341,13 +290,11 @@ export type LessonCreateInput = {
   title?: string | null
   date?: Date | string
   isReview?: boolean
-  wordsCount?: number
   rawPrompt?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   rule?: Prisma.RuleCreateNestedOneWithoutLessonsInput
   user: Prisma.UserCreateNestedOneWithoutLessonsInput
-  words?: Prisma.LessonWordCreateNestedManyWithoutLessonInput
   exercises?: Prisma.LessonExerciseCreateNestedManyWithoutLessonInput
   attempts?: Prisma.LessonAttemptCreateNestedManyWithoutLessonInput
 }
@@ -358,12 +305,10 @@ export type LessonUncheckedCreateInput = {
   date?: Date | string
   ruleId?: string | null
   isReview?: boolean
-  wordsCount?: number
   rawPrompt?: string | null
   userId: string
   createdAt?: Date | string
   updatedAt?: Date | string
-  words?: Prisma.LessonWordUncheckedCreateNestedManyWithoutLessonInput
   exercises?: Prisma.LessonExerciseUncheckedCreateNestedManyWithoutLessonInput
   attempts?: Prisma.LessonAttemptUncheckedCreateNestedManyWithoutLessonInput
 }
@@ -373,13 +318,11 @@ export type LessonUpdateInput = {
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   isReview?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  wordsCount?: Prisma.IntFieldUpdateOperationsInput | number
   rawPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   rule?: Prisma.RuleUpdateOneWithoutLessonsNestedInput
   user?: Prisma.UserUpdateOneRequiredWithoutLessonsNestedInput
-  words?: Prisma.LessonWordUpdateManyWithoutLessonNestedInput
   exercises?: Prisma.LessonExerciseUpdateManyWithoutLessonNestedInput
   attempts?: Prisma.LessonAttemptUpdateManyWithoutLessonNestedInput
 }
@@ -390,12 +333,10 @@ export type LessonUncheckedUpdateInput = {
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ruleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isReview?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  wordsCount?: Prisma.IntFieldUpdateOperationsInput | number
   rawPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  words?: Prisma.LessonWordUncheckedUpdateManyWithoutLessonNestedInput
   exercises?: Prisma.LessonExerciseUncheckedUpdateManyWithoutLessonNestedInput
   attempts?: Prisma.LessonAttemptUncheckedUpdateManyWithoutLessonNestedInput
 }
@@ -406,7 +347,6 @@ export type LessonCreateManyInput = {
   date?: Date | string
   ruleId?: string | null
   isReview?: boolean
-  wordsCount?: number
   rawPrompt?: string | null
   userId: string
   createdAt?: Date | string
@@ -418,7 +358,6 @@ export type LessonUpdateManyMutationInput = {
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   isReview?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  wordsCount?: Prisma.IntFieldUpdateOperationsInput | number
   rawPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -430,7 +369,6 @@ export type LessonUncheckedUpdateManyInput = {
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ruleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isReview?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  wordsCount?: Prisma.IntFieldUpdateOperationsInput | number
   rawPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -453,15 +391,10 @@ export type LessonCountOrderByAggregateInput = {
   date?: Prisma.SortOrder
   ruleId?: Prisma.SortOrder
   isReview?: Prisma.SortOrder
-  wordsCount?: Prisma.SortOrder
   rawPrompt?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
-}
-
-export type LessonAvgOrderByAggregateInput = {
-  wordsCount?: Prisma.SortOrder
 }
 
 export type LessonMaxOrderByAggregateInput = {
@@ -470,7 +403,6 @@ export type LessonMaxOrderByAggregateInput = {
   date?: Prisma.SortOrder
   ruleId?: Prisma.SortOrder
   isReview?: Prisma.SortOrder
-  wordsCount?: Prisma.SortOrder
   rawPrompt?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -483,15 +415,10 @@ export type LessonMinOrderByAggregateInput = {
   date?: Prisma.SortOrder
   ruleId?: Prisma.SortOrder
   isReview?: Prisma.SortOrder
-  wordsCount?: Prisma.SortOrder
   rawPrompt?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
-}
-
-export type LessonSumOrderByAggregateInput = {
-  wordsCount?: Prisma.SortOrder
 }
 
 export type LessonScalarRelationFilter = {
@@ -583,14 +510,6 @@ export type LessonUncheckedUpdateManyWithoutRuleNestedInput = {
   deleteMany?: Prisma.LessonScalarWhereInput | Prisma.LessonScalarWhereInput[]
 }
 
-export type IntFieldUpdateOperationsInput = {
-  set?: number
-  increment?: number
-  decrement?: number
-  multiply?: number
-  divide?: number
-}
-
 export type LessonCreateNestedOneWithoutExercisesInput = {
   create?: Prisma.XOR<Prisma.LessonCreateWithoutExercisesInput, Prisma.LessonUncheckedCreateWithoutExercisesInput>
   connectOrCreate?: Prisma.LessonCreateOrConnectWithoutExercisesInput
@@ -619,31 +538,15 @@ export type LessonUpdateOneRequiredWithoutAttemptsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.LessonUpdateToOneWithWhereWithoutAttemptsInput, Prisma.LessonUpdateWithoutAttemptsInput>, Prisma.LessonUncheckedUpdateWithoutAttemptsInput>
 }
 
-export type LessonCreateNestedOneWithoutWordsInput = {
-  create?: Prisma.XOR<Prisma.LessonCreateWithoutWordsInput, Prisma.LessonUncheckedCreateWithoutWordsInput>
-  connectOrCreate?: Prisma.LessonCreateOrConnectWithoutWordsInput
-  connect?: Prisma.LessonWhereUniqueInput
-}
-
-export type LessonUpdateOneRequiredWithoutWordsNestedInput = {
-  create?: Prisma.XOR<Prisma.LessonCreateWithoutWordsInput, Prisma.LessonUncheckedCreateWithoutWordsInput>
-  connectOrCreate?: Prisma.LessonCreateOrConnectWithoutWordsInput
-  upsert?: Prisma.LessonUpsertWithoutWordsInput
-  connect?: Prisma.LessonWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.LessonUpdateToOneWithWhereWithoutWordsInput, Prisma.LessonUpdateWithoutWordsInput>, Prisma.LessonUncheckedUpdateWithoutWordsInput>
-}
-
 export type LessonCreateWithoutUserInput = {
   id?: string
   title?: string | null
   date?: Date | string
   isReview?: boolean
-  wordsCount?: number
   rawPrompt?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   rule?: Prisma.RuleCreateNestedOneWithoutLessonsInput
-  words?: Prisma.LessonWordCreateNestedManyWithoutLessonInput
   exercises?: Prisma.LessonExerciseCreateNestedManyWithoutLessonInput
   attempts?: Prisma.LessonAttemptCreateNestedManyWithoutLessonInput
 }
@@ -654,11 +557,9 @@ export type LessonUncheckedCreateWithoutUserInput = {
   date?: Date | string
   ruleId?: string | null
   isReview?: boolean
-  wordsCount?: number
   rawPrompt?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  words?: Prisma.LessonWordUncheckedCreateNestedManyWithoutLessonInput
   exercises?: Prisma.LessonExerciseUncheckedCreateNestedManyWithoutLessonInput
   attempts?: Prisma.LessonAttemptUncheckedCreateNestedManyWithoutLessonInput
 }
@@ -697,7 +598,6 @@ export type LessonScalarWhereInput = {
   date?: Prisma.DateTimeFilter<"Lesson"> | Date | string
   ruleId?: Prisma.StringNullableFilter<"Lesson"> | string | null
   isReview?: Prisma.BoolFilter<"Lesson"> | boolean
-  wordsCount?: Prisma.IntFilter<"Lesson"> | number
   rawPrompt?: Prisma.StringNullableFilter<"Lesson"> | string | null
   userId?: Prisma.StringFilter<"Lesson"> | string
   createdAt?: Prisma.DateTimeFilter<"Lesson"> | Date | string
@@ -709,12 +609,10 @@ export type LessonCreateWithoutRuleInput = {
   title?: string | null
   date?: Date | string
   isReview?: boolean
-  wordsCount?: number
   rawPrompt?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutLessonsInput
-  words?: Prisma.LessonWordCreateNestedManyWithoutLessonInput
   exercises?: Prisma.LessonExerciseCreateNestedManyWithoutLessonInput
   attempts?: Prisma.LessonAttemptCreateNestedManyWithoutLessonInput
 }
@@ -724,12 +622,10 @@ export type LessonUncheckedCreateWithoutRuleInput = {
   title?: string | null
   date?: Date | string
   isReview?: boolean
-  wordsCount?: number
   rawPrompt?: string | null
   userId: string
   createdAt?: Date | string
   updatedAt?: Date | string
-  words?: Prisma.LessonWordUncheckedCreateNestedManyWithoutLessonInput
   exercises?: Prisma.LessonExerciseUncheckedCreateNestedManyWithoutLessonInput
   attempts?: Prisma.LessonAttemptUncheckedCreateNestedManyWithoutLessonInput
 }
@@ -764,13 +660,11 @@ export type LessonCreateWithoutExercisesInput = {
   title?: string | null
   date?: Date | string
   isReview?: boolean
-  wordsCount?: number
   rawPrompt?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   rule?: Prisma.RuleCreateNestedOneWithoutLessonsInput
   user: Prisma.UserCreateNestedOneWithoutLessonsInput
-  words?: Prisma.LessonWordCreateNestedManyWithoutLessonInput
   attempts?: Prisma.LessonAttemptCreateNestedManyWithoutLessonInput
 }
 
@@ -780,12 +674,10 @@ export type LessonUncheckedCreateWithoutExercisesInput = {
   date?: Date | string
   ruleId?: string | null
   isReview?: boolean
-  wordsCount?: number
   rawPrompt?: string | null
   userId: string
   createdAt?: Date | string
   updatedAt?: Date | string
-  words?: Prisma.LessonWordUncheckedCreateNestedManyWithoutLessonInput
   attempts?: Prisma.LessonAttemptUncheckedCreateNestedManyWithoutLessonInput
 }
 
@@ -810,13 +702,11 @@ export type LessonUpdateWithoutExercisesInput = {
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   isReview?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  wordsCount?: Prisma.IntFieldUpdateOperationsInput | number
   rawPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   rule?: Prisma.RuleUpdateOneWithoutLessonsNestedInput
   user?: Prisma.UserUpdateOneRequiredWithoutLessonsNestedInput
-  words?: Prisma.LessonWordUpdateManyWithoutLessonNestedInput
   attempts?: Prisma.LessonAttemptUpdateManyWithoutLessonNestedInput
 }
 
@@ -826,12 +716,10 @@ export type LessonUncheckedUpdateWithoutExercisesInput = {
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ruleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isReview?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  wordsCount?: Prisma.IntFieldUpdateOperationsInput | number
   rawPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  words?: Prisma.LessonWordUncheckedUpdateManyWithoutLessonNestedInput
   attempts?: Prisma.LessonAttemptUncheckedUpdateManyWithoutLessonNestedInput
 }
 
@@ -840,13 +728,11 @@ export type LessonCreateWithoutAttemptsInput = {
   title?: string | null
   date?: Date | string
   isReview?: boolean
-  wordsCount?: number
   rawPrompt?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   rule?: Prisma.RuleCreateNestedOneWithoutLessonsInput
   user: Prisma.UserCreateNestedOneWithoutLessonsInput
-  words?: Prisma.LessonWordCreateNestedManyWithoutLessonInput
   exercises?: Prisma.LessonExerciseCreateNestedManyWithoutLessonInput
 }
 
@@ -856,12 +742,10 @@ export type LessonUncheckedCreateWithoutAttemptsInput = {
   date?: Date | string
   ruleId?: string | null
   isReview?: boolean
-  wordsCount?: number
   rawPrompt?: string | null
   userId: string
   createdAt?: Date | string
   updatedAt?: Date | string
-  words?: Prisma.LessonWordUncheckedCreateNestedManyWithoutLessonInput
   exercises?: Prisma.LessonExerciseUncheckedCreateNestedManyWithoutLessonInput
 }
 
@@ -886,13 +770,11 @@ export type LessonUpdateWithoutAttemptsInput = {
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   isReview?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  wordsCount?: Prisma.IntFieldUpdateOperationsInput | number
   rawPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   rule?: Prisma.RuleUpdateOneWithoutLessonsNestedInput
   user?: Prisma.UserUpdateOneRequiredWithoutLessonsNestedInput
-  words?: Prisma.LessonWordUpdateManyWithoutLessonNestedInput
   exercises?: Prisma.LessonExerciseUpdateManyWithoutLessonNestedInput
 }
 
@@ -902,89 +784,11 @@ export type LessonUncheckedUpdateWithoutAttemptsInput = {
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ruleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isReview?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  wordsCount?: Prisma.IntFieldUpdateOperationsInput | number
-  rawPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  userId?: Prisma.StringFieldUpdateOperationsInput | string
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  words?: Prisma.LessonWordUncheckedUpdateManyWithoutLessonNestedInput
-  exercises?: Prisma.LessonExerciseUncheckedUpdateManyWithoutLessonNestedInput
-}
-
-export type LessonCreateWithoutWordsInput = {
-  id?: string
-  title?: string | null
-  date?: Date | string
-  isReview?: boolean
-  wordsCount?: number
-  rawPrompt?: string | null
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  rule?: Prisma.RuleCreateNestedOneWithoutLessonsInput
-  user: Prisma.UserCreateNestedOneWithoutLessonsInput
-  exercises?: Prisma.LessonExerciseCreateNestedManyWithoutLessonInput
-  attempts?: Prisma.LessonAttemptCreateNestedManyWithoutLessonInput
-}
-
-export type LessonUncheckedCreateWithoutWordsInput = {
-  id?: string
-  title?: string | null
-  date?: Date | string
-  ruleId?: string | null
-  isReview?: boolean
-  wordsCount?: number
-  rawPrompt?: string | null
-  userId: string
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  exercises?: Prisma.LessonExerciseUncheckedCreateNestedManyWithoutLessonInput
-  attempts?: Prisma.LessonAttemptUncheckedCreateNestedManyWithoutLessonInput
-}
-
-export type LessonCreateOrConnectWithoutWordsInput = {
-  where: Prisma.LessonWhereUniqueInput
-  create: Prisma.XOR<Prisma.LessonCreateWithoutWordsInput, Prisma.LessonUncheckedCreateWithoutWordsInput>
-}
-
-export type LessonUpsertWithoutWordsInput = {
-  update: Prisma.XOR<Prisma.LessonUpdateWithoutWordsInput, Prisma.LessonUncheckedUpdateWithoutWordsInput>
-  create: Prisma.XOR<Prisma.LessonCreateWithoutWordsInput, Prisma.LessonUncheckedCreateWithoutWordsInput>
-  where?: Prisma.LessonWhereInput
-}
-
-export type LessonUpdateToOneWithWhereWithoutWordsInput = {
-  where?: Prisma.LessonWhereInput
-  data: Prisma.XOR<Prisma.LessonUpdateWithoutWordsInput, Prisma.LessonUncheckedUpdateWithoutWordsInput>
-}
-
-export type LessonUpdateWithoutWordsInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  isReview?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  wordsCount?: Prisma.IntFieldUpdateOperationsInput | number
-  rawPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  rule?: Prisma.RuleUpdateOneWithoutLessonsNestedInput
-  user?: Prisma.UserUpdateOneRequiredWithoutLessonsNestedInput
-  exercises?: Prisma.LessonExerciseUpdateManyWithoutLessonNestedInput
-  attempts?: Prisma.LessonAttemptUpdateManyWithoutLessonNestedInput
-}
-
-export type LessonUncheckedUpdateWithoutWordsInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  ruleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  isReview?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  wordsCount?: Prisma.IntFieldUpdateOperationsInput | number
   rawPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   exercises?: Prisma.LessonExerciseUncheckedUpdateManyWithoutLessonNestedInput
-  attempts?: Prisma.LessonAttemptUncheckedUpdateManyWithoutLessonNestedInput
 }
 
 export type LessonCreateManyUserInput = {
@@ -993,7 +797,6 @@ export type LessonCreateManyUserInput = {
   date?: Date | string
   ruleId?: string | null
   isReview?: boolean
-  wordsCount?: number
   rawPrompt?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1004,12 +807,10 @@ export type LessonUpdateWithoutUserInput = {
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   isReview?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  wordsCount?: Prisma.IntFieldUpdateOperationsInput | number
   rawPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   rule?: Prisma.RuleUpdateOneWithoutLessonsNestedInput
-  words?: Prisma.LessonWordUpdateManyWithoutLessonNestedInput
   exercises?: Prisma.LessonExerciseUpdateManyWithoutLessonNestedInput
   attempts?: Prisma.LessonAttemptUpdateManyWithoutLessonNestedInput
 }
@@ -1020,11 +821,9 @@ export type LessonUncheckedUpdateWithoutUserInput = {
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ruleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isReview?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  wordsCount?: Prisma.IntFieldUpdateOperationsInput | number
   rawPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  words?: Prisma.LessonWordUncheckedUpdateManyWithoutLessonNestedInput
   exercises?: Prisma.LessonExerciseUncheckedUpdateManyWithoutLessonNestedInput
   attempts?: Prisma.LessonAttemptUncheckedUpdateManyWithoutLessonNestedInput
 }
@@ -1035,7 +834,6 @@ export type LessonUncheckedUpdateManyWithoutUserInput = {
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ruleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isReview?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  wordsCount?: Prisma.IntFieldUpdateOperationsInput | number
   rawPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1046,7 +844,6 @@ export type LessonCreateManyRuleInput = {
   title?: string | null
   date?: Date | string
   isReview?: boolean
-  wordsCount?: number
   rawPrompt?: string | null
   userId: string
   createdAt?: Date | string
@@ -1058,12 +855,10 @@ export type LessonUpdateWithoutRuleInput = {
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   isReview?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  wordsCount?: Prisma.IntFieldUpdateOperationsInput | number
   rawPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutLessonsNestedInput
-  words?: Prisma.LessonWordUpdateManyWithoutLessonNestedInput
   exercises?: Prisma.LessonExerciseUpdateManyWithoutLessonNestedInput
   attempts?: Prisma.LessonAttemptUpdateManyWithoutLessonNestedInput
 }
@@ -1073,12 +868,10 @@ export type LessonUncheckedUpdateWithoutRuleInput = {
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   isReview?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  wordsCount?: Prisma.IntFieldUpdateOperationsInput | number
   rawPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  words?: Prisma.LessonWordUncheckedUpdateManyWithoutLessonNestedInput
   exercises?: Prisma.LessonExerciseUncheckedUpdateManyWithoutLessonNestedInput
   attempts?: Prisma.LessonAttemptUncheckedUpdateManyWithoutLessonNestedInput
 }
@@ -1088,7 +881,6 @@ export type LessonUncheckedUpdateManyWithoutRuleInput = {
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   isReview?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  wordsCount?: Prisma.IntFieldUpdateOperationsInput | number
   rawPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1101,13 +893,11 @@ export type LessonUncheckedUpdateManyWithoutRuleInput = {
  */
 
 export type LessonCountOutputType = {
-  words: number
   exercises: number
   attempts: number
 }
 
 export type LessonCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  words?: boolean | LessonCountOutputTypeCountWordsArgs
   exercises?: boolean | LessonCountOutputTypeCountExercisesArgs
   attempts?: boolean | LessonCountOutputTypeCountAttemptsArgs
 }
@@ -1120,13 +910,6 @@ export type LessonCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Exten
    * Select specific fields to fetch from the LessonCountOutputType
    */
   select?: Prisma.LessonCountOutputTypeSelect<ExtArgs> | null
-}
-
-/**
- * LessonCountOutputType without action
- */
-export type LessonCountOutputTypeCountWordsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.LessonWordWhereInput
 }
 
 /**
@@ -1150,14 +933,12 @@ export type LessonSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   date?: boolean
   ruleId?: boolean
   isReview?: boolean
-  wordsCount?: boolean
   rawPrompt?: boolean
   userId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   rule?: boolean | Prisma.Lesson$ruleArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
-  words?: boolean | Prisma.Lesson$wordsArgs<ExtArgs>
   exercises?: boolean | Prisma.Lesson$exercisesArgs<ExtArgs>
   attempts?: boolean | Prisma.Lesson$attemptsArgs<ExtArgs>
   _count?: boolean | Prisma.LessonCountOutputTypeDefaultArgs<ExtArgs>
@@ -1169,7 +950,6 @@ export type LessonSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   date?: boolean
   ruleId?: boolean
   isReview?: boolean
-  wordsCount?: boolean
   rawPrompt?: boolean
   userId?: boolean
   createdAt?: boolean
@@ -1184,7 +964,6 @@ export type LessonSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   date?: boolean
   ruleId?: boolean
   isReview?: boolean
-  wordsCount?: boolean
   rawPrompt?: boolean
   userId?: boolean
   createdAt?: boolean
@@ -1199,18 +978,16 @@ export type LessonSelectScalar = {
   date?: boolean
   ruleId?: boolean
   isReview?: boolean
-  wordsCount?: boolean
   rawPrompt?: boolean
   userId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type LessonOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "date" | "ruleId" | "isReview" | "wordsCount" | "rawPrompt" | "userId" | "createdAt" | "updatedAt", ExtArgs["result"]["lesson"]>
+export type LessonOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "date" | "ruleId" | "isReview" | "rawPrompt" | "userId" | "createdAt" | "updatedAt", ExtArgs["result"]["lesson"]>
 export type LessonInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   rule?: boolean | Prisma.Lesson$ruleArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
-  words?: boolean | Prisma.Lesson$wordsArgs<ExtArgs>
   exercises?: boolean | Prisma.Lesson$exercisesArgs<ExtArgs>
   attempts?: boolean | Prisma.Lesson$attemptsArgs<ExtArgs>
   _count?: boolean | Prisma.LessonCountOutputTypeDefaultArgs<ExtArgs>
@@ -1229,7 +1006,6 @@ export type $LessonPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
   objects: {
     rule: Prisma.$RulePayload<ExtArgs> | null
     user: Prisma.$UserPayload<ExtArgs>
-    words: Prisma.$LessonWordPayload<ExtArgs>[]
     exercises: Prisma.$LessonExercisePayload<ExtArgs>[]
     attempts: Prisma.$LessonAttemptPayload<ExtArgs>[]
   }
@@ -1239,7 +1015,6 @@ export type $LessonPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     date: Date
     ruleId: string | null
     isReview: boolean
-    wordsCount: number
     rawPrompt: string | null
     userId: string
     createdAt: Date
@@ -1640,7 +1415,6 @@ export interface Prisma__LessonClient<T, Null = never, ExtArgs extends runtime.T
   readonly [Symbol.toStringTag]: "PrismaPromise"
   rule<T extends Prisma.Lesson$ruleArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Lesson$ruleArgs<ExtArgs>>): Prisma.Prisma__RuleClient<runtime.Types.Result.GetResult<Prisma.$RulePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-  words<T extends Prisma.Lesson$wordsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Lesson$wordsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LessonWordPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   exercises<T extends Prisma.Lesson$exercisesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Lesson$exercisesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LessonExercisePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   attempts<T extends Prisma.Lesson$attemptsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Lesson$attemptsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LessonAttemptPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
@@ -1677,7 +1451,6 @@ export interface LessonFieldRefs {
   readonly date: Prisma.FieldRef<"Lesson", 'DateTime'>
   readonly ruleId: Prisma.FieldRef<"Lesson", 'String'>
   readonly isReview: Prisma.FieldRef<"Lesson", 'Boolean'>
-  readonly wordsCount: Prisma.FieldRef<"Lesson", 'Int'>
   readonly rawPrompt: Prisma.FieldRef<"Lesson", 'String'>
   readonly userId: Prisma.FieldRef<"Lesson", 'String'>
   readonly createdAt: Prisma.FieldRef<"Lesson", 'DateTime'>
@@ -2092,30 +1865,6 @@ export type Lesson$ruleArgs<ExtArgs extends runtime.Types.Extensions.InternalArg
    */
   include?: Prisma.RuleInclude<ExtArgs> | null
   where?: Prisma.RuleWhereInput
-}
-
-/**
- * Lesson.words
- */
-export type Lesson$wordsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the LessonWord
-   */
-  select?: Prisma.LessonWordSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the LessonWord
-   */
-  omit?: Prisma.LessonWordOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.LessonWordInclude<ExtArgs> | null
-  where?: Prisma.LessonWordWhereInput
-  orderBy?: Prisma.LessonWordOrderByWithRelationInput | Prisma.LessonWordOrderByWithRelationInput[]
-  cursor?: Prisma.LessonWordWhereUniqueInput
-  take?: number
-  skip?: number
-  distinct?: Prisma.LessonWordScalarFieldEnum | Prisma.LessonWordScalarFieldEnum[]
 }
 
 /**

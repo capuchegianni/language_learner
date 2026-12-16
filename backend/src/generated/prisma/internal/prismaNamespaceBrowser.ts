@@ -58,7 +58,7 @@ export const ModelName = {
   LessonExercise: 'LessonExercise',
   LessonAttempt: 'LessonAttempt',
   ExerciseAttempt: 'ExerciseAttempt',
-  LessonWord: 'LessonWord',
+  LessonAttemptWord: 'LessonAttemptWord',
   Setting: 'Setting',
   LessonProposal: 'LessonProposal',
   UsageRecord: 'UsageRecord',
@@ -130,7 +130,6 @@ export const LessonScalarFieldEnum = {
   date: 'date',
   ruleId: 'ruleId',
   isReview: 'isReview',
-  wordsCount: 'wordsCount',
   rawPrompt: 'rawPrompt',
   userId: 'userId',
   createdAt: 'createdAt',
@@ -158,6 +157,7 @@ export const LessonAttemptScalarFieldEnum = {
   lessonId: 'lessonId',
   attemptNumber: 'attemptNumber',
   status: 'status',
+  wordsCount: 'wordsCount',
   submissionImage: 'submissionImage',
   overallScore: 'overallScore',
   generalFeedback: 'generalFeedback',
@@ -186,12 +186,12 @@ export const ExerciseAttemptScalarFieldEnum = {
 export type ExerciseAttemptScalarFieldEnum = (typeof ExerciseAttemptScalarFieldEnum)[keyof typeof ExerciseAttemptScalarFieldEnum]
 
 
-export const LessonWordScalarFieldEnum = {
-  lessonId: 'lessonId',
+export const LessonAttemptWordScalarFieldEnum = {
+  lessonAttemptId: 'lessonAttemptId',
   wordId: 'wordId'
 } as const
 
-export type LessonWordScalarFieldEnum = (typeof LessonWordScalarFieldEnum)[keyof typeof LessonWordScalarFieldEnum]
+export type LessonAttemptWordScalarFieldEnum = (typeof LessonAttemptWordScalarFieldEnum)[keyof typeof LessonAttemptWordScalarFieldEnum]
 
 
 export const SettingScalarFieldEnum = {
