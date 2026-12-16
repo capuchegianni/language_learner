@@ -82,69 +82,75 @@ export const AttemptHistoryDrawer: React.FC<AttemptHistoryDrawerProps> = ({
         {isStarting ? 'Starting Attempt...' : 'New Attempt'}
       </Button>
       <div className="lesson-card-attempts-list">
-        {sortedAttempts.map((attempt) => {
-          const attemptDate = new Date(
-            attempt.completedAt || attempt.createdAt,
-          ).toLocaleDateString();
+        {sortedAttempts.length === 0 ? (
+          <div className="lesson-card-attempts-empty">
+            No attempts yet. Start a new attempt to practice these exercises.
+          </div>
+        ) : (
+          sortedAttempts.map((attempt) => {
+            const attemptDate = new Date(
+              attempt.completedAt || attempt.createdAt,
+            ).toLocaleDateString();
 
-          return (
-            <div
-              key={attempt.id}
-              className="lesson-card-attempt-row"
-              role="button"
-              tabIndex={0}
-              onClick={(e) => {
-                e.stopPropagation();
-                navigate(getAttemptPath(lesson.id, attempt));
-              }}
-              onKeyDown={(e) => {
-                if (e.target !== e.currentTarget) return;
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
+            return (
+              <div
+                key={attempt.id}
+                className="lesson-card-attempt-row"
+                role="button"
+                tabIndex={0}
+                onClick={(e) => {
                   e.stopPropagation();
                   navigate(getAttemptPath(lesson.id, attempt));
-                }
-              }}
-              aria-label={`Open Attempt #${attempt.attemptNumber} for ${lessonTitle}`}
-            >
-              <div className="lesson-card-attempt-info">
-                <span className="lesson-card-attempt-number">
-                  Attempt #{attempt.attemptNumber}
-                </span>
-                <span className="lesson-card-attempt-date">{attemptDate}</span>
-              </div>
+                }}
+                onKeyDown={(e) => {
+                  if (e.target !== e.currentTarget) return;
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    navigate(getAttemptPath(lesson.id, attempt));
+                  }
+                }}
+                aria-label={`Open Attempt #${attempt.attemptNumber} for ${lessonTitle}`}
+              >
+                <div className="lesson-card-attempt-info">
+                  <span className="lesson-card-attempt-number">
+                    Attempt #{attempt.attemptNumber}
+                  </span>
+                  <span className="lesson-card-attempt-date">{attemptDate}</span>
+                </div>
 
-              <div className="lesson-card-attempt-right">
-                {attempt.status === 'GRADED' &&
-                attempt.overallScore !== null &&
-                attempt.overallScore !== undefined ? (
-                  <Pill variant={getScoreVariant(attempt.overallScore)} isStamp>
-                    {attempt.overallScore}% Score
-                  </Pill>
-                ) : (
-                  <Pill variant={getStatusPillVariant(attempt.status)} isStamp>
-                    {attempt.status}
-                  </Pill>
-                )}
+                <div className="lesson-card-attempt-right">
+                  {attempt.status === 'GRADED' &&
+                  attempt.overallScore !== null &&
+                  attempt.overallScore !== undefined ? (
+                    <Pill variant={getScoreVariant(attempt.overallScore)} isStamp>
+                      {attempt.overallScore}% Score
+                    </Pill>
+                  ) : (
+                    <Pill variant={getStatusPillVariant(attempt.status)} isStamp>
+                      {attempt.status}
+                    </Pill>
+                  )}
 
-                {onDeleteAttempt && (
-                  <IconButton
-                    variant="delete"
-                    size="sm"
-                    iconSize={16}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onDeleteAttempt(lesson, attempt);
-                    }}
-                    title={`Delete Attempt #${attempt.attemptNumber}`}
-                    aria-label={`Delete Attempt #${attempt.attemptNumber} of ${lessonTitle}`}
-                    icon={<IconTrashShears size={16} />}
-                  />
-                )}
+                  {onDeleteAttempt && (
+                    <IconButton
+                      variant="delete"
+                      size="sm"
+                      iconSize={16}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onDeleteAttempt(lesson, attempt);
+                      }}
+                      title={`Delete Attempt #${attempt.attemptNumber}`}
+                      aria-label={`Delete Attempt #${attempt.attemptNumber} of ${lessonTitle}`}
+                      icon={<IconTrashShears size={16} />}
+                    />
+                  )}
+                </div>
               </div>
-            </div>
-          );
-        })}
+            );
+          })
+        )}
       </div>
     </div>
   );

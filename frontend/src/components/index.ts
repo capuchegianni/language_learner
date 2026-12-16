@@ -18,6 +18,10 @@ export {
   type StepIndicatorMode,
 } from './Lesson';
 export {
+  DeleteLessonModal,
+  type DeleteLessonModalProps,
+} from './DeleteLessonModal';
+export {
   GenerateRuleLessonModal,
   type GenerateRuleLessonModalProps,
 } from './GenerateRuleLessonModal';

@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { IconTrashShears } from '../icons';
-import { getLatestAttempt } from '../../services/lesson-adapter';
+import { api } from '../../services/api';
+import { getLatestAttempt, getLessonWordsCount } from '../../services/lesson-adapter';
 import { Lesson, LessonAttempt, LessonStatus } from '../../types';
 import { Pill, PillVariant } from '../Pill';
 import { IconButton } from '../Button';
@@ -56,16 +57,18 @@ export const LessonCard: React.FC<LessonCardProps> = ({
 }) => {
   const navigate = useNavigate();
   const [isExpanded, setIsExpanded] = useState(false);
+  const [isStartingAttempt, setIsStartingAttempt] = useState(false);
 
   const latestAttempt = getLatestAttempt(lesson);
   const attempts = lesson.attempts ?? [];
   const hasMultipleAttempts = attempts.length > 1;
+  const hasNoAttempts = attempts.length === 0;
   const hasScore =
     latestAttempt?.status === 'GRADED' &&
     latestAttempt.overallScore !== null &&
     latestAttempt.overallScore !== undefined;
 
-  const handleClick = () => {
+  const handleClick = async () => {
     if (onClick) {
       onClick(lesson);
       return;
@@ -78,8 +81,20 @@ export const LessonCard: React.FC<LessonCardProps> = ({
 
     if (latestAttempt) {
       navigate(getAttemptPath(lesson.id, latestAttempt));
-    } else {
-      navigate(`/lessons/${lesson.id}/attempts/1`);
+      return;
+    }
+
+    if (isStartingAttempt) return;
+    try {
+      setIsStartingAttempt(true);
+      if (onRetry) {
+        await onRetry(lesson);
+      } else {
+        const attempt = await api.startOrResumeAttempt(lesson.id);
+        navigate(`/lessons/${lesson.id}/attempts/${attempt.attemptNumber}`);
+      }
+    } finally {
+      setIsStartingAttempt(false);
     }
   };
 
@@ -136,12 +151,18 @@ export const LessonCard: React.FC<LessonCardProps> = ({
           <div className="lesson-card-meta-row">
             <div className="lesson-card-meta">
               <span>{formattedDate}</span>
-              {lesson.wordsCount > 0 && (
+              {getLessonWordsCount(lesson) > 0 && (
                 <>
                   <span>•</span>
                   <span>
-                    {lesson.wordsCount} {lesson.wordsCount === 1 ? 'Word' : 'Words'}
+                    {getLessonWordsCount(lesson)} {getLessonWordsCount(lesson) === 1 ? 'Word' : 'Words'}
                   </span>
+                </>
+              )}
+              {hasNoAttempts && (
+                <>
+                  <span>•</span>
+                  <span>No Attempts</span>
                 </>
               )}
               {hasMultipleAttempts && (

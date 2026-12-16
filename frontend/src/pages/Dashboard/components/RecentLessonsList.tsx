@@ -1,13 +1,24 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { IconChronicle, IconHazardAlert, IconManiculeRight, IconTrashShears } from '../../../components/icons';
+import { IconChronicle, IconManiculeRight } from '../../../components/icons';
 import { Lesson, DashboardStats } from '../../../types';
-import { LoadingSpinner, EmptyState, LessonCard, Button, Card, Modal } from '../../../components';
+import {
+  LoadingSpinner,
+  EmptyState,
+  LessonCard,
+  Button,
+  Card,
+  DeleteLessonModal,
+} from '../../../components';
 
 export interface RecentLessonsListProps {
   stats: DashboardStats | null;
   loading: boolean;
-  onDeleteLesson: (id: string, deleteAssociatedWords?: boolean) => Promise<void>;
+  onDeleteLesson: (
+    id: string,
+    deleteAssociatedWords?: boolean,
+    deleteAssociatedRule?: boolean,
+  ) => Promise<void>;
 }
 
 export const RecentLessonsList: React.FC<RecentLessonsListProps> = ({
@@ -17,18 +28,6 @@ export const RecentLessonsList: React.FC<RecentLessonsListProps> = ({
 }) => {
   const navigate = useNavigate();
   const [lessonToDelete, setLessonToDelete] = useState<Lesson | null>(null);
-  const [deleteAssociatedWords, setDeleteAssociatedWords] = useState(false);
-  const [isDeleting, setIsDeleting] = useState(false);
-
-  const openDeleteLessonModal = (lesson: Lesson) => {
-    setDeleteAssociatedWords(false);
-    setLessonToDelete(lesson);
-  };
-
-  const closeDeleteLessonModal = () => {
-    setLessonToDelete(null);
-    setDeleteAssociatedWords(false);
-  };
 
   if (loading) {
     return (
@@ -77,7 +76,7 @@ export const RecentLessonsList: React.FC<RecentLessonsListProps> = ({
             lesson={lesson}
             isTitleTruncated
             isExpandable={false}
-            onDelete={() => openDeleteLessonModal(lesson)}
+            onDelete={() => setLessonToDelete(lesson)}
           />
         ))}
 
@@ -114,62 +113,12 @@ export const RecentLessonsList: React.FC<RecentLessonsListProps> = ({
       </div>
 
       {/* Delete Confirmation Modal */}
-      <Modal
-        isOpen={lessonToDelete !== null}
-        onClose={() => !isDeleting && closeDeleteLessonModal()}
-        icon={<IconHazardAlert size={20} />}
-        title="Delete Lesson"
-        maxWidth="440px"
-        danger
-      >
-        <p className="modal-prompt-text">
-          Are you sure you want to delete this lesson and all of its attempts? This action cannot be undone.
-        </p>
-        {((lessonToDelete?.wordsCount ?? 0) > 0 ||
-          (lessonToDelete?.words?.length ?? 0) > 0) && (
-          <div className="modal-checkbox-row">
-            <input
-              type="checkbox"
-              id="dashboardDeleteAssociatedWords"
-              checked={deleteAssociatedWords}
-              onChange={(e) => setDeleteAssociatedWords(e.target.checked)}
-              disabled={isDeleting}
-            />
-            <label
-              htmlFor="dashboardDeleteAssociatedWords"
-              className="modal-checkbox-label"
-            >
-              Also delete associated words from my Word Bank
-            </label>
-          </div>
-        )}
-        <div className="modal-actions">
-          <Button
-            variant="secondary"
-            onClick={closeDeleteLessonModal}
-            disabled={isDeleting}
-          >
-            Cancel
-          </Button>
-          <Button
-            variant="danger"
-            disabled={isDeleting}
-            icon={isDeleting ? undefined : <IconTrashShears size={16} />}
-            onClick={async () => {
-              if (!lessonToDelete) return;
-              setIsDeleting(true);
-              try {
-                await onDeleteLesson(lessonToDelete.id, deleteAssociatedWords);
-                closeDeleteLessonModal();
-              } finally {
-                setIsDeleting(false);
-              }
-            }}
-          >
-            {isDeleting ? 'Deleting...' : 'Delete'}
-          </Button>
-        </div>
-      </Modal>
+      <DeleteLessonModal
+        lesson={lessonToDelete}
+        idPrefix="dashboard"
+        onClose={() => setLessonToDelete(null)}
+        onConfirm={onDeleteLesson}
+      />
     </div>
   );
 };

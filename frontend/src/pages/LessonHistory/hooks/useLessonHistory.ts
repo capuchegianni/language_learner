@@ -11,7 +11,11 @@ export interface UseLessonHistoryReturn {
   setSearch: (search: string) => void;
   filterStatus: string;
   setFilterStatus: (status: string) => void;
-  deleteLesson: (id: string, deleteAssociatedWords?: boolean) => Promise<void>;
+  deleteLesson: (
+    id: string,
+    deleteAssociatedWords?: boolean,
+    deleteAssociatedRule?: boolean,
+  ) => Promise<void>;
   deleteAttempt: (lessonId: string, attemptNumber: number) => Promise<void>;
 }
 
@@ -63,9 +67,13 @@ export function useLessonHistory(): UseLessonHistoryReturn {
   }, [search, filterStatus, loadLessons]);
 
   const deleteLesson = useCallback(
-    async (id: string, deleteAssociatedWords = false) => {
+    async (
+      id: string,
+      deleteAssociatedWords = false,
+      deleteAssociatedRule = false,
+    ) => {
       try {
-        await api.deleteLesson(id, deleteAssociatedWords);
+        await api.deleteLesson(id, deleteAssociatedWords, deleteAssociatedRule);
         clearLessonDraftKeys(id);
         await loadLessons(search, filterStatus);
       } catch (err) {

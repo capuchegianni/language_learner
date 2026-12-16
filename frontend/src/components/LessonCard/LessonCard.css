@@ -126,6 +126,15 @@
   gap: var(--space-2xs);
 }
 
+.lesson-card-attempts-empty {
+  padding: var(--space-xs) var(--space-sm);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-2xs);
+  color: var(--text-muted);
+  border: var(--border-width-hairline) dashed var(--border-color-light);
+  background: var(--bg-card-alt);
+}
+
 .lesson-card-attempt-row {
   display: flex;
   align-items: center;

@@ -27,8 +27,6 @@ const IMPORT_SCHEMA_SAMPLE = `{
       "title": "First Lesson",
       "ruleTitle": "Present Tense",
       "isReview": false,
-      "wordsCount": 1,
-      "targetWords": ["안녕하세요"],
       "exercises": [
         { "exerciseNumber": 1, "instruction": "Conjugate verbs", "content": { "targetWords": ["가다"] } }
       ],
@@ -36,6 +34,8 @@ const IMPORT_SCHEMA_SAMPLE = `{
         {
           "attemptNumber": 1,
           "status": "GRADED",
+          "wordsCount": 1,
+          "targetWords": ["안녕하세요"],
           "overallScore": 90,
           "generalFeedback": "Great work!",
           "completedAt": "2026-01-01T12:00:00.000Z",
