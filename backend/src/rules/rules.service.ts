@@ -99,16 +99,19 @@ export class RulesService {
             ? Array.from(
                 new Set(
                   (
-                    await tx.lessonWord.findMany({
-                      where: { lessonId: { in: lessonIds } },
+                    await tx.lessonAttemptWord.findMany({
+                      where: { lessonAttempt: { lessonId: { in: lessonIds } } },
                       select: { wordId: true },
                     })
-                  ).map((lw) => lw.wordId),
+                  ).map((law) => law.wordId),
                 ),
               )
             : [];
 
           if (deleteAssociatedLessons) {
+            await tx.lessonAttemptWord.deleteMany({
+              where: { lessonAttempt: { lessonId: { in: lessonIds } } },
+            });
             await tx.exerciseAttempt.deleteMany({
               where: { lessonAttempt: { lessonId: { in: lessonIds } } },
             });
@@ -116,9 +119,6 @@ export class RulesService {
               where: { lessonId: { in: lessonIds } },
             });
             await tx.lessonExercise.deleteMany({
-              where: { lessonId: { in: lessonIds } },
-            });
-            await tx.lessonWord.deleteMany({
               where: { lessonId: { in: lessonIds } },
             });
             await tx.lesson.deleteMany({
@@ -131,9 +131,11 @@ export class RulesService {
               where: {
                 id: { in: associatedWordIds },
                 userId,
-                lessons: {
+                lessonAttempts: {
                   none: {
-                    lessonId: { notIn: lessonIds },
+                    lessonAttempt: {
+                      lessonId: { notIn: lessonIds },
+                    },
                   },
                 },
               },

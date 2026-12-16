@@ -58,6 +58,9 @@ export interface ImportExerciseAttemptItem {
 export interface ImportLessonAttemptItem {
   attemptNumber: number;
   status?: string;
+  wordsCount?: number;
+  targetWords?: string[];
+  words?: Array<{ word?: { targetLanguage: string }; targetLanguage?: string } | string>;
   submissionImage?: string | null;
   overallScore?: number | null;
   generalFeedback?: string | null;

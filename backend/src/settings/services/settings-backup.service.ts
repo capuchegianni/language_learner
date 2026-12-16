@@ -258,7 +258,6 @@ export class SettingsBackupService {
           date: parseDate(l.date) || new Date(),
           ruleId,
           isReview: !!l.isReview,
-          wordsCount: l.wordsCount ?? (l.isReview ? 0 : 5),
           rawPrompt: l.rawPrompt || null,
           userId,
           ...(createdAt ? { createdAt } : {}),
@@ -267,27 +266,17 @@ export class SettingsBackupService {
       });
 
       const exerciseIdByNumber = await this.createLessonExercises(tx, newLesson.id, l.exercises, ld);
-      await this.createLessonAttempts(tx, newLesson.id, l, exerciseIdByNumber, fb, us, createdAt, updatedAt);
-
-      const targetWords: string[] = Array.isArray(l.targetWords)
-        ? l.targetWords
-        : Array.isArray(l.words)
-          ? l.words
-              .map((w) => {
-                if (typeof w === 'string') return w;
-                if (w && typeof w === 'object') {
-                  return w.word?.targetLanguage || w.targetLanguage;
-                }
-                return undefined;
-              })
-              .filter((w): w is string => Boolean(w))
-          : [];
-      for (const kw of targetWords) {
-        const wId = await resolveWord(kw);
-        if (wId) {
-          await tx.lessonWord.create({ data: { lessonId: newLesson.id, wordId: wId } });
-        }
-      }
+      await this.createLessonAttempts(
+        tx,
+        newLesson.id,
+        l,
+        exerciseIdByNumber,
+        fb,
+        us,
+        createdAt,
+        updatedAt,
+        resolveWord,
+      );
     }
   }
 
@@ -355,6 +344,45 @@ export class SettingsBackupService {
     return exerciseIdByNumber;
   }
 
+  private extractTargetWords(
+    targetWords?: string[],
+    words?: Array<{ word?: { targetLanguage: string }; targetLanguage?: string } | string>,
+  ): string[] {
+    if (Array.isArray(targetWords)) {
+      return targetWords.filter((w): w is string => typeof w === 'string' && w.trim().length > 0);
+    }
+    if (Array.isArray(words)) {
+      return words
+        .map((w) => {
+          if (typeof w === 'string') return w;
+          if (w && typeof w === 'object') {
+            return w.word?.targetLanguage || w.targetLanguage;
+          }
+          return undefined;
+        })
+        .filter((w): w is string => Boolean(w && w.trim().length > 0));
+    }
+    return [];
+  }
+
+  private async linkAttemptWords(
+    tx: Prisma.TransactionClient,
+    lessonAttemptId: string,
+    targetWords: string[],
+    resolveWord: (targetLang: string) => Promise<string | null>,
+  ): Promise<void> {
+    const linkedWordIds = new Set<string>();
+    for (const kw of targetWords) {
+      const wId = await resolveWord(kw);
+      if (wId && !linkedWordIds.has(wId)) {
+        linkedWordIds.add(wId);
+        await tx.lessonAttemptWord.create({
+          data: { lessonAttemptId, wordId: wId },
+        });
+      }
+    }
+  }
+
   private async createLessonAttempts(
     tx: Prisma.TransactionClient,
     lessonId: string,
@@ -364,11 +392,20 @@ export class SettingsBackupService {
     us: LegacyUserSubmissionData | null,
     lessonCreatedAt: Date | undefined,
     lessonUpdatedAt: Date | undefined,
+    resolveWord: (targetLang: string) => Promise<string | null>,
   ): Promise<void> {
+    const legacyTargetWords = this.extractTargetWords(l.targetWords, l.words);
+    const legacyWordsCount = l.wordsCount ?? (l.isReview ? 0 : legacyTargetWords.length || 5);
+
     if (Array.isArray(l.attempts) && l.attempts.length > 0) {
+      const anyAttemptHasWords = l.attempts.some(
+        (a) => this.extractTargetWords(a.targetWords, a.words).length > 0,
+      );
       const usedAttemptNumbers = new Set<number>();
       let nextAttemptNumber = 1;
-      for (const att of l.attempts) {
+      for (let i = 0; i < l.attempts.length; i++) {
+        const att = l.attempts[i];
+        const isFirstAttempt = i === 0;
         let attemptNumber =
           typeof att.attemptNumber === 'number' && att.attemptNumber >= 1
             ? att.attemptNumber
@@ -386,11 +423,26 @@ export class SettingsBackupService {
           parseDate(att.completedAt) ||
           (status === LessonStatus.GRADED ? attUpdatedAt || attCreatedAt || new Date() : null);
 
+        const ownTargetWords = this.extractTargetWords(att.targetWords, att.words);
+        const attemptTargetWords =
+          ownTargetWords.length > 0
+            ? ownTargetWords
+            : isFirstAttempt && !anyAttemptHasWords
+              ? legacyTargetWords
+              : [];
+        const attemptWordsCount =
+          typeof att.wordsCount === 'number'
+            ? att.wordsCount
+            : isFirstAttempt && typeof l.wordsCount === 'number'
+              ? l.wordsCount
+              : attemptTargetWords.length;
+
         const createdAttempt = await tx.lessonAttempt.create({
           data: {
             lessonId,
             attemptNumber,
             status,
+            wordsCount: attemptWordsCount,
             submissionImage: att.submissionImage || null,
             overallScore: att.overallScore ?? null,
             generalFeedback: att.generalFeedback ?? null,
@@ -400,6 +452,8 @@ export class SettingsBackupService {
             ...(attUpdatedAt ? { updatedAt: attUpdatedAt } : {}),
           },
         });
+
+        await this.linkAttemptWords(tx, createdAttempt.id, attemptTargetWords, resolveWord);
 
         const seenExNums = new Set<number>();
         for (const exAtt of att.exerciseAttempts || []) {
@@ -437,6 +491,7 @@ export class SettingsBackupService {
         lessonId,
         attemptNumber: 1,
         status,
+        wordsCount: legacyWordsCount,
         submissionImage: l.submissionImage || null,
         overallScore: l.overallScore ?? fb?.overallScore ?? null,
         generalFeedback: l.generalFeedback ?? fb?.generalFeedback ?? null,
@@ -446,6 +501,8 @@ export class SettingsBackupService {
         ...(lessonUpdatedAt ? { updatedAt: lessonUpdatedAt } : {}),
       },
     });
+
+    await this.linkAttemptWords(tx, attempt1.id, legacyTargetWords, resolveWord);
 
     const legacyExercisesByNum = new Map<number, NonNullable<typeof l.exercises>[number]>();
     if (Array.isArray(l.exercises)) {
@@ -549,12 +606,10 @@ export class SettingsBackupService {
             title: true,
             date: true,
             isReview: true,
-            wordsCount: true,
             rawPrompt: true,
             createdAt: true,
             updatedAt: true,
             rule: { select: { title: true } },
-            words: { select: { word: { select: { targetLanguage: true } } } },
             exercises: {
               select: {
                 exerciseNumber: true,
@@ -569,6 +624,7 @@ export class SettingsBackupService {
               select: {
                 attemptNumber: true,
                 status: true,
+                wordsCount: true,
                 submissionImage: true,
                 overallScore: true,
                 generalFeedback: true,
@@ -576,6 +632,7 @@ export class SettingsBackupService {
                 completedAt: true,
                 createdAt: true,
                 updatedAt: true,
+                words: { select: { word: { select: { targetLanguage: true } } } },
                 exerciseAttempts: {
                   select: {
                     exerciseNumber: true,
@@ -599,14 +656,25 @@ export class SettingsBackupService {
           title: l.title,
           date: l.date,
           isReview: l.isReview,
-          wordsCount: l.wordsCount,
           rawPrompt: l.rawPrompt,
           createdAt: l.createdAt,
           updatedAt: l.updatedAt,
           ruleTitle: l.rule?.title ?? null,
-          targetWords: l.words.map((w) => w.word.targetLanguage),
           exercises: l.exercises,
-          attempts: l.attempts,
+          attempts: l.attempts.map((att) => ({
+            attemptNumber: att.attemptNumber,
+            status: att.status,
+            wordsCount: att.wordsCount,
+            targetWords: att.words.map((w) => w.word.targetLanguage),
+            submissionImage: att.submissionImage,
+            overallScore: att.overallScore,
+            generalFeedback: att.generalFeedback,
+            handwrittenOcrText: att.handwrittenOcrText,
+            completedAt: att.completedAt,
+            createdAt: att.createdAt,
+            updatedAt: att.updatedAt,
+            exerciseAttempts: att.exerciseAttempts,
+          })),
         }));
       }
 
@@ -622,14 +690,16 @@ export class SettingsBackupService {
 
     await this.prisma.$transaction(async (tx) => {
       if (options.lessons) {
-        await tx.lessonWord.deleteMany({ where: { lesson: { userId } } });
+        await tx.lessonAttemptWord.deleteMany({
+          where: { lessonAttempt: { lesson: { userId } } },
+        });
         await tx.lesson.deleteMany({ where: { userId } });
         await tx.lessonProposal.deleteMany({ where: { userId } });
         resetItems.push('lessons');
       }
 
       if (options.words) {
-        await tx.lessonWord.deleteMany({ where: { word: { userId } } });
+        await tx.lessonAttemptWord.deleteMany({ where: { word: { userId } } });
         await tx.word.deleteMany({ where: { userId } });
         resetItems.push('words');
       }
