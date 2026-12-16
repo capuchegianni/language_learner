@@ -27,7 +27,7 @@ Use the relevant installed backend skills as the **primary NestJS & Prisma engin
 
 ## 2. Multi-Tenancy, Security & Data Concurrency
 
-1. **Mandatory `userId` Scoping in Queries**: Every read, update, and delete on user-owned models (`Word`, `Rule`, `Lesson`, `LessonExercise`, `LessonWord`, `Setting`, `LessonProposal`, `UsageRecord`, `UserAiRestriction`) MUST filter by `userId` inside the Prisma `where` clause—never fetch by `id` alone and check ownership in JS.
+1. **Mandatory `userId` Scoping in Queries**: Every read, update, and delete on user-owned models (`Word`, `Rule`, `Lesson`, `LessonExercise`, `LessonAttempt`, `LessonAttemptWord`, `Setting`, `LessonProposal`, `UsageRecord`, `UserAiRestriction`) MUST filter by `userId` inside the Prisma `where` clause—never fetch by `id` alone and check ownership in JS.
 2. **Avoid Read-Then-Write Races**: Perform owner-scoped updates/deletes directly (`updateMany` / `deleteMany` with `{ id, userId }`, or compound unique `where`, throwing `NotFoundException` when `count === 0`) or wrap multi-step invariants in `this.prisma.$transaction(...)`.
 3. **Map Unique Constraint Violations**: On create/update of unique fields (e.g., `(userId, targetLanguage)` on `Word`, `(userId, title)` on `Rule`), insert directly or catch Prisma `P2002` and throw `ConflictException` (409) instead of relying solely on pre-checks that race under concurrent requests.
 4. **Short Local Transactions Only**: Never `await` external LLM/HTTP calls or slow file I/O inside `this.prisma.$transaction(...)` (prevents holding SQLite write locks).

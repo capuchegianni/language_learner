@@ -18,8 +18,8 @@ A full-stack daily language learning app with AI-driven lesson generation, vocab
 
 ### Data Model (`backend/prisma/schema.prisma`)
 - **Lesson content vs. attempts separation**:
-  - `Lesson` stores immutable lesson metadata (`id`, `title`, `date`, `ruleId`, `isReview`, `wordsCount`, `rawPrompt`, `userId`, timestamps) and links to `LessonWord` and `LessonExercise` (`exerciseNumber`, `instruction`, prompt-only `content` JSON).
-  - `LessonAttempt` (`attemptNumber`, `status` [`GENERATED` | `SUBMITTED` | `GRADED`], `submissionImage`, `overallScore`, `generalFeedback`, `handwrittenOcrText`, `completedAt`, `@@unique([lessonId, attemptNumber])`) and `ExerciseAttempt` (`lessonAttemptId`, `lessonExerciseId`, `exerciseNumber`, `userSubmission`, `score`, `feedback`, `corrections`, `@@unique([lessonAttemptId, exerciseNumber])`) track every attempt independently.
+  - `Lesson` stores immutable lesson metadata (`id`, `title`, `date`, `ruleId`, `isReview`, `rawPrompt`, `userId`, timestamps) and links to `LessonExercise` (`exerciseNumber`, `instruction`, prompt-only `content` JSON) and `LessonAttempt`.
+  - `LessonAttempt` (`attemptNumber`, `status` [`GENERATED` | `SUBMITTED` | `GRADED`], `wordsCount`, `submissionImage`, `overallScore`, `generalFeedback`, `handwrittenOcrText`, `completedAt`, `@@unique([lessonId, attemptNumber])`), `LessonAttemptWord` (`lessonAttemptId`, `wordId`, `@@id([lessonAttemptId, wordId])`), and `ExerciseAttempt` (`lessonAttemptId`, `lessonExerciseId`, `exerciseNumber`, `userSubmission`, `score`, `feedback`, `corrections`, `@@unique([lessonAttemptId, exerciseNumber])`) track every attempt and its linked words independently.
   - At most one open (`GENERATED` / `SUBMITTED`) attempt may exist per lesson at a time.
   - `LessonProposal` stores proposed new grammar rules (`isReview` removed).
 
@@ -35,11 +35,11 @@ A full-stack daily language learning app with AI-driven lesson generation, vocab
 - **`RulesModule` (`backend/src/rules/`)**: Owns rule CRUD, rule proposals, and standalone AI rule generation via `RulesController`, `RulesService`, `RuleProposalsService`, and `RuleGeneratorService`:
   - `GET /api/rules/proposals`, `POST /api/rules/proposals/replace`, `POST /api/rules/generate` (all guarded by `AiAccessGuard`; `generateRule` validates/deduplicates by `{ userId, title }` and enforces the daily orphan-rule cap without incrementing `LESSON_GENERATION`).
 - **`LessonsModule` (`backend/src/lessons/`)**: Owns lesson generation, attempt lifecycle, grading, and queries via `LessonsController`, `LessonsService`, `LessonGeneratorService`, `LessonAttemptsService`, `LessonGradingService`, and `LessonQueriesService`:
-  - `POST /api/lessons/generate` accepts `{ ruleId, isReview?, wordsCount? }` (checks & increments `LESSON_GENERATION`; creates 0 new words/`LessonWord` rows when `isReview: true`).
-  - `POST /api/lessons/:id/attempts` starts or resumes the single open attempt (0 credits).
+  - `POST /api/lessons/generate` accepts `{ ruleId, isReview?, wordsCount? }` (checks & increments `LESSON_GENERATION`; links new words to Attempt #1 via `LessonAttemptWord`, creating 0 new words when `isReview: true`).
+  - `POST /api/lessons/:id/attempts` starts or resumes the single open attempt (0 credits; on a lesson with 0 attempts, creates Attempt #1 reusing the existing `Lesson` and `LessonExercise` rows with `wordsCount: 0` and no linked words).
   - `POST /api/lessons/:id/attempts/:attemptNumber/submit` grades via `LessonGradingService` with `GradingHistoryContext` (checks & increments `LESSON_CORRECTION`).
-  - `DELETE /api/lessons/:id/attempts/:attemptNumber` deletes a specific attempt (or deletes the parent `Lesson` if it is the sole remaining attempt).
-  - Also exposes `GET /api/lessons/stats`, `GET /api/lessons`, `GET /api/lessons/:id`, and `DELETE /api/lessons/:id`.
+  - `DELETE /api/lessons/:id/attempts/:attemptNumber` deletes only that specific attempt (keeping the parent `Lesson`, its `LessonExercise` rows, and Word Bank entries intact even if it was the only attempt).
+  - Also exposes `GET /api/lessons/stats`, `GET /api/lessons`, `GET /api/lessons/:id`, and `DELETE /api/lessons/:id` (supporting `?deleteAssociatedWords=true` and `?deleteAssociatedRule=true`).
 
 ### Frontend Routes, Pages & Shared Components (`frontend/src/`)
 - **Lesson & Attempt Routes (`src/App.tsx`)**:
@@ -49,6 +49,7 @@ A full-stack daily language learning app with AI-driven lesson generation, vocab
 - **Shared Lesson UI**:
   - `src/components/Lesson/`: `ExercisePhase` (including `ExerciseOne`), `RuleExplanation`, `WordsLearned`, and `StepIndicator` (`mode: 'full' | 'practice'`).
   - `src/components/GenerateRuleLessonModal/`: shared modal for starting a Rule Review lesson (`isReview: true`) from `RuleBank` or `AttemptResult`.
+  - `src/components/DeleteLessonModal/`: shared confirmation modal for deleting a lesson (with optional Word Bank and sole-lesson Rule Bank cleanup checkboxes) used by `LessonHistory` and `Dashboard`.
 
 ## Development Commands
 

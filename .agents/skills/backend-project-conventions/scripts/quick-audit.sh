@@ -26,7 +26,7 @@ echo "2. Auditing Prisma multi-tenancy scoping (multi-line scan for queries miss
 UNSCOPED_CALLS=$(node -e '
 const fs = require("fs");
 const path = require("path");
-const models = "word|rule|lesson|lessonExercise|lessonWord|setting|lessonProposal|usageRecord|userAiRestriction";
+const models = "word|rule|lesson|lessonExercise|lessonAttempt|lessonAttemptWord|exerciseAttempt|setting|lessonProposal|usageRecord|userAiRestriction";
 const re = new RegExp(`this\\.prisma\\.(${models})\\.(findMany|findFirst|findUnique|update|updateMany|delete|deleteMany|count)\\(([\\s\\S]{0,220})`, "g");
 function walk(dir) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
